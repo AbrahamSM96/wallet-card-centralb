@@ -51,6 +51,16 @@ export function PrivacyNoticeTemplate(): React.JSX.Element {
             únicamente para operar las finalidades descritas y conforme a sus
             términos aplicables. No vendemos sus datos personales.
           </p>
+          <p>
+            Para Apple Wallet usamos WalletWallet (walletwallet.dev), que recibe
+            el nombre y el código público de la tarjeta para firmar y actualizar
+            el pase.{' '}
+            <strong>
+              [COMPLETAR: contrato de encargado, domicilio y periodo de
+              conservación de WalletWallet]
+            </strong>
+            .
+          </p>
         </section>
 
         <section className="mt-8 space-y-3">

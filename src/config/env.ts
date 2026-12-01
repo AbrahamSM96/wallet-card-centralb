@@ -8,6 +8,7 @@ const environmentSchema = z.object({
   APPLE_PASS_KEY_PASSPHRASE: z.string().optional(),
   APPLE_PASS_TYPE_ID: z.string().min(1).optional(),
   APPLE_TEAM_ID: z.string().min(1).optional(),
+  APPLE_WALLET_PROVIDER: z.enum(['walletwallet', 'native']).optional(),
   APPLE_WWDR_CERT_BASE64: z.string().min(1).optional(),
   APP_URL: z.url(),
   CRON_SECRET: z.string().min(32).optional(),
@@ -20,6 +21,7 @@ const environmentSchema = z.object({
     .enum(['development', 'production', 'test'])
     .default('development'),
   SESSION_SECRET: z.string().min(32),
+  WALLETWALLET_API_KEY: z.string().min(1).optional(),
 })
 
 export const env = environmentSchema.parse({
@@ -30,6 +32,7 @@ export const env = environmentSchema.parse({
   APPLE_PASS_KEY_PASSPHRASE: process.env.APPLE_PASS_KEY_PASSPHRASE || undefined,
   APPLE_PASS_TYPE_ID: process.env.APPLE_PASS_TYPE_ID || undefined,
   APPLE_TEAM_ID: process.env.APPLE_TEAM_ID || undefined,
+  APPLE_WALLET_PROVIDER: process.env.APPLE_WALLET_PROVIDER || undefined,
   APPLE_WWDR_CERT_BASE64: process.env.APPLE_WWDR_CERT_BASE64 || undefined,
   APP_URL: process.env.APP_URL,
   CRON_SECRET: process.env.CRON_SECRET || undefined,
@@ -42,4 +45,5 @@ export const env = environmentSchema.parse({
     process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_BASE64 || undefined,
   NODE_ENV: process.env.NODE_ENV,
   SESSION_SECRET: process.env.SESSION_SECRET,
+  WALLETWALLET_API_KEY: process.env.WALLETWALLET_API_KEY || undefined,
 })

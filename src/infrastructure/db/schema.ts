@@ -67,6 +67,7 @@ export const cards = pgTable(
   'cards',
   {
     appleAuthToken: text('apple_auth_token'),
+    appleWalletSerial: text('apple_wallet_serial').unique(),
     claimedAt: timestamp('claimed_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
@@ -175,6 +176,15 @@ export const appleRegistrations = pgTable(
     ),
   ]
 )
+
+export const walletSyncStatus = pgTable('wallet_sync_status', {
+  provider: text('provider').primaryKey(),
+  quotaResetDate: text('quota_reset_date'),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+})
 
 export const birthdayNotifications = pgTable(
   'birthday_notifications',

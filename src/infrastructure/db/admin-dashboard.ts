@@ -7,6 +7,7 @@ import {
   referrals,
   settings,
   stamps,
+  walletSyncStatus,
 } from '@/infrastructure/db/schema'
 import { normalizeCustomerSearch } from '@/lib/customer-search'
 import {
@@ -122,6 +123,16 @@ export async function getAdminCounts(): Promise<AdminCounts> {
     customers: Number(customerRows[0]?.value ?? 0),
     flaggedCards: Number(flaggedCardRows[0]?.value ?? 0),
   }
+}
+
+/** Returns the WalletWallet quota reset date when the last Apple sync hit 429. */
+export async function getWalletQuotaResetDate(): Promise<string | null> {
+  const rows = await db
+    .select({ resetDate: walletSyncStatus.quotaResetDate })
+    .from(walletSyncStatus)
+    .where(eq(walletSyncStatus.provider, 'apple'))
+    .limit(1)
+  return rows[0]?.resetDate ?? null
 }
 
 /**

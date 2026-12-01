@@ -1,12 +1,9 @@
-import { siteConfig } from '@/config/site'
 import type { WalletCard } from '@/domain/loyalty/wallet-provider'
 
-type ApplePassField = {
-  changeMessage?: string
-  key: string
-  label: string
-  value: string
-}
+import {
+  type AppleCardField,
+  buildAppleCardContent,
+} from './apple-card-content'
 
 export type ApplePassJson = {
   authenticationToken: string
@@ -31,9 +28,9 @@ export type ApplePassJson = {
   serialNumber: string
   sharingProhibited: true
   storeCard: {
-    backFields: ApplePassField[]
-    headerFields: ApplePassField[]
-    secondaryFields: ApplePassField[]
+    backFields: AppleCardField[]
+    headerFields: AppleCardField[]
+    secondaryFields: AppleCardField[]
   }
   teamIdentifier: string
   voided: boolean
@@ -81,47 +78,18 @@ export class ApplePassBuilder {
       throw new Error('Apple authentication token is missing for the card')
     }
 
-    const rewardField: ApplePassField =
-      this.#card.stampCount >= this.#card.stampsRequired
-        ? {
-            changeMessage: '%@: tu brownie de regalo te espera.',
-            key: 'reward',
-            label: 'PREMIO',
-            value: 'Listo para canjear',
-          }
-        : {
-            key: 'reward',
-            label: 'PREMIO',
-            value: this.#card.rewardText,
-          }
-    const secondaryFields: ApplePassField[] = [
-      {
-        key: 'customer',
-        label: 'CLIENTE',
-        value: this.#card.accountName,
-      },
-      rewardField,
-    ]
-    if (this.#card.birthdayPromoActive) {
-      secondaryFields[1] = {
-        changeMessage: '¡Feliz cumple! %@ esta semana.',
-        key: 'birthday_promotion',
-        label: 'CUMPLEAÑOS',
-        value: 'Promo especial',
-      }
-    }
-
+    const content = buildAppleCardContent(this.#card)
     return {
       authenticationToken: this.#card.appleAuthToken,
       backgroundColor: 'rgb(20, 17, 16)',
       barcodes: [
         {
           format: 'PKBarcodeFormatQR',
-          message: this.#card.publicCode,
+          message: content.barcodeMessage,
           messageEncoding: 'iso-8859-1',
         },
       ],
-      description: `Tarjeta de lealtad de ${siteConfig.name}`,
+      description: content.description,
       foregroundColor: 'rgb(255, 255, 255)',
       formatVersion: 1,
       labelColor: 'rgb(224, 165, 102)',
@@ -132,33 +100,15 @@ export class ApplePassBuilder {
           relevantText: this.#card.storeRelevantText,
         },
       ],
-      logoText: siteConfig.name,
-      organizationName: siteConfig.name,
+      logoText: content.logoText,
+      organizationName: content.organizationName,
       passTypeIdentifier: this.#passTypeIdentifier,
       serialNumber: this.#card.cardId,
       sharingProhibited: true,
       storeCard: {
-        backFields: [
-          {
-            key: 'referral',
-            label: 'INVITA A UN AMIGO',
-            value: this.#card.referralUrl,
-          },
-          {
-            key: 'member',
-            label: 'CLIENTE',
-            value: `${this.#card.accountName} · ${this.#card.publicCode}`,
-          },
-        ],
-        headerFields: [
-          {
-            changeMessage: '¡Un brownie más! Llevas %@.',
-            key: 'stamps',
-            label: 'SELLOS',
-            value: `${this.#card.stampCount}/${this.#card.stampsRequired}`,
-          },
-        ],
-        secondaryFields,
+        backFields: content.backFields,
+        headerFields: content.headerFields,
+        secondaryFields: content.secondaryFields,
       },
       teamIdentifier: this.#teamIdentifier,
       voided: this.#card.status === 'voided',

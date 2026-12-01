@@ -82,6 +82,43 @@ fallback.
 
 ### Apple Wallet — opcionales
 
+Apple tiene dos adaptadores alternos. La selección se resuelve en
+`WalletProviderFactory`:
+
+| Variable                | Uso                                                  |
+| ----------------------- | ---------------------------------------------------- |
+| `APPLE_WALLET_PROVIDER` | `walletwallet` o `native`; opcional                  |
+| `WALLETWALLET_API_KEY`  | Key de WalletWallet; activa el adaptador por defecto |
+
+Si `APPLE_WALLET_PROVIDER` no está definida, se usa WalletWallet cuando existe
+`WALLETWALLET_API_KEY`; si no, se usa el adaptador nativo. Si se pide
+`walletwallet` explícitamente sin key, la emisión falla con un error de
+configuración claro.
+
+#### WalletWallet
+
+WalletWallet firma con su certificado, hospeda el web service de Apple y manda
+los pushes. No requiere cuenta de Apple Developer ni el grupo de certificados
+nativo. Google Wallet sigue usando el adaptador nativo; el `googleSaveUrl` de
+WalletWallet se ignora.
+
+Limitaciones del adaptador WalletWallet:
+
+- El pase queda en estilo `generic`, sin franja ilustrada ni logo, porque
+  `stripURL`, `logoURL` y `iconURL` son funciones Pro.
+- No se manda `locations`, así que no hay aviso de cercanía.
+- No hay webhooks de instalación; no aplica la regla del tercer dispositivo.
+- La cuota es de 1,000 operaciones al mes. Cada creación y cada `PUT` que cambia
+  el pase consume una. Cambiar settings actualiza todas las tarjetas reclamadas
+  y cada cumpleaños activo cambia el pase, así que ambos pueden consumir cuota
+  en masa. Un `PUT` idéntico no consume.
+- El plan de la cuenta usada en el spike es **trial** hasta 2026-12-31. El
+  `PUT` funciona hoy; después del trial, las actualizaciones requieren el plan
+  Pro. Si no se renueva, las tarjetas ya instaladas no recibirán cambios.
+- Si se alcanza la cuota, `/admin` muestra el aviso con la fecha de reset.
+
+#### Apple Wallet nativo
+
 | Variable                    | Uso                                  |
 | --------------------------- | ------------------------------------ |
 | `APPLE_PASS_CERT_BASE64`    | Certificado firmante PEM en base64   |
@@ -93,7 +130,8 @@ fallback.
 | `APPLE_APNS_KEY_ID`         | Key ID de APNs                       |
 | `APPLE_APNS_KEY_BASE64`     | Llave `.p8` de APNs en base64        |
 
-Sin este grupo, el resto de la aplicación continúa disponible.
+Sin este grupo, el adaptador nativo queda deshabilitado, pero WalletWallet y el
+resto de la aplicación siguen disponibles.
 
 ## Cron de cumpleaños
 
@@ -134,7 +172,16 @@ reportar el resultado; el volumen actual es pequeño.
 - [ ] Solicitar acceso de publicación; Demo Mode muestra `[TEST ONLY]`.
 - [ ] Probar guardado, updates, links, ubicación y cuota de mensajes.
 
-### Apple Wallet
+### WalletWallet
+
+- [ ] Configurar `WALLETWALLET_API_KEY` en Vercel Production y Preview.
+- [ ] Dejar `APPLE_WALLET_PROVIDER` vacío o en `walletwallet`.
+- [ ] Confirmar que el plan cubre `PUT` durante todo el periodo de operación.
+- [ ] Probar instalación, actualización, anulación y push en un iPhone real.
+- [ ] Vigilar la cuota mensual y la fecha de reset.
+- [ ] Revisar el aviso de privacidad con el contrato de encargado de WalletWallet.
+
+### Apple Wallet nativo
 
 - [ ] Contratar Apple Developer Program y registrar Pass Type ID.
 - [ ] Crear certificado de firma, descargar WWDR y generar llave APNs `.p8`.
@@ -150,3 +197,8 @@ reportar el resultado; el volumen actual es pequeño.
 publicar, el responsable debe completar correo, identidad legal y revisar el
 texto con asesoría profesional. El contenido del repositorio no constituye
 asesoría legal.
+
+El borrador incluye un `[COMPLETAR]` específico para WalletWallet como
+encargado: recibe el nombre y el código público de la tarjeta para firmar y
+actualizar el pase de Apple. Confirma el contrato, domicilio y conservación con
+el proveedor antes de publicar.

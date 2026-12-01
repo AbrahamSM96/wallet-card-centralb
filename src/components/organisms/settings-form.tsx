@@ -6,9 +6,21 @@ import { SubmitButton } from '@/components/atoms/submit-button'
 import { FormField } from '@/components/molecules/form-field'
 import { TextAreaField } from '@/components/molecules/text-area-field'
 import type { AdminSettings } from '@/infrastructure/db/admin-dashboard'
-import { useActionState } from 'react'
+import { type ChangeEvent, useActionState } from 'react'
+
+import type { SettingsPreviewValues } from './wallet-preview-data'
 
 type SettingsFormProps = {
+  onPreviewChange: (
+    field: keyof Pick<
+      SettingsPreviewValues,
+      | 'birthdayPromoText'
+      | 'rewardText'
+      | 'stampsRequired'
+      | 'storeRelevantText'
+    >,
+    value: string
+  ) => void
   settings: AdminSettings
 }
 
@@ -16,17 +28,55 @@ type SettingsFormProps = {
  * Edits loyalty goals, messages, and store coordinates.
  *
  * @param props - Persisted settings.
+ * @param props.onPreviewChange - Live preview field callback.
  * @param props.settings - Current settings values.
  */
 export function SettingsForm({
+  onPreviewChange,
   settings,
 }: SettingsFormProps): React.JSX.Element {
   const [state, formAction] = useActionState(updateSettingsAction, {})
 
+  /**
+   * Updates the preview goal while preserving the form's native value.
+   *
+   * @param event - Goal input change event.
+   */
+  function changeGoal(event: ChangeEvent<HTMLInputElement>): void {
+    onPreviewChange('stampsRequired', event.currentTarget.value)
+  }
+
+  /**
+   * Updates the preview reward text.
+   *
+   * @param event - Reward textarea change event.
+   */
+  function changeReward(event: ChangeEvent<HTMLTextAreaElement>): void {
+    onPreviewChange('rewardText', event.currentTarget.value)
+  }
+
+  /**
+   * Updates the preview birthday promotion.
+   *
+   * @param event - Birthday textarea change event.
+   */
+  function changeBirthdayPromo(event: ChangeEvent<HTMLTextAreaElement>): void {
+    onPreviewChange('birthdayPromoText', event.currentTarget.value)
+  }
+
+  /**
+   * Updates the preview Apple location message.
+   *
+   * @param event - Relevant-text textarea change event.
+   */
+  function changeRelevantText(event: ChangeEvent<HTMLTextAreaElement>): void {
+    onPreviewChange('storeRelevantText', event.currentTarget.value)
+  }
+
   return (
     <form
       action={formAction}
-      className="grid gap-5 rounded-[24px] border border-cacao/20 bg-white p-5 sm:grid-cols-2 sm:p-7"
+      className="grid min-w-0 gap-5 rounded-[24px] border border-cacao/20 bg-white p-5 sm:p-7"
     >
       <FormField
         defaultValue={settings.storeName}
@@ -42,6 +92,7 @@ export function SettingsForm({
         max={100}
         min={1}
         name="stampsRequired"
+        onChange={changeGoal}
         required
         type="number"
       />
@@ -50,6 +101,7 @@ export function SettingsForm({
         id="rewardText"
         label="Texto del premio"
         name="rewardText"
+        onChange={changeReward}
         required
       />
       <TextAreaField
@@ -57,6 +109,7 @@ export function SettingsForm({
         id="birthdayPromoText"
         label="Promoción de cumpleaños"
         name="birthdayPromoText"
+        onChange={changeBirthdayPromo}
         required
       />
       <FormField
@@ -77,16 +130,17 @@ export function SettingsForm({
         step="any"
         type="number"
       />
-      <div className="sm:col-span-2">
+      <div>
         <TextAreaField
           defaultValue={settings.storeRelevantText}
           id="storeRelevantText"
           label="Texto relevante cerca de la tienda"
           name="storeRelevantText"
+          onChange={changeRelevantText}
           required
         />
       </div>
-      <div className="space-y-3 sm:col-span-2">
+      <div className="space-y-3">
         {state.error ? <Alert tone="error">{state.error}</Alert> : null}
         {state.success ? <Alert tone="success">{state.success}</Alert> : null}
         <SubmitButton>Guardar configuración</SubmitButton>

@@ -1,8 +1,9 @@
 import { PageHeader } from '@/components/molecules/page-header'
-import { SettingsForm } from '@/components/organisms/settings-form'
+import { SettingsEditor } from '@/components/organisms/settings-editor'
 import type { AdminSettings } from '@/infrastructure/db/admin-dashboard'
 
 type SettingsTemplateProps = {
+  appUrl: string
   settings: AdminSettings
 }
 
@@ -10,9 +11,11 @@ type SettingsTemplateProps = {
  * Composes editable loyalty and store settings.
  *
  * @param props - Persisted settings.
+ * @param props.appUrl - Public application base URL for builder previews.
  * @param props.settings - Settings values.
  */
 export function SettingsTemplate({
+  appUrl,
   settings,
 }: SettingsTemplateProps): React.JSX.Element {
   return (
@@ -21,7 +24,7 @@ export function SettingsTemplate({
         description="Actualiza meta, textos promocionales y ubicación de la tienda."
         title="Configuración"
       />
-      <SettingsForm settings={settings} />
+      <SettingsEditor appUrl={appUrl} settings={settings} />
     </div>
   )
 }

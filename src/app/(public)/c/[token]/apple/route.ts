@@ -2,6 +2,7 @@ import { loyaltyService } from '@/infrastructure/loyalty-service'
 import { ServerLogger } from '@/infrastructure/server-logger'
 import { AppleWalletConfigurationError } from '@/infrastructure/wallet/apple/apple-wallet-config'
 import { WalletSyncService } from '@/infrastructure/wallet/wallet-sync-service'
+import { WalletWalletConfigurationError } from '@/infrastructure/wallet/walletwallet/walletwallet-config'
 import { z } from 'zod'
 
 const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
@@ -54,7 +55,10 @@ export async function POST(
     })
   } catch (error) {
     new ServerLogger().error('Apple Wallet claim failed', error)
-    if (error instanceof AppleWalletConfigurationError) {
+    if (
+      error instanceof AppleWalletConfigurationError ||
+      error instanceof WalletWalletConfigurationError
+    ) {
       return Response.json(
         { error: 'Apple Wallet is not configured' },
         { status: 503 }
