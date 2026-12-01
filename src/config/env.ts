@@ -22,6 +22,10 @@ const environmentSchema = z.object({
     .default('development'),
   SESSION_SECRET: z.string().min(32),
   WALLETWALLET_API_KEY: z.string().min(1).optional(),
+  WALLETWALLET_PRO_FEATURES: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
 })
 
 export const env = environmentSchema.parse({
@@ -46,4 +50,5 @@ export const env = environmentSchema.parse({
   NODE_ENV: process.env.NODE_ENV,
   SESSION_SECRET: process.env.SESSION_SECRET,
   WALLETWALLET_API_KEY: process.env.WALLETWALLET_API_KEY || undefined,
+  WALLETWALLET_PRO_FEATURES: process.env.WALLETWALLET_PRO_FEATURES || undefined,
 })

@@ -16,25 +16,36 @@ export type WalletWalletPassBody = {
   barcodeAltText: string
   barcodeFormat: 'QR'
   barcodeValue: string
-  colorPreset: 'dark'
+  color?: '#141110'
+  colorPreset?: 'dark'
   description: string
   headerFields: WalletWalletField[]
+  iconURL?: string
+  locations?: Array<{
+    latitude: number
+    longitude: number
+    relevantText: string
+  }>
   logoText: string
+  logoURL?: string
   organizationName: string
-  primaryFields: WalletWalletField[]
+  primaryFields?: WalletWalletField[]
   secondaryFields: WalletWalletField[]
   sharingProhibited: true
+  stripURL?: string
 }
 
 type WalletWalletPassBuilderInput = {
   appUrl: string
   card: WalletCard
+  proFeatures?: boolean
 }
 
 /** Builds the WalletWallet JSON body for an Apple Wallet pass. */
 export class WalletWalletPassBuilder {
   readonly #appUrl: string
   readonly #card: WalletCard
+  readonly #proFeatures: boolean
 
   /**
    * Creates a builder from trusted card data.
@@ -42,16 +53,22 @@ export class WalletWalletPassBuilder {
    * @param input - Card presentation and public app URL.
    * @param input.appUrl - Public application URL.
    * @param input.card - Trusted wallet card data.
+   * @param input.proFeatures - Whether to include trial/Pro presentation.
    */
-  constructor({ appUrl, card }: WalletWalletPassBuilderInput) {
+  constructor({
+    appUrl,
+    card,
+    proFeatures = true,
+  }: WalletWalletPassBuilderInput) {
     this.#appUrl = appUrl.replace(/\/$/, '')
     this.#card = card
+    this.#proFeatures = proFeatures
   }
 
   /** Builds a complete WalletWallet pass body with stable field positions. */
   build(): WalletWalletPassBody {
     const content = buildAppleCardContent(this.#card)
-    return {
+    const baseBody = {
       backFields: [
         ...content.backFields.map(toWalletWalletField),
         {
@@ -60,16 +77,35 @@ export class WalletWalletPassBuilder {
         },
       ],
       barcodeAltText: content.barcodeMessage,
-      barcodeFormat: 'QR',
+      barcodeFormat: 'QR' as const,
       barcodeValue: content.barcodeMessage,
-      colorPreset: 'dark',
       description: content.description,
       headerFields: content.headerFields.map(toWalletWalletField),
       logoText: content.logoText,
       organizationName: content.organizationName,
-      primaryFields: [{ value: formatStampProgress(this.#card) }],
       secondaryFields: content.secondaryFields.map(toWalletWalletField),
-      sharingProhibited: true,
+      sharingProhibited: true as const,
+    }
+    if (!this.#proFeatures) {
+      return {
+        ...baseBody,
+        colorPreset: 'dark',
+        primaryFields: [{ value: formatStampProgress(this.#card) }],
+      }
+    }
+    return {
+      ...baseBody,
+      color: '#141110',
+      iconURL: `${this.#appUrl}/brand/apple-icon@3x.png`,
+      locations: [
+        {
+          latitude: this.#card.storeLatitude,
+          longitude: this.#card.storeLongitude,
+          relevantText: this.#card.storeRelevantText,
+        },
+      ],
+      logoURL: `${this.#appUrl}/brand/apple-logo@3x.png`,
+      stripURL: `${this.#appUrl}/api/wallet/strip?stamps=${this.#card.stampCount}&goal=${this.#card.stampsRequired}&size=walletwallet`,
     }
   }
 }

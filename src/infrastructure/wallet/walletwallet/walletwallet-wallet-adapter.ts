@@ -75,16 +75,17 @@ export class WalletWalletAdapter implements WalletProvider {
    */
   async issue(card: WalletCard): Promise<WalletIssueResult> {
     try {
-      const body = this.#builder(card).build()
       const serialNumber = await this.#serialStore.find(card.cardId)
-      if (!serialNumber) return await this.#create(card, body)
+      if (!serialNumber) return await this.#create(card)
 
       try {
-        await this.#transport().updatePass(serialNumber, body)
+        await this.#withPlanFallback(card, (body) =>
+          this.#transport().updatePass(serialNumber, body)
+        )
       } catch (error) {
         if (isNotFound(error)) {
           await this.#serialStore.clear(card.cardId, serialNumber)
-          return await this.#create(card, body)
+          return await this.#create(card)
         }
         throw error
       }
@@ -127,9 +128,8 @@ export class WalletWalletAdapter implements WalletProvider {
         }
       } else {
         try {
-          await this.#transport().updatePass(
-            serialNumber,
-            this.#builder(card).build()
+          await this.#withPlanFallback(card, (body) =>
+            this.#transport().updatePass(serialNumber, body)
           )
         } catch (error) {
           if (!isNotFound(error)) throw error
@@ -148,11 +148,13 @@ export class WalletWalletAdapter implements WalletProvider {
    * Builds a WalletWallet body from trusted data.
    *
    * @param card - Trusted card presentation data.
+   * @param proFeatures - Whether to include trial/Pro presentation fields.
    */
-  #builder(card: WalletCard): WalletWalletPassBuilder {
+  #builder(card: WalletCard, proFeatures: boolean): WalletWalletPassBuilder {
     return new WalletWalletPassBuilder({
       appUrl: this.#configuration().appUrl,
       card,
+      proFeatures,
     })
   }
 
@@ -172,13 +174,11 @@ export class WalletWalletAdapter implements WalletProvider {
    * Creates a pass, atomically reserves its serial, and returns the winner.
    *
    * @param card - Trusted card presentation data.
-   * @param body - Complete pass presentation body.
    */
-  async #create(
-    card: WalletCard,
-    body: WalletWalletPassBody
-  ): Promise<WalletIssueResult> {
-    const created = await this.#transport().createPass(body)
+  async #create(card: WalletCard): Promise<WalletIssueResult> {
+    const created = await this.#withPlanFallback(card, (body) =>
+      this.#transport().createPass(body)
+    )
     const winner = await this.#serialStore.reserve(
       card.cardId,
       created.serialNumber
@@ -193,6 +193,37 @@ export class WalletWalletAdapter implements WalletProvider {
     const passData = await this.#transport().downloadPass(winner)
     await this.#markSuccess()
     return { passData }
+  }
+
+  /**
+   * Retries one rejected Pro write with the phase-11 Free presentation.
+   *
+   * @param card - Trusted card presentation data.
+   * @param operation - POST or PUT operation receiving the complete body.
+   */
+  async #withPlanFallback<Result>(
+    card: WalletCard,
+    operation: (body: WalletWalletPassBody) => Promise<Result>
+  ): Promise<Result> {
+    const proFeatures = this.#configuration().proFeatures
+    try {
+      return await operation(this.#builder(card, proFeatures).build())
+    } catch (error) {
+      if (!proFeatures || !isPlanRejection(error)) throw error
+      this.#logger.error(
+        'WalletWallet Pro presentation rejected; retrying basic mode',
+        error
+      )
+      try {
+        await this.#quotaStore.recordBasicMode()
+      } catch (storeError) {
+        this.#logger.error(
+          'WalletWallet basic mode status write failed',
+          storeError
+        )
+      }
+      return operation(this.#builder(card, false).build())
+    }
   }
 
   /**
@@ -240,4 +271,18 @@ export class WalletWalletAdapter implements WalletProvider {
  */
 function isNotFound(error: unknown): boolean {
   return error instanceof WalletWalletApiError && error.status === 404
+}
+
+/**
+ * Detects a trial/plan rejection eligible for one Free-body retry.
+ *
+ * @param error - Failure raised by the WalletWallet client.
+ */
+function isPlanRejection(error: unknown): boolean {
+  return (
+    error instanceof WalletWalletApiError &&
+    (error.status === 402 ||
+      error.status === 403 ||
+      /\b(plan|trial|pro feature|upgrade)\b/i.test(error.message))
+  )
 }

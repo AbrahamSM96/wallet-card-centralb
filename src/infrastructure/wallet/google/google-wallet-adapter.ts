@@ -158,7 +158,7 @@ export class GoogleWalletAdapter implements WalletProvider {
     await this.#request(
       `/loyaltyClass/${encodeURIComponent(loyaltyClass.id)}`,
       {
-        body: JSON.stringify(loyaltyClass),
+        body: JSON.stringify(classPatch(loyaltyClass)),
         method: 'PATCH',
       }
     )
@@ -220,7 +220,7 @@ export class GoogleWalletAdapter implements WalletProvider {
     await this.#request(
       `/loyaltyClass/${encodeURIComponent(loyaltyClass.id)}`,
       {
-        body: JSON.stringify(loyaltyClass),
+        body: JSON.stringify(classPatch(loyaltyClass)),
         method: 'PATCH',
       }
     )
@@ -290,6 +290,18 @@ export class GoogleWalletAdapter implements WalletProvider {
     }
     return response.status === 204 ? {} : response.json()
   }
+}
+
+/**
+ * Removes reviewStatus from updates so an approved class stays approved.
+ *
+ * @param loyaltyClass - Complete class resource used for creation.
+ */
+function classPatch(
+  loyaltyClass: GoogleLoyaltyClass
+): Omit<GoogleLoyaltyClass, 'reviewStatus'> {
+  const { reviewStatus: _reviewStatus, ...patch } = loyaltyClass
+  return patch
 }
 
 /**

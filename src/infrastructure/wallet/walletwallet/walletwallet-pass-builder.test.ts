@@ -33,6 +33,20 @@ function build(overrides: Partial<WalletCard> = {}) {
   return new WalletWalletPassBuilder({
     appUrl: 'https://example.com/',
     card: { ...card, ...overrides },
+    proFeatures: false,
+  }).build()
+}
+
+/**
+ * Builds the Pro/trial WalletWallet body for one card variant.
+ *
+ * @param overrides - Card fields to replace.
+ */
+function buildPro(overrides: Partial<WalletCard> = {}) {
+  return new WalletWalletPassBuilder({
+    appUrl: 'https://example.com/',
+    card: { ...card, ...overrides },
+    proFeatures: true,
   }).build()
 }
 
@@ -73,6 +87,26 @@ describe('WalletWalletPassBuilder', () => {
     ])
   })
 
+  it('builds branded Pro presentation without primary fields', () => {
+    const body = buildPro()
+    expect(body).toMatchObject({
+      color: '#141110',
+      iconURL: 'https://example.com/brand/apple-icon@3x.png',
+      locations: [
+        {
+          latitude: 20.116710019053915,
+          longitude: -98.74697712947373,
+          relevantText: 'Estás cerca de Central Brownies',
+        },
+      ],
+      logoURL: 'https://example.com/brand/apple-logo@3x.png',
+      stripURL:
+        'https://example.com/api/wallet/strip?stamps=3&goal=8&size=walletwallet',
+    })
+    expect(body).not.toHaveProperty('colorPreset')
+    expect(body).not.toHaveProperty('primaryFields')
+  })
+
   it('switches the reward field when the goal is complete', () => {
     const body = build({ stampCount: 8 })
     expect(body.secondaryFields[1]).toEqual({
@@ -95,7 +129,7 @@ describe('WalletWalletPassBuilder', () => {
     const body = build()
     const fields = [
       ...body.headerFields,
-      ...body.primaryFields,
+      ...(body.primaryFields ?? []),
       ...body.secondaryFields,
       ...body.backFields,
     ]
@@ -120,6 +154,33 @@ describe('WalletWalletPassBuilder', () => {
       label: native.storeCard.headerFields[0]?.label,
       value: native.storeCard.headerFields[0]?.value,
     })
+    expect(wallet.secondaryFields).toEqual(
+      native.storeCard.secondaryFields.map(
+        ({ changeMessage, label, value }) => ({
+          ...(changeMessage ? { changeMessage } : {}),
+          label,
+          value,
+        })
+      )
+    )
+  })
+
+  it('shares native labels and values in Pro mode', () => {
+    const native = new ApplePassBuilder({
+      appUrl: 'https://example.com',
+      card,
+      passTypeIdentifier: 'pass.com.example.central',
+      teamIdentifier: 'TEAM123456',
+    }).build()
+    const wallet = buildPro()
+
+    expect(wallet.headerFields).toEqual(
+      native.storeCard.headerFields.map(({ changeMessage, label, value }) => ({
+        ...(changeMessage ? { changeMessage } : {}),
+        label,
+        value,
+      }))
+    )
     expect(wallet.secondaryFields).toEqual(
       native.storeCard.secondaryFields.map(
         ({ changeMessage, label, value }) => ({

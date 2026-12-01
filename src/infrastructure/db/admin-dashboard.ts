@@ -31,6 +31,11 @@ export type AdminCounts = {
   flaggedCards: number
 }
 
+export type WalletSyncNotice = {
+  basicModeActive: boolean
+  quotaResetDate: string | null
+}
+
 export type CustomerSummary = {
   cardId: string | null
   email: string | null
@@ -125,14 +130,20 @@ export async function getAdminCounts(): Promise<AdminCounts> {
   }
 }
 
-/** Returns the WalletWallet quota reset date when the last Apple sync hit 429. */
-export async function getWalletQuotaResetDate(): Promise<string | null> {
+/** Returns active WalletWallet plan and quota notices for the dashboard. */
+export async function getWalletSyncNotice(): Promise<WalletSyncNotice> {
   const rows = await db
-    .select({ resetDate: walletSyncStatus.quotaResetDate })
+    .select({
+      basicModeActive: walletSyncStatus.basicModeActive,
+      quotaResetDate: walletSyncStatus.quotaResetDate,
+    })
     .from(walletSyncStatus)
     .where(eq(walletSyncStatus.provider, 'apple'))
     .limit(1)
-  return rows[0]?.resetDate ?? null
+  return {
+    basicModeActive: rows[0]?.basicModeActive ?? false,
+    quotaResetDate: rows[0]?.quotaResetDate ?? null,
+  }
 }
 
 /**

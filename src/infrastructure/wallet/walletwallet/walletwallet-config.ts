@@ -6,6 +6,7 @@ export type WalletWalletConfig = {
   apiBaseUrl: string
   apiKey: string
   appUrl: string
+  proFeatures: boolean
 }
 
 /** Indicates that optional WalletWallet credentials are not configured. */
@@ -25,5 +26,6 @@ export function getWalletWalletConfig(): WalletWalletConfig {
     apiBaseUrl: WALLETWALLET_API_BASE_URL,
     apiKey,
     appUrl: env.APP_URL.replace(/\/$/, ''),
+    proFeatures: env.WALLETWALLET_PRO_FEATURES,
   }
 }

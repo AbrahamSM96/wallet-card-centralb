@@ -4,6 +4,7 @@ import type { AdminCounts } from '@/infrastructure/db/admin-dashboard'
 
 type AdminDashboardTemplateProps = {
   counts: AdminCounts
+  walletBasicModeActive?: boolean
   walletQuotaResetDate?: string | null
 }
 
@@ -12,10 +13,12 @@ type AdminDashboardTemplateProps = {
  *
  * @param props - Dashboard data.
  * @param props.counts - Current metrics.
+ * @param props.walletBasicModeActive - Whether Pro presentation was rejected.
  * @param props.walletQuotaResetDate - WalletWallet quota reset date, if hit.
  */
 export function AdminDashboardTemplate({
   counts,
+  walletBasicModeActive,
   walletQuotaResetDate,
 }: AdminDashboardTemplateProps): React.JSX.Element {
   return (
@@ -29,6 +32,12 @@ export function AdminDashboardTemplate({
         <output className="block rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           Se alcanzó el límite mensual de WalletWallet; las tarjetas de iPhone
           se actualizan el {walletQuotaResetDate}.
+        </output>
+      ) : null}
+      {walletBasicModeActive ? (
+        <output className="block rounded-lg border border-cacao/20 bg-crema px-3 py-2 text-sm text-chocolate">
+          El trial de WalletWallet terminó: las tarjetas de iPhone se ven en
+          modo básico.
         </output>
       ) : null}
       <AdminOverview counts={counts} />

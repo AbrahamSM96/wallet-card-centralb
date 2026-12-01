@@ -1,0 +1,1 @@
+ALTER TABLE "wallet_sync_status" ADD COLUMN "basic_mode_active" boolean DEFAULT false NOT NULL;

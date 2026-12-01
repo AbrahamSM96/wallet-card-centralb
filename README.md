@@ -85,10 +85,11 @@ fallback.
 Apple tiene dos adaptadores alternos. La selección se resuelve en
 `WalletProviderFactory`:
 
-| Variable                | Uso                                                  |
-| ----------------------- | ---------------------------------------------------- |
-| `APPLE_WALLET_PROVIDER` | `walletwallet` o `native`; opcional                  |
-| `WALLETWALLET_API_KEY`  | Key de WalletWallet; activa el adaptador por defecto |
+| Variable                    | Uso                                                  |
+| --------------------------- | ---------------------------------------------------- |
+| `APPLE_WALLET_PROVIDER`     | `walletwallet` o `native`; opcional                  |
+| `WALLETWALLET_API_KEY`      | Key de WalletWallet; activa el adaptador por defecto |
+| `WALLETWALLET_PRO_FEATURES` | Diseño completo Pro; `true` por defecto              |
 
 Si `APPLE_WALLET_PROVIDER` no está definida, se usa WalletWallet cuando existe
 `WALLETWALLET_API_KEY`; si no, se usa el adaptador nativo. Si se pide
@@ -102,11 +103,14 @@ los pushes. No requiere cuenta de Apple Developer ni el grupo de certificados
 nativo. Google Wallet sigue usando el adaptador nativo; el `googleSaveUrl` de
 WalletWallet se ignora.
 
+Con `WALLETWALLET_PRO_FEATURES=true`, el pase usa el diseño completo:
+`storeCard`, fondo `#141110`, logo, icono, franja ilustrada y ubicación. El
+proveedor deriva el texto blanco y las etiquetas grises a partir del fondo; su
+API no permite fijar el caramelo de las etiquetas.
+
 Limitaciones del adaptador WalletWallet:
 
-- El pase queda en estilo `generic`, sin franja ilustrada ni logo, porque
-  `stripURL`, `logoURL` y `iconURL` son funciones Pro.
-- No se manda `locations`, así que no hay aviso de cercanía.
+- En modo básico el pase queda `generic`, sin franja, logo ni ubicación.
 - No hay webhooks de instalación; no aplica la regla del tercer dispositivo.
 - La cuota es de 1,000 operaciones al mes. Cada creación y cada `PUT` que cambia
   el pase consume una. Cambiar settings actualiza todas las tarjetas reclamadas
@@ -114,7 +118,9 @@ Limitaciones del adaptador WalletWallet:
   en masa. Un `PUT` idéntico no consume.
 - El plan de la cuenta usada en el spike es **trial** hasta 2026-12-31. El
   `PUT` funciona hoy; después del trial, las actualizaciones requieren el plan
-  Pro. Si no se renueva, las tarjetas ya instaladas no recibirán cambios.
+  Pro. Si un POST/PUT rechaza funciones Pro, la aplicación reintenta una vez
+  con el body básico y muestra un aviso en `/admin`. Se puede fijar ese modo con
+  `WALLETWALLET_PRO_FEATURES=false`.
 - Si se alcanza la cuota, `/admin` muestra el aviso con la fecha de reset.
 
 #### Apple Wallet nativo
@@ -176,6 +182,7 @@ reportar el resultado; el volumen actual es pequeño.
 
 - [ ] Configurar `WALLETWALLET_API_KEY` en Vercel Production y Preview.
 - [ ] Dejar `APPLE_WALLET_PROVIDER` vacío o en `walletwallet`.
+- [ ] Mantener `WALLETWALLET_PRO_FEATURES=true` solo mientras el plan lo cubra.
 - [ ] Confirmar que el plan cubre `PUT` durante todo el periodo de operación.
 - [ ] Probar instalación, actualización, anulación y push en un iPhone real.
 - [ ] Vigilar la cuota mensual y la fecha de reset.

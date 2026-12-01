@@ -7,6 +7,7 @@ const APPLE_PROVIDER = 'apple'
 export type WalletWalletQuotaStore = {
   clear(): Promise<void>
   findResetDate(): Promise<string | null>
+  recordBasicMode(): Promise<void>
   record(resetDate: string | null): Promise<void>
 }
 
@@ -51,6 +52,20 @@ export const walletWalletQuotaStore: WalletWalletQuotaStore = {
       })
       .onConflictDoUpdate({
         set: { quotaResetDate: resetDate, updatedAt: new Date() },
+        target: walletSyncStatus.provider,
+      })
+  },
+
+  /** Persists that Pro presentation was rejected and Free mode is active. */
+  async recordBasicMode() {
+    await db
+      .insert(walletSyncStatus)
+      .values({
+        basicModeActive: true,
+        provider: APPLE_PROVIDER,
+      })
+      .onConflictDoUpdate({
+        set: { basicModeActive: true, updatedAt: new Date() },
         target: walletSyncStatus.provider,
       })
   },

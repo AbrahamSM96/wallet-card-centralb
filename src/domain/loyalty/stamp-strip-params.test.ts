@@ -6,7 +6,7 @@ describe('stamp strip parameters', () => {
   it('accepts integer stamp and goal values', () => {
     expect(
       stampStripSearchParamsSchema.parse({ goal: '10', stamps: '7' })
-    ).toEqual({ goal: 10, stamps: 7 })
+    ).toEqual({ goal: 10, size: 'google', stamps: 7 })
   })
 
   it('rejects missing, negative, fractional, and excessive values', () => {

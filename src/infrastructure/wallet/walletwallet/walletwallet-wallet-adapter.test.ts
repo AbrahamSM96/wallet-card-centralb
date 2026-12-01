@@ -36,6 +36,7 @@ const config: WalletWalletConfig = {
   apiBaseUrl: 'https://api.walletwallet.test',
   apiKey: 'ww_live_test_secret_key',
   appUrl: 'https://example.com',
+  proFeatures: true,
 }
 
 /** Creates an adapter with fully replaceable collaborators. */
@@ -55,6 +56,7 @@ function setup() {
     clear: vi.fn().mockResolvedValue(undefined),
     findResetDate: vi.fn().mockResolvedValue(null),
     record: vi.fn().mockResolvedValue(undefined),
+    recordBasicMode: vi.fn().mockResolvedValue(undefined),
   }
   const logger = { error: vi.fn() }
   const adapter = new WalletWalletAdapter({
@@ -124,6 +126,60 @@ describe('WalletWalletAdapter', () => {
     })
     expect(quotaStore.record).toHaveBeenCalledWith('2027-01-01')
     expect(logger.error).toHaveBeenCalled()
+  })
+
+  it('retries one rejected Pro create in basic mode and records the notice', async () => {
+    const { adapter, client, quotaStore, serialStore } = setup()
+    serialStore.reserve.mockResolvedValue('serial-1')
+    client.createPass
+      .mockRejectedValueOnce(
+        new WalletWalletApiError(403, 'Pro plan required for stripURL')
+      )
+      .mockResolvedValueOnce({
+        passData: new Uint8Array([1]),
+        serialNumber: 'serial-1',
+      })
+
+    await expect(adapter.issue(card)).resolves.toMatchObject({
+      passData: new Uint8Array([1]),
+    })
+    expect(client.createPass).toHaveBeenCalledTimes(2)
+    expect(client.createPass.mock.calls[0]?.[0]).not.toHaveProperty(
+      'primaryFields'
+    )
+    expect(client.createPass.mock.calls[1]?.[0]).toHaveProperty('primaryFields')
+    expect(quotaStore.recordBasicMode).toHaveBeenCalledOnce()
+  })
+
+  it('retries one rejected Pro update in basic mode', async () => {
+    const { adapter, client, quotaStore, serialStore } = setup()
+    serialStore.find.mockResolvedValue('serial-1')
+    client.updatePass
+      .mockRejectedValueOnce(
+        new WalletWalletApiError(403, 'Pro plan required for stripURL')
+      )
+      .mockResolvedValueOnce({ unchanged: false })
+    client.downloadPass.mockResolvedValue(new Uint8Array([2]))
+
+    await adapter.issue(card)
+
+    expect(client.updatePass).toHaveBeenCalledTimes(2)
+    expect(client.updatePass.mock.calls[0]?.[1]).not.toHaveProperty(
+      'primaryFields'
+    )
+    expect(client.updatePass.mock.calls[1]?.[1]).toHaveProperty('primaryFields')
+    expect(quotaStore.recordBasicMode).toHaveBeenCalledOnce()
+  })
+
+  it('does not retry an unrelated 400', async () => {
+    const { adapter, client, quotaStore } = setup()
+    client.createPass.mockRejectedValue(
+      new WalletWalletApiError(400, 'barcodeFormat is invalid')
+    )
+
+    await expect(adapter.issue(card)).rejects.toMatchObject({ status: 400 })
+    expect(client.createPass).toHaveBeenCalledOnce()
+    expect(quotaStore.recordBasicMode).not.toHaveBeenCalled()
   })
 
   it('deletes the losing pass and uses the serial race winner', async () => {

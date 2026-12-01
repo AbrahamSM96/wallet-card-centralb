@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   check,
   date,
   doublePrecision,
@@ -178,6 +179,7 @@ export const appleRegistrations = pgTable(
 )
 
 export const walletSyncStatus = pgTable('wallet_sync_status', {
+  basicModeActive: boolean('basic_mode_active').default(false).notNull(),
   provider: text('provider').primaryKey(),
   quotaResetDate: text('quota_reset_date'),
   updatedAt: timestamp('updated_at', { withTimezone: true })

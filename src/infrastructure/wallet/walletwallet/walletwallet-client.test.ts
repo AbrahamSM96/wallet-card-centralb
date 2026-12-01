@@ -8,6 +8,7 @@ const config: WalletWalletConfig = {
   apiBaseUrl: 'https://api.walletwallet.test',
   apiKey: 'ww_live_test_secret_key',
   appUrl: 'https://example.com',
+  proFeatures: true,
 }
 
 const body: WalletWalletPassBody = {
