@@ -99,12 +99,13 @@ describe('WalletWalletPassBuilder', () => {
           relevantText: 'Estás cerca de Central Brownies',
         },
       ],
-      logoURL: 'https://example.com/brand/apple-logo@3x.png',
+      logoURL: 'https://example.com/brand/apple-logo-square@3x.png',
       stripURL:
         'https://example.com/api/wallet/strip?stamps=3&goal=8&size=walletwallet',
     })
     expect(body).not.toHaveProperty('colorPreset')
     expect(body).not.toHaveProperty('primaryFields')
+    expect(body.logoURL).toMatch(/apple-logo-square@3x\.png$/)
   })
 
   it('switches the reward field when the goal is complete', () => {

@@ -55,6 +55,9 @@ describe('ApplePassSigningClient', () => {
       expect(signedPass.includes(Buffer.from('strip.png'))).toBe(true)
       expect(signedPass.includes(Buffer.from('strip@2x.png'))).toBe(true)
       expect(signedPass.includes(Buffer.from('strip@3x.png'))).toBe(true)
+      expect(signedPass.includes(Buffer.from('logo.png'))).toBe(true)
+      expect(signedPass.includes(Buffer.from('logo@2x.png'))).toBe(true)
+      expect(signedPass.includes(Buffer.from('logo@3x.png'))).toBe(true)
     } finally {
       rmSync(directory, { force: true, recursive: true })
     }

@@ -23,30 +23,13 @@ for (const [name, size] of [
   ['apple-icon.png', 29],
   ['apple-icon@2x.png', 58],
   ['apple-icon@3x.png', 87],
+  ['apple-logo-square.png', 50],
+  ['apple-logo-square@2x.png', 100],
+  ['apple-logo-square@3x.png', 150],
   ['favicon.png', 32],
   ['apple-touch-icon.png', 180],
 ] as const) {
   await writeFile(join(outputDirectory, name), await createCircle(size))
-}
-
-for (const [name, width, height] of [
-  ['apple-logo.png', 160, 50],
-  ['apple-logo@2x.png', 320, 100],
-  ['apple-logo@3x.png', 480, 150],
-] as const) {
-  const circle = await createCircle(height)
-  const canvas = await sharp({
-    create: {
-      background: { alpha: 0, b: 0, g: 0, r: 0 },
-      channels: 4,
-      height,
-      width,
-    },
-  })
-    .composite([{ input: circle, left: 0, top: 0 }])
-    .png()
-    .toBuffer()
-  await writeFile(join(outputDirectory, name), canvas)
 }
 
 process.stdout.write('Brand assets generated in public/brand/.\n')

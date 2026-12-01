@@ -59,13 +59,13 @@ export class ApplePassSigningClient {
         join(process.cwd(), 'public', 'brand', 'apple-icon@3x.png')
       ),
       logo: readFileSync(
-        join(process.cwd(), 'public', 'brand', 'apple-logo.png')
+        join(process.cwd(), 'public', 'brand', 'apple-logo-square.png')
       ),
       logo2x: readFileSync(
-        join(process.cwd(), 'public', 'brand', 'apple-logo@2x.png')
+        join(process.cwd(), 'public', 'brand', 'apple-logo-square@2x.png')
       ),
       logo3x: readFileSync(
-        join(process.cwd(), 'public', 'brand', 'apple-logo@3x.png')
+        join(process.cwd(), 'public', 'brand', 'apple-logo-square@3x.png')
       ),
     }
   }

@@ -192,7 +192,7 @@ reportar el resultado; el volumen actual es pequeño.
 
 - [ ] Contratar Apple Developer Program y registrar Pass Type ID.
 - [ ] Crear certificado de firma, descargar WWDR y generar llave APNs `.p8`.
-- [ ] Sustituir los cuatro PNG Apple por assets finales a sus dimensiones.
+- [ ] Regenerar los PNG Apple desde el logo original final.
 - [ ] Confirmar que `APP_URL` usa HTTPS y el web service es accesible.
 - [ ] Probar instalación, registro iPhone/Watch, actualización, caché y APNs en
       dispositivos reales; el simulador no registra push de pases.

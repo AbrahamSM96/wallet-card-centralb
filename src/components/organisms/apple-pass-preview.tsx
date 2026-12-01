@@ -30,10 +30,10 @@ export function ApplePassPreview({
           <div className="flex min-w-0 items-center gap-2">
             <Image
               alt="Logo de Central Brownies"
-              className="h-auto w-[112px] object-contain object-left"
+              className="size-[50px] shrink-0 object-contain"
               height={50}
-              src="/brand/apple-logo.png"
-              width={160}
+              src="/brand/apple-logo-square.png"
+              width={50}
             />
             <p className="truncate text-sm font-extrabold">{pass.logoText}</p>
           </div>
