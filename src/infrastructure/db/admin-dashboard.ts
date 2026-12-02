@@ -36,6 +36,11 @@ export type WalletSyncNotice = {
   quotaResetDate: string | null
 }
 
+export type AdminCardCodeMatch = {
+  customerId: string
+  status: 'active' | 'flagged' | 'voided'
+}
+
 export type CustomerSummary = {
   cardId: string | null
   email: string | null
@@ -144,6 +149,22 @@ export async function getWalletSyncNotice(): Promise<WalletSyncNotice> {
     basicModeActive: rows[0]?.basicModeActive ?? false,
     quotaResetDate: rows[0]?.quotaResetDate ?? null,
   }
+}
+
+/**
+ * Resolves a canonical public code to the owning customer and card status.
+ *
+ * @param publicCode - Canonical `CB-XXXX` card code.
+ */
+export async function findCardByPublicCode(
+  publicCode: string
+): Promise<AdminCardCodeMatch | null> {
+  const rows = await db
+    .select({ customerId: cards.customerId, status: cards.status })
+    .from(cards)
+    .where(eq(cards.publicCode, publicCode))
+    .limit(1)
+  return rows[0] ?? null
 }
 
 /**

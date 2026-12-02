@@ -31,6 +31,7 @@ export function AdminShell({ children }: AdminShellProps): React.JSX.Element {
         </div>
         <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-3 sm:px-6">
           <NavLink href="/admin">Inicio</NavLink>
+          <NavLink href="/admin/escanear">Escanear</NavLink>
           <NavLink href="/admin/clientes">Clientes</NavLink>
           <NavLink href="/admin/referidos">Referidos</NavLink>
           <NavLink href="/admin/tarjetas-flagged">Flagged</NavLink>

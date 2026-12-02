@@ -9,6 +9,7 @@ import { z } from 'zod'
 
 type CustomerDetailPageProps = {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ sellar?: string | string[] }>
 }
 
 /**
@@ -16,12 +17,15 @@ type CustomerDetailPageProps = {
  *
  * @param props - Dynamic route properties.
  * @param props.params - Untrusted customer route parameter.
+ * @param props.searchParams - Untrusted scanner mode query.
  */
 export default async function CustomerDetailPage({
   params,
+  searchParams,
 }: CustomerDetailPageProps): Promise<React.JSX.Element> {
   await requireAdmin()
-  const parsed = z.uuid().safeParse((await params).id)
+  const [routeParams, query] = await Promise.all([params, searchParams])
+  const parsed = z.uuid().safeParse(routeParams.id)
   if (!parsed.success) notFound()
 
   const [customer, settings] = await Promise.all([
@@ -34,6 +38,7 @@ export default async function CustomerDetailPage({
     <CustomerDetailTemplate
       customer={customer}
       goal={settings.stampsRequired}
+      scanMode={query.sellar === '1'}
     />
   )
 }

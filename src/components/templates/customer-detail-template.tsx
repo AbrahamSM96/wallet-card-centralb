@@ -10,6 +10,7 @@ import type { CustomerDetail } from '@/infrastructure/db/admin-dashboard'
 type CustomerDetailTemplateProps = {
   customer: CustomerDetail
   goal: number
+  scanMode?: boolean
 }
 
 /**
@@ -18,10 +19,12 @@ type CustomerDetailTemplateProps = {
  * @param props - Customer detail and loyalty goal.
  * @param props.customer - Customer and ledger data.
  * @param props.goal - Configured redemption threshold.
+ * @param props.scanMode - Whether the customer came from the QR scanner.
  */
 export function CustomerDetailTemplate({
   customer,
   goal,
+  scanMode = false,
 }: CustomerDetailTemplateProps): React.JSX.Element {
   const card = customer.card
   return (
@@ -35,7 +38,11 @@ export function CustomerDetailTemplate({
         <div className="grid gap-5 lg:grid-cols-2">
           <section className="rounded-[24px] border border-cacao/20 bg-white p-5">
             <h2 className="mb-4 font-semibold">Agregar sello</h2>
-            <StampForm cardId={card.id} customerId={customer.id} />
+            <StampForm
+              cardId={card.id}
+              customerId={customer.id}
+              scanMode={scanMode}
+            />
           </section>
           <section className="rounded-[24px] border border-cacao/20 bg-white p-5">
             <h2 className="mb-4 font-semibold">Canjear premio</h2>

@@ -1,6 +1,6 @@
-const CODE_LENGTH = 4
+import { PUBLIC_CODE_ALPHABET, PUBLIC_CODE_SUFFIX_LENGTH } from './public-code'
+
 const CODE_PREFIX = 'CB-'
-const READABLE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const UINT32_RANGE = 0x1_0000_0000
 
 type RandomInteger = (maximumExclusive: number) => number
@@ -22,8 +22,9 @@ export class PublicCodeGenerator {
   generate(): string {
     let suffix = ''
 
-    for (let index = 0; index < CODE_LENGTH; index += 1) {
-      suffix += READABLE_ALPHABET[this.#randomInteger(READABLE_ALPHABET.length)]
+    for (let index = 0; index < PUBLIC_CODE_SUFFIX_LENGTH; index += 1) {
+      suffix +=
+        PUBLIC_CODE_ALPHABET[this.#randomInteger(PUBLIC_CODE_ALPHABET.length)]
     }
 
     return `${CODE_PREFIX}${suffix}`
