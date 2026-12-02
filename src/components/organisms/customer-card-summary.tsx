@@ -3,6 +3,22 @@ import { StampProgress } from '@/components/molecules/stamp-progress'
 import type { CustomerDetail } from '@/infrastructure/db/admin-dashboard'
 import { formatMexicanPhone } from '@/lib/claim-delivery'
 
+const birthdayFormatter = new Intl.DateTimeFormat('es-MX', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+  year: 'numeric',
+})
+
+/**
+ * Formats a date-only birthday without shifting it across time zones.
+ *
+ * @param birthday - Birthday as `YYYY-MM-DD`.
+ */
+function formatBirthday(birthday: string): string {
+  return birthdayFormatter.format(new Date(`${birthday}T00:00:00Z`))
+}
+
 type CustomerCardSummaryProps = {
   customer: CustomerDetail
   goal: number
@@ -30,6 +46,9 @@ export function CustomerCardSummary({
           {customer.email ? (
             <p className="text-sm text-cacao">{customer.email}</p>
           ) : null}
+          <p className="text-sm text-cacao">
+            Cumpleaños: {formatBirthday(customer.birthday)}
+          </p>
         </div>
         {customer.card ? (
           <Badge tone={customer.card.status === 'flagged' ? 'red' : 'green'}>
