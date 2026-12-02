@@ -8,9 +8,9 @@ type CopyLinkProps = {
 }
 
 /**
- * Copies a one-time claim URL to the clipboard.
+ * Copies a shareable URL to the clipboard.
  *
- * @param props - Claim URL value.
+ * @param props - URL value.
  * @param props.value - URL to copy.
  */
 export function CopyLink({ value }: CopyLinkProps): React.JSX.Element {

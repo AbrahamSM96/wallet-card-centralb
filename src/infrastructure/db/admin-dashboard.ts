@@ -1,3 +1,4 @@
+import type { CustomerRegistrationSource } from '@/domain/loyalty/types'
 import { db } from '@/infrastructure/db/client'
 import {
   appleRegistrations,
@@ -48,6 +49,7 @@ export type CustomerSummary = {
   name: string
   phone: string
   publicCode: string | null
+  registrationSource: CustomerRegistrationSource
   stampCount: number
   status: 'active' | 'flagged' | 'voided' | null
 }
@@ -104,6 +106,7 @@ export type FlaggedCardSummary = {
 
 export type AdminSettings = {
   birthdayPromoText: string
+  publicRegistrationEnabled: boolean
   rewardText: string
   stampsRequired: number
   storeLatitude: number
@@ -200,6 +203,7 @@ export async function searchCustomers(
       name: customers.name,
       phone: customers.phone,
       publicCode: cards.publicCode,
+      registrationSource: customers.registrationSource,
       stampCount: cards.stampCount,
       status: cards.status,
     })
@@ -376,6 +380,7 @@ export async function getAdminSettings(): Promise<AdminSettings | null> {
   const rows = await db
     .select({
       birthdayPromoText: settings.birthdayPromoText,
+      publicRegistrationEnabled: settings.publicRegistrationEnabled,
       rewardText: settings.rewardText,
       stampsRequired: settings.stampsRequired,
       storeLatitude: settings.storeLatitude,

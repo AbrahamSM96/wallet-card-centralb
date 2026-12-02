@@ -33,7 +33,15 @@ export function CustomerTable({
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="truncate font-semibold">{customer.name}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="truncate font-semibold">{customer.name}</h2>
+                {customer.registrationSource === 'public' ? (
+                  <Badge tone="amber">Link</Badge>
+                ) : null}
+                {customer.registrationSource === 'referral' ? (
+                  <Badge tone="stone">Referido</Badge>
+                ) : null}
+              </div>
               <p className="mt-1 text-sm text-cacao">
                 {formatMexicanPhone(customer.phone)}
               </p>

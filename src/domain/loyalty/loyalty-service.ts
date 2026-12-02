@@ -55,15 +55,16 @@ export type IssueCardResult = {
   claimToken: string
 }
 
-export type RegisterCustomerInput = NewCustomer & {
+export type RegisterCustomerInput = Omit<NewCustomer, 'source'> & {
   claimExpiresAt: Date
+  source: 'admin' | 'public'
 }
 
 export type RegisterCustomerResult = IssueCardResult & {
   customerId: string
 }
 
-export type RegisterReferralInput = RegisterCustomerInput & {
+export type RegisterReferralInput = Omit<RegisterCustomerInput, 'source'> & {
   referrerPublicCode: string
 }
 
@@ -585,6 +586,7 @@ export class LoyaltyService {
         name: input.name,
         phone: input.phone,
         privacyAcceptedAt: input.privacyAcceptedAt,
+        source: input.source,
       })
       const card = await createCardWithClaimToken(repositories, {
         claimExpiresAt: input.claimExpiresAt,
@@ -627,6 +629,7 @@ export class LoyaltyService {
         name: input.name,
         phone: input.phone,
         privacyAcceptedAt: input.privacyAcceptedAt,
+        source: 'referral',
       })
       const card = await createCardWithClaimToken(repositories, {
         claimExpiresAt: input.claimExpiresAt,

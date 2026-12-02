@@ -1,3 +1,4 @@
+import type { CustomerRegistrationSource } from '@/domain/loyalty/types'
 import { sql } from 'drizzle-orm'
 import {
   boolean,
@@ -36,6 +37,9 @@ export const settings = pgTable(
   {
     birthdayPromoText: text('birthday_promo_text').notNull(),
     id: integer('id').default(1).primaryKey(),
+    publicRegistrationEnabled: boolean('public_registration_enabled')
+      .default(true)
+      .notNull(),
     rewardText: text('reward_text').notNull(),
     stampsRequired: integer('stamps_required').default(10).notNull(),
     storeLatitude: doublePrecision('store_latitude').notNull(),
@@ -50,19 +54,32 @@ export const settings = pgTable(
   (table) => [check('settings_single_row_check', sql`${table.id} = 1`)]
 )
 
-export const customers = pgTable('customers', {
-  birthday: date('birthday').notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-  email: text('email').unique(),
-  id: uuid('id').defaultRandom().primaryKey(),
-  name: text('name').notNull(),
-  phone: text('phone').notNull().unique(),
-  privacyAcceptedAt: timestamp('privacy_accepted_at', {
-    withTimezone: true,
-  }),
-})
+export const customers = pgTable(
+  'customers',
+  {
+    birthday: date('birthday').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    email: text('email').unique(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    name: text('name').notNull(),
+    phone: text('phone').notNull().unique(),
+    privacyAcceptedAt: timestamp('privacy_accepted_at', {
+      withTimezone: true,
+    }),
+    registrationSource: text('registration_source')
+      .$type<CustomerRegistrationSource>()
+      .default('admin')
+      .notNull(),
+  },
+  (table) => [
+    check(
+      'customers_registration_source_check',
+      sql`${table.registrationSource} IN ('admin', 'referral', 'public')`
+    ),
+  ]
+)
 
 export const cards = pgTable(
   'cards',

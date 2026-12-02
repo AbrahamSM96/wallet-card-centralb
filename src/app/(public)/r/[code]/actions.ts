@@ -1,13 +1,12 @@
 'use server'
 
+import { claimExpiration } from '@/domain/loyalty/claim-expiration'
 import { LoyaltyError } from '@/domain/loyalty/errors'
 import { referralRegistrationSchema } from '@/domain/referrals/referral-registration'
 import { publicFormRateLimiter } from '@/infrastructure/auth/login-rate-limiter'
 import { loyaltyService } from '@/infrastructure/loyalty-service'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-
-const CLAIM_DURATION_MS = 7 * 24 * 60 * 60 * 1000
 
 export type ReferralActionState = {
   error?: string
@@ -37,7 +36,8 @@ export async function registerReferralAction(
   }
 
   const requestHeaders = await headers()
-  const address = requestHeaders.get('x-forwarded-for') ?? 'unknown'
+  const address =
+    requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   const rateLimitKey = `${address}:${parsed.data.referrerPublicCode}`
   if (!publicFormRateLimiter.consume(rateLimitKey)) {
     return { error: 'Demasiados intentos. Intenta más tarde.' }
@@ -47,7 +47,7 @@ export async function registerReferralAction(
   try {
     const result = await loyaltyService.registerReferral({
       birthday: parsed.data.birthday,
-      claimExpiresAt: new Date(Date.now() + CLAIM_DURATION_MS),
+      claimExpiresAt: claimExpiration(),
       email: parsed.data.email,
       name: parsed.data.name,
       phone: parsed.data.phone,

@@ -45,7 +45,14 @@ export class DrizzleCustomerRepository implements CustomerRepository {
     try {
       const rows = await this.#database
         .insert(customers)
-        .values(input)
+        .values({
+          birthday: input.birthday,
+          email: input.email,
+          name: input.name,
+          phone: input.phone,
+          privacyAcceptedAt: input.privacyAcceptedAt,
+          registrationSource: input.source,
+        })
         .returning({ id: customers.id })
       return rows[0]
     } catch (error) {

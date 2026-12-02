@@ -1,6 +1,7 @@
 'use server'
 
 import { env } from '@/config/env'
+import { claimExpiration } from '@/domain/loyalty/claim-expiration'
 import { requireAdmin } from '@/infrastructure/auth/require-admin'
 import {
   getAdminSettings,
@@ -20,8 +21,6 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
 import { toSpanishActionError } from './action-errors'
-
-const CLAIM_DURATION_MS = 7 * 24 * 60 * 60 * 1000
 
 const customerSchema = z.object({
   birthday: z.iso.date(),
@@ -57,6 +56,10 @@ const reissueSchema = z.object({
 
 const settingsSchema = z.object({
   birthdayPromoText: z.string().trim().min(1).max(500),
+  publicRegistrationEnabled: z.preprocess(
+    (value) => value === 'on',
+    z.boolean()
+  ),
   rewardText: z.string().trim().min(1).max(500),
   stampsRequired: z.coerce.number().int().min(1).max(100),
   storeLatitude: z.coerce.number().min(-90).max(90),
@@ -98,6 +101,7 @@ export async function createCustomerAction(
       name: parsed.data.name,
       phone: parsed.data.phone,
       privacyAcceptedAt: null,
+      source: 'admin',
     })
     const claimDelivery = await buildClaimDelivery(
       env.APP_URL,
@@ -352,6 +356,7 @@ export async function updateSettingsAction(
   await requireAdmin()
   const parsed = settingsSchema.safeParse({
     birthdayPromoText: formData.get('birthdayPromoText'),
+    publicRegistrationEnabled: formData.get('publicRegistrationEnabled'),
     rewardText: formData.get('rewardText'),
     stampsRequired: formData.get('stampsRequired'),
     storeLatitude: formData.get('storeLatitude'),
@@ -369,11 +374,6 @@ export async function updateSettingsAction(
   } catch (error) {
     return { error: toSpanishActionError(error) }
   }
-}
-
-/** Returns a claim-token expiration seven days from now. */
-function claimExpiration(): Date {
-  return new Date(Date.now() + CLAIM_DURATION_MS)
 }
 
 /**

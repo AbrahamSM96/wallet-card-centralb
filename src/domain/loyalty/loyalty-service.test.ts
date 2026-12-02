@@ -12,6 +12,7 @@ import type {
   NewStamp,
 } from './repositories'
 import type { Card, ClaimToken } from './types'
+import type { CustomerRegistrationSource } from './types'
 
 type FakeReferral = {
   id: string
@@ -34,6 +35,7 @@ type FakeState = {
   cards: Map<string, Card>
   claimTokens: Map<string, StoredClaimToken>
   privacyAcceptedAt: Map<string, Date | null>
+  registrationSources: Map<string, CustomerRegistrationSource>
   redemptions: NewRedemption[]
   referrals: FakeReferral[]
   stamps: NewStamp[]
@@ -345,11 +347,13 @@ describe('LoyaltyService', () => {
       name: 'Customer',
       phone: '7710000000',
       privacyAcceptedAt: null,
+      source: 'admin',
     })
 
     expect(result.card.customerId).toBe(result.customerId)
     expect(state.cards.has(result.card.id)).toBe(true)
     expect(state.claimTokens.size).toBe(1)
+    expect(state.registrationSources.get(result.customerId)).toBe('admin')
     expect(state.transactionCount).toBe(1)
   })
 
@@ -372,6 +376,7 @@ describe('LoyaltyService', () => {
         referrerCardId: 'referrer-card',
       })
     )
+    expect(state.registrationSources.get(result.customerId)).toBe('referral')
     expect(state.transactionCount).toBe(1)
   })
 
@@ -645,6 +650,7 @@ function createState(): FakeState {
         rewardedAt: null,
       },
     ],
+    registrationSources: new Map(),
     stamps: [],
     stampsRequired: 10,
     transactionCount: 0,
@@ -789,6 +795,7 @@ function createFakeUnitOfWork(state: FakeState): LoyaltyUnitOfWork {
       create: (input) => {
         const id = `customer-${input.phone}-${state.cards.size}`
         state.privacyAcceptedAt.set(id, input.privacyAcceptedAt)
+        state.registrationSources.set(id, input.source)
         return Promise.resolve({ id })
       },
       getPrivacyAcceptedAt: (customerId) =>

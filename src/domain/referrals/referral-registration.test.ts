@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { customerRegistrationSchema } from './customer-registration'
 import { referralRegistrationSchema } from './referral-registration'
 
 const validInput = {
@@ -13,6 +14,16 @@ const validInput = {
 }
 
 describe('referralRegistrationSchema', () => {
+  it('extends the shared customer schema with a referral code', () => {
+    const { referrerPublicCode: _code, ...customerInput } = validInput
+    expect(customerRegistrationSchema.safeParse(customerInput).success).toBe(
+      true
+    )
+    expect(referralRegistrationSchema.safeParse(customerInput).success).toBe(
+      false
+    )
+  })
+
   it('requires privacy acceptance', () => {
     expect(
       referralRegistrationSchema.safeParse({

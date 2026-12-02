@@ -1,0 +1,1 @@
+export const PUBLIC_REGISTRATIONS_PER_HOUR = 30

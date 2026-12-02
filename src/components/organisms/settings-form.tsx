@@ -2,6 +2,8 @@
 
 import { updateSettingsAction } from '@/app/(admin)/admin/actions'
 import { Alert } from '@/components/atoms/alert'
+import { Input } from '@/components/atoms/input'
+import { Label } from '@/components/atoms/label'
 import { SubmitButton } from '@/components/atoms/submit-button'
 import { FormField } from '@/components/molecules/form-field'
 import { TextAreaField } from '@/components/molecules/text-area-field'
@@ -96,6 +98,18 @@ export function SettingsForm({
         required
         type="number"
       />
+      <div className="flex items-center gap-3 rounded-xl border border-cacao/20 p-4">
+        <Input
+          className="size-4"
+          defaultChecked={settings.publicRegistrationEnabled}
+          id="publicRegistrationEnabled"
+          name="publicRegistrationEnabled"
+          type="checkbox"
+        />
+        <Label htmlFor="publicRegistrationEnabled">
+          Registro público activo
+        </Label>
+      </div>
       <TextAreaField
         defaultValue={settings.rewardText}
         id="rewardText"

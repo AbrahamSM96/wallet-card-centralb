@@ -4,6 +4,7 @@ import type {
   CardStatus,
   ClaimToken,
   Customer,
+  CustomerRegistrationSource,
   LoyaltySettings,
   PendingReferral,
   StampSource,
@@ -27,6 +28,7 @@ export type NewCustomer = {
   name: string
   phone: string
   privacyAcceptedAt: Date | null
+  source: CustomerRegistrationSource
 }
 
 export type NewReferral = {
