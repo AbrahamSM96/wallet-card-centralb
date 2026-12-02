@@ -293,15 +293,14 @@ export class GoogleWalletAdapter implements WalletProvider {
 }
 
 /**
- * Removes reviewStatus from updates so an approved class stays approved.
+ * Marks class updates as UNDER_REVIEW, the only status Google accepts on an
+ * update. Omitting it keeps APPROVED, which Google rejects with a 400. For an
+ * approved issuer the update applies right away.
  *
  * @param loyaltyClass - Complete class resource used for creation.
  */
-function classPatch(
-  loyaltyClass: GoogleLoyaltyClass
-): Omit<GoogleLoyaltyClass, 'reviewStatus'> {
-  const { reviewStatus: _reviewStatus, ...patch } = loyaltyClass
-  return patch
+function classPatch(loyaltyClass: GoogleLoyaltyClass): GoogleLoyaltyClass {
+  return { ...loyaltyClass, reviewStatus: 'UNDER_REVIEW' }
 }
 
 /**

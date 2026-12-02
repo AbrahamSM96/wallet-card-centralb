@@ -87,8 +87,9 @@ describe('GoogleWalletAdapter', () => {
     )
     expect(classPatches).toHaveLength(2)
     for (const classPatch of classPatches) {
-      expect(JSON.parse(classPatch.body ?? '{}')).not.toHaveProperty(
-        'reviewStatus'
+      expect(JSON.parse(classPatch.body ?? '{}')).toHaveProperty(
+        'reviewStatus',
+        'UNDER_REVIEW'
       )
     }
 
@@ -102,7 +103,7 @@ describe('GoogleWalletAdapter', () => {
     )
   })
 
-  it('sends UNDER_REVIEW only when creating a missing class', async () => {
+  it('sends UNDER_REVIEW when creating a missing class', async () => {
     const { GoogleWalletAdapter } = await import('./google-wallet-adapter')
     const requests: Array<{ body?: string; method: string; url: string }> = []
     const fetcher = vi.fn(
