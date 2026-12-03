@@ -1,11 +1,19 @@
 'use server'
 
+import { revalidateProductCosting } from '@/app/(admin)/admin/costing-revalidation'
 import {
   productFormSchema,
   type ProductFormState,
+  productIdSchema,
   PRODUCTS_CACHE_TAG,
 } from '@/domain/catalog/product'
+import { productRecipeFormSchema } from '@/domain/costing/schemas'
+import type { ProductRecipeItemInput } from '@/domain/costing/types'
 import { requireAdmin } from '@/infrastructure/auth/require-admin'
+import {
+  productHasRecipe,
+  replaceProductRecipeItems,
+} from '@/infrastructure/db/product-recipes'
 import {
   createProduct,
   getProductById,
@@ -69,7 +77,10 @@ export async function updateProductAction(
     const existing = await getProductById(parsed.data.id)
     if (!existing) return { error: 'No encontramos el producto.' }
 
-    const updated = await updateProduct(parsed.data.id, parsed.data)
+    const input = (await productHasRecipe(existing.id))
+      ? { ...parsed.data, costCents: existing.costCents }
+      : parsed.data
+    const updated = await updateProduct(parsed.data.id, input)
     if (!updated) return { error: 'No encontramos el producto.' }
   } catch {
     return { error: 'No pudimos guardar el producto. Intenta de nuevo.' }
@@ -77,6 +88,74 @@ export async function updateProductAction(
 
   revalidateProductViews()
   redirect('/admin/productos')
+}
+
+export type RecipeFormState = {
+  error?: string
+  success?: string
+}
+
+/**
+ * Replaces the recipe rows of one product.
+ *
+ * @param _previousState - Previous React action state.
+ * @param formData - Untrusted recipe form input.
+ */
+export async function saveProductRecipeAction(
+  _previousState: RecipeFormState,
+  formData: FormData
+): Promise<RecipeFormState> {
+  await requireAdmin()
+  const productId = productIdSchema.safeParse(formData.get('productId'))
+  if (!productId.success) return { error: 'El producto no es válido.' }
+
+  const kinds = formData.getAll('recipeKind').map(String)
+  const referenceIds = formData.getAll('recipeId').map(String)
+  const quantities = formData.getAll('recipeQuantity').map(String)
+
+  if (
+    kinds.length !== referenceIds.length ||
+    kinds.length !== quantities.length
+  ) {
+    return { error: 'No pudimos leer los renglones de la receta.' }
+  }
+
+  const items = referenceIds.flatMap((referenceId, index) =>
+    referenceId === ''
+      ? []
+      : [
+          {
+            kind: kinds[index],
+            quantity: quantities[index] ?? '',
+            referenceId,
+          },
+        ]
+  )
+  const parsed = productRecipeFormSchema.safeParse({ items })
+  if (!parsed.success) {
+    return {
+      error:
+        parsed.error.issues[0]?.message ?? 'Revisa los renglones de la receta.',
+    }
+  }
+
+  const product = await getProductById(productId.data)
+  if (!product) return { error: 'No encontramos el producto.' }
+
+  const inputs: ProductRecipeItemInput[] = parsed.data.items.map((item) => ({
+    preparationId: item.kind === 'preparation' ? item.referenceId : null,
+    quantity: item.quantity,
+    supplyId: item.kind === 'supply' ? item.referenceId : null,
+  }))
+
+  try {
+    await replaceProductRecipeItems(productId.data, inputs)
+  } catch {
+    return { error: 'No pudimos guardar la receta. Intenta de nuevo.' }
+  }
+
+  revalidateProductCosting(productId.data)
+  return { success: 'Receta guardada.' }
 }
 
 /**

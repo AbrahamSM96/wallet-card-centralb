@@ -1,6 +1,7 @@
 'use client'
 
 import { Alert } from '@/components/atoms/alert'
+import { Badge } from '@/components/atoms/badge'
 import { Input } from '@/components/atoms/input'
 import { Label } from '@/components/atoms/label'
 import { Select } from '@/components/atoms/select'
@@ -13,7 +14,7 @@ import {
   MAX_PRODUCT_AMOUNT_PESOS,
   type Product,
   PRODUCT_CATEGORIES,
-  type ProductCategory,
+  PRODUCT_CATEGORY_LABELS,
   type ProductFormState,
   slugify,
 } from '@/domain/catalog/product'
@@ -26,16 +27,10 @@ export type ProductFormAction = (
 
 type ProductFormProps = {
   action: ProductFormAction
+  hasRecipe?: boolean
   product?: Product
+  recipeIncomplete?: boolean
   submitLabel: string
-}
-
-const CATEGORY_LABELS: Record<ProductCategory, string> = {
-  brownies: 'Brownies',
-  cheesecakes: 'Cheesecakes',
-  cupcakes: 'Cupcakes',
-  galletas: 'Galletas',
-  pasteles: 'Pasteles',
 }
 
 /**
@@ -43,12 +38,16 @@ const CATEGORY_LABELS: Record<ProductCategory, string> = {
  *
  * @param props - Action, existing product, and submit label.
  * @param props.action - Authenticated server action.
+ * @param props.hasRecipe - Whether the cost comes from recipe rows.
  * @param props.product - Existing product when editing.
+ * @param props.recipeIncomplete - Whether the recipe has rows without cost.
  * @param props.submitLabel - Submit button label.
  */
 export function ProductForm({
   action,
+  hasRecipe = false,
   product,
+  recipeIncomplete = false,
   submitLabel,
 }: ProductFormProps): React.JSX.Element {
   const [state, formAction] = useActionState(action, {})
@@ -123,7 +122,7 @@ export function ProductForm({
           >
             {PRODUCT_CATEGORIES.map((category) => (
               <option key={category} value={category}>
-                {CATEGORY_LABELS[category]}
+                {PRODUCT_CATEGORY_LABELS[category]}
               </option>
             ))}
           </Select>
@@ -156,20 +155,44 @@ export function ProductForm({
           step="0.01"
           type="number"
         />
-        <FormField
-          defaultValue={
-            product?.costCents === null || product?.costCents === undefined
-              ? ''
-              : centsToInput(product.costCents)
-          }
-          id="cost"
-          label="Costo en pesos (opcional)"
-          max={MAX_PRODUCT_AMOUNT_PESOS}
-          min={0}
-          name="cost"
-          step="0.01"
-          type="number"
-        />
+        <div className="space-y-1.5">
+          <Label htmlFor="cost">Costo en pesos (opcional)</Label>
+          <Input
+            className={hasRecipe ? 'bg-crema/60 text-cacao' : undefined}
+            disabled={hasRecipe}
+            id="cost"
+            max={MAX_PRODUCT_AMOUNT_PESOS}
+            min={0}
+            name={hasRecipe ? undefined : 'cost'}
+            step="0.01"
+            type="number"
+            defaultValue={
+              product?.costCents === null || product?.costCents === undefined
+                ? ''
+                : centsToInput(product.costCents)
+            }
+          />
+          {hasRecipe ? (
+            <>
+              <input
+                name="cost"
+                type="hidden"
+                value={
+                  product?.costCents === null ||
+                  product?.costCents === undefined
+                    ? ''
+                    : centsToInput(product.costCents)
+                }
+              />
+              <p className="flex flex-wrap items-center gap-2 text-xs text-cacao">
+                Se calcula con la receta.
+                {recipeIncomplete ? (
+                  <Badge tone="red">Receta incompleta</Badge>
+                ) : null}
+              </p>
+            </>
+          ) : null}
+        </div>
         <FormField
           id="emoji"
           label="Emoji"

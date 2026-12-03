@@ -1,4 +1,5 @@
 import type { ProductCategory } from '@/domain/catalog/product'
+import type { BaseUnit, PurchaseUnit, SupplyKind } from '@/domain/costing/types'
 import type { CustomerRegistrationSource } from '@/domain/loyalty/types'
 import { sql } from 'drizzle-orm'
 import {
@@ -8,6 +9,7 @@ import {
   doublePrecision,
   index,
   integer,
+  numeric,
   pgEnum,
   pgTable,
   text,
@@ -38,6 +40,20 @@ export const settings = pgTable(
   {
     birthdayPromoText: text('birthday_promo_text').notNull(),
     id: integer('id').default(1).primaryKey(),
+    minMarginPercent: numeric('min_margin_percent', {
+      mode: 'number',
+      precision: 5,
+      scale: 2,
+    })
+      .default(40)
+      .notNull(),
+    overheadPercent: numeric('overhead_percent', {
+      mode: 'number',
+      precision: 5,
+      scale: 2,
+    })
+      .default(0)
+      .notNull(),
     publicRegistrationEnabled: boolean('public_registration_enabled')
       .default(true)
       .notNull(),
@@ -52,7 +68,17 @@ export const settings = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [check('settings_single_row_check', sql`${table.id} = 1`)]
+  (table) => [
+    check('settings_single_row_check', sql`${table.id} = 1`),
+    check(
+      'settings_min_margin_percent_check',
+      sql`${table.minMarginPercent} >= 0 AND ${table.minMarginPercent} <= 100`
+    ),
+    check(
+      'settings_overhead_percent_check',
+      sql`${table.overheadPercent} >= 0 AND ${table.overheadPercent} <= 100`
+    ),
+  ]
 )
 
 export const products = pgTable(
@@ -89,6 +115,195 @@ export const products = pgTable(
       sql`${table.costCents} IS NULL OR ${table.costCents} >= 0`
     ),
     check('products_price_cents_check', sql`${table.priceCents} >= 0`),
+  ]
+)
+
+export const supplies = pgTable(
+  'supplies',
+  {
+    active: boolean('active').default(true).notNull(),
+    baseUnit: text('base_unit').$type<BaseUnit>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    kind: text('kind').$type<SupplyKind>().notNull(),
+    name: text('name').notNull().unique(),
+    notes: text('notes'),
+    purchasePriceCents: integer('purchase_price_cents').notNull(),
+    purchaseQuantity: numeric('purchase_quantity', {
+      mode: 'number',
+      precision: 12,
+      scale: 3,
+    }).notNull(),
+    purchaseUnit: text('purchase_unit').$type<PurchaseUnit>().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    check(
+      'supplies_base_unit_check',
+      sql`${table.baseUnit} IN ('g', 'ml', 'pc')`
+    ),
+    check(
+      'supplies_kind_check',
+      sql`${table.kind} IN ('ingredient', 'packaging', 'decoration', 'other')`
+    ),
+    check(
+      'supplies_purchase_price_cents_check',
+      sql`${table.purchasePriceCents} >= 0 AND ${table.purchasePriceCents} <= 100000000`
+    ),
+    check(
+      'supplies_purchase_quantity_check',
+      sql`${table.purchaseQuantity} > 0 AND ${table.purchaseQuantity} <= 999999999.999`
+    ),
+    check(
+      'supplies_purchase_unit_check',
+      sql`${table.purchaseUnit} IN ('kg', 'g', 'l', 'ml', 'pc')`
+    ),
+    check(
+      'supplies_unit_compatibility_check',
+      sql`(${table.baseUnit} = 'g' AND ${table.purchaseUnit} IN ('kg', 'g')) OR (${table.baseUnit} = 'ml' AND ${table.purchaseUnit} IN ('l', 'ml')) OR (${table.baseUnit} = 'pc' AND ${table.purchaseUnit} = 'pc')`
+    ),
+    index('supplies_kind_name_index').on(table.kind, table.name),
+  ]
+)
+
+export const supplyPriceHistory = pgTable(
+  'supply_price_history',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    purchasePriceCents: integer('purchase_price_cents').notNull(),
+    purchaseQuantity: numeric('purchase_quantity', {
+      mode: 'number',
+      precision: 12,
+      scale: 3,
+    }).notNull(),
+    purchaseUnit: text('purchase_unit').$type<PurchaseUnit>().notNull(),
+    recordedAt: timestamp('recorded_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    supplyId: uuid('supply_id')
+      .notNull()
+      .references(() => supplies.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    index('supply_price_history_supply_recorded_index').on(
+      table.supplyId,
+      table.recordedAt
+    ),
+  ]
+)
+
+export const preparations = pgTable(
+  'preparations',
+  {
+    active: boolean('active').default(true).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    name: text('name').notNull().unique(),
+    notes: text('notes'),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+    wastePercent: numeric('waste_percent', {
+      mode: 'number',
+      precision: 5,
+      scale: 2,
+    })
+      .default(0)
+      .notNull(),
+    yieldLabel: text('yield_label').notNull(),
+    yieldQuantity: numeric('yield_quantity', {
+      mode: 'number',
+      precision: 12,
+      scale: 3,
+    }).notNull(),
+    yieldUnit: text('yield_unit').$type<BaseUnit>().notNull(),
+  },
+  (table) => [
+    check(
+      'preparations_waste_percent_check',
+      sql`${table.wastePercent} >= 0 AND ${table.wastePercent} <= 90`
+    ),
+    check(
+      'preparations_yield_quantity_check',
+      sql`${table.yieldQuantity} > 0 AND ${table.yieldQuantity} <= 999999999.999`
+    ),
+    check(
+      'preparations_yield_unit_check',
+      sql`${table.yieldUnit} IN ('g', 'ml', 'pc')`
+    ),
+  ]
+)
+
+export const preparationItems = pgTable(
+  'preparation_items',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    preparationId: uuid('preparation_id')
+      .notNull()
+      .references(() => preparations.id, { onDelete: 'cascade' }),
+    quantity: numeric('quantity', {
+      mode: 'number',
+      precision: 12,
+      scale: 3,
+    }).notNull(),
+    supplyId: uuid('supply_id')
+      .notNull()
+      .references(() => supplies.id),
+  },
+  (table) => [
+    index('preparation_items_supply_id_index').on(table.supplyId),
+    uniqueIndex('preparation_items_preparation_supply_unique').on(
+      table.preparationId,
+      table.supplyId
+    ),
+    check(
+      'preparation_items_quantity_check',
+      sql`${table.quantity} > 0 AND ${table.quantity} <= 999999999.999`
+    ),
+  ]
+)
+
+export const productRecipeItems = pgTable(
+  'product_recipe_items',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    preparationId: uuid('preparation_id').references(() => preparations.id),
+    productId: text('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    quantity: numeric('quantity', {
+      mode: 'number',
+      precision: 12,
+      scale: 3,
+    }).notNull(),
+    supplyId: uuid('supply_id').references(() => supplies.id),
+  },
+  (table) => [
+    index('product_recipe_items_product_id_index').on(table.productId),
+    index('product_recipe_items_supply_id_index').on(table.supplyId),
+    index('product_recipe_items_preparation_id_index').on(table.preparationId),
+    uniqueIndex('product_recipe_items_product_supply_unique')
+      .on(table.productId, table.supplyId)
+      .where(sql`${table.supplyId} IS NOT NULL`),
+    uniqueIndex('product_recipe_items_product_preparation_unique')
+      .on(table.productId, table.preparationId)
+      .where(sql`${table.preparationId} IS NOT NULL`),
+    check(
+      'product_recipe_items_one_reference_check',
+      sql`(CASE WHEN ${table.supplyId} IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN ${table.preparationId} IS NOT NULL THEN 1 ELSE 0 END) = 1`
+    ),
+    check(
+      'product_recipe_items_quantity_check',
+      sql`${table.quantity} > 0 AND ${table.quantity} <= 999999999.999`
+    ),
   ]
 )
 

@@ -9,3 +9,18 @@ export function formatPesos(cents: number): string {
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   })}`
 }
+
+/**
+ * Formats fractional cents without hiding sub-cent unit costs.
+ *
+ * @param cents - Amount in cents, possibly fractional.
+ * @param maximumFractionDigits - Maximum decimals after the peso sign.
+ */
+export function formatPesosPrecise(
+  cents: number,
+  maximumFractionDigits = 4
+): string {
+  return `$${(cents / 100).toLocaleString('es-MX', {
+    maximumFractionDigits,
+  })}`
+}

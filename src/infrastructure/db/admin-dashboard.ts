@@ -106,6 +106,8 @@ export type FlaggedCardSummary = {
 
 export type AdminSettings = {
   birthdayPromoText: string
+  minMarginPercent: number
+  overheadPercent: number
   publicRegistrationEnabled: boolean
   rewardText: string
   stampsRequired: number
@@ -380,6 +382,8 @@ export async function getAdminSettings(): Promise<AdminSettings | null> {
   const rows = await db
     .select({
       birthdayPromoText: settings.birthdayPromoText,
+      minMarginPercent: settings.minMarginPercent,
+      overheadPercent: settings.overheadPercent,
       publicRegistrationEnabled: settings.publicRegistrationEnabled,
       rewardText: settings.rewardText,
       stampsRequired: settings.stampsRequired,

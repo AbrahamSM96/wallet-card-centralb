@@ -24,6 +24,14 @@ export const productIdSchema = z
 
 export type ProductCategory = z.infer<typeof productCategorySchema>
 
+export const PRODUCT_CATEGORY_LABELS: Record<ProductCategory, string> = {
+  brownies: 'Brownies',
+  cheesecakes: 'Cheesecakes',
+  cupcakes: 'Cupcakes',
+  galletas: 'Galletas',
+  pasteles: 'Pasteles',
+}
+
 export type Product = {
   active: boolean
   category: ProductCategory
@@ -352,7 +360,7 @@ export function buildCatalogImportPlan(
  *
  * @param value - Validated decimal string with at most two fractional digits.
  */
-function pesosToCents(value: string): number {
+export function pesosToCents(value: string): number {
   const [whole = '0', fraction = ''] = value.split('.')
   return Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
 }

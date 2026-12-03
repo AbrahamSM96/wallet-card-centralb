@@ -2,10 +2,14 @@ import { PageHeader } from '@/components/molecules/page-header'
 import type { ProductFormAction } from '@/components/organisms/product-form'
 import { ProductForm } from '@/components/organisms/product-form'
 import type { Product } from '@/domain/catalog/product'
+import type { ReactNode } from 'react'
 
 type ProductFormTemplateProps = {
   action: ProductFormAction
+  hasRecipe?: boolean
   product?: Product
+  recipe?: ReactNode
+  recipeIncomplete?: boolean
   submitLabel: string
   title: string
 }
@@ -15,13 +19,19 @@ type ProductFormTemplateProps = {
  *
  * @param props - Form action, optional product, and page copy.
  * @param props.action - Authenticated product mutation.
+ * @param props.hasRecipe - Whether the recipe controls the effective cost.
  * @param props.product - Existing product when editing.
+ * @param props.recipe - Optional recipe editor shown after the product form.
+ * @param props.recipeIncomplete - Whether the current recipe has rows without cost.
  * @param props.submitLabel - Submit button label.
  * @param props.title - Page heading.
  */
 export function ProductFormTemplate({
   action,
+  hasRecipe = false,
   product,
+  recipe,
+  recipeIncomplete = false,
   submitLabel,
   title,
 }: ProductFormTemplateProps): React.JSX.Element {
@@ -34,9 +44,12 @@ export function ProductFormTemplate({
       />
       <ProductForm
         action={action}
+        hasRecipe={hasRecipe}
         product={product}
+        recipeIncomplete={recipeIncomplete}
         submitLabel={submitLabel}
       />
+      {recipe}
     </div>
   )
 }

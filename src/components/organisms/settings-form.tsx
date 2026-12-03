@@ -98,6 +98,34 @@ export function SettingsForm({
         required
         type="number"
       />
+      <div className="grid gap-5 rounded-xl border border-cacao/20 p-4 sm:grid-cols-2">
+        <FormField
+          defaultValue={settings.overheadPercent}
+          id="overheadPercent"
+          label="Gastos indirectos (%)"
+          max={100}
+          min={0}
+          name="overheadPercent"
+          required
+          step="0.01"
+          type="number"
+        />
+        <FormField
+          defaultValue={settings.minMarginPercent}
+          id="minMarginPercent"
+          label="Margen mínimo (%)"
+          max={100}
+          min={0}
+          name="minMarginPercent"
+          required
+          step="0.01"
+          type="number"
+        />
+        <p className="text-xs text-cacao sm:col-span-2">
+          Los gastos indirectos se suman al costo calculado de cada receta. Los
+          productos por debajo del margen mínimo se marcan en la lista.
+        </p>
+      </div>
       <div className="flex items-center gap-3 rounded-xl border border-cacao/20 p-4">
         <Input
           className="size-4"

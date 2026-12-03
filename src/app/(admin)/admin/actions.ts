@@ -56,6 +56,8 @@ const reissueSchema = z.object({
 
 const settingsSchema = z.object({
   birthdayPromoText: z.string().trim().min(1).max(500),
+  minMarginPercent: z.coerce.number().min(0).max(100),
+  overheadPercent: z.coerce.number().min(0).max(100),
   publicRegistrationEnabled: z.preprocess(
     (value) => value === 'on',
     z.boolean()
@@ -356,6 +358,8 @@ export async function updateSettingsAction(
   await requireAdmin()
   const parsed = settingsSchema.safeParse({
     birthdayPromoText: formData.get('birthdayPromoText'),
+    minMarginPercent: formData.get('minMarginPercent'),
+    overheadPercent: formData.get('overheadPercent'),
     publicRegistrationEnabled: formData.get('publicRegistrationEnabled'),
     rewardText: formData.get('rewardText'),
     stampsRequired: formData.get('stampsRequired'),
@@ -370,6 +374,8 @@ export async function updateSettingsAction(
     const walletCards = await updateAdminSettings(parsed.data)
     await scheduleSettingsWalletSync(walletCards)
     revalidatePath('/admin/configuracion')
+    revalidatePath('/admin/productos')
+    revalidatePath('/admin/preparaciones')
     return { success: 'Configuración guardada.' }
   } catch (error) {
     return { error: toSpanishActionError(error) }
