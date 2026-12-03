@@ -20,6 +20,15 @@ const environmentSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),
+  PUBLIC_API_ALLOWED_ORIGINS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+    ),
   SESSION_SECRET: z.string().min(32),
   WALLETWALLET_API_KEY: z.string().min(1).optional(),
   WALLETWALLET_PRO_FEATURES: z
@@ -48,6 +57,7 @@ export const env = environmentSchema.parse({
   GOOGLE_WALLET_SERVICE_ACCOUNT_BASE64:
     process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_BASE64 || undefined,
   NODE_ENV: process.env.NODE_ENV,
+  PUBLIC_API_ALLOWED_ORIGINS: process.env.PUBLIC_API_ALLOWED_ORIGINS,
   SESSION_SECRET: process.env.SESSION_SECRET,
   WALLETWALLET_API_KEY: process.env.WALLETWALLET_API_KEY || undefined,
   WALLETWALLET_PRO_FEATURES: process.env.WALLETWALLET_PRO_FEATURES || undefined,

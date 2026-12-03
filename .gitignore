@@ -7,5 +7,6 @@ coverage/
 .claude/settings.local.json
 *.tsbuildinfo
 .DS_Store
+Central_brownie_items.csv
 .docs
 docs

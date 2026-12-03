@@ -1,3 +1,4 @@
+import type { ProductCategory } from '@/domain/catalog/product'
 import type { CustomerRegistrationSource } from '@/domain/loyalty/types'
 import { sql } from 'drizzle-orm'
 import {
@@ -52,6 +53,43 @@ export const settings = pgTable(
       .notNull(),
   },
   (table) => [check('settings_single_row_check', sql`${table.id} = 1`)]
+)
+
+export const products = pgTable(
+  'products',
+  {
+    active: boolean('active').default(true).notNull(),
+    category: text('category').$type<ProductCategory>().notNull(),
+    costCents: integer('cost_cents'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    description: text('description').default('').notNull(),
+    emoji: text('emoji'),
+    featured: boolean('featured').default(false).notNull(),
+    fromColor: text('from_color'),
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    priceCents: integer('price_cents').notNull(),
+    sortOrder: integer('sort_order').notNull(),
+    toColor: text('to_color'),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('products_active_sort_order_index').on(table.active, table.sortOrder),
+    check(
+      'products_category_check',
+      sql`${table.category} IN ('brownies', 'cheesecakes', 'cupcakes', 'pasteles', 'galletas')`
+    ),
+    check(
+      'products_cost_cents_check',
+      sql`${table.costCents} IS NULL OR ${table.costCents} >= 0`
+    ),
+    check('products_price_cents_check', sql`${table.priceCents} >= 0`),
+  ]
 )
 
 export const customers = pgTable(

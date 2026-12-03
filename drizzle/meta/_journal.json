@@ -50,6 +50,13 @@
       "when": 1796177850494,
       "tag": "0006_solid_mulholland_black",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796325812857,
+      "tag": "0007_reflective_pixie",
+      "breakpoints": true
     }
   ]
 }

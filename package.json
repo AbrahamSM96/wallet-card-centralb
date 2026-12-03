@@ -22,6 +22,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "bun scripts/seed.ts",
+    "catalog:import": "bun scripts/catalog-import.ts",
     "admin:create": "bun scripts/admin-create.ts",
     "brand:assets": "bun scripts/brand-assets.ts",
     "vercel-build": "drizzle-kit migrate && next build"
