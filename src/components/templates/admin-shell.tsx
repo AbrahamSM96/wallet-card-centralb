@@ -37,6 +37,7 @@ export function AdminShell({ children }: AdminShellProps): React.JSX.Element {
             Inicio
           </NavLink>
           <NavLink href="/admin/escanear">Escanear</NavLink>
+          <NavLink href="/admin/pedidos">Pedidos</NavLink>
           <NavLink href="/admin/productos">Productos</NavLink>
           <NavLink href="/admin/insumos">Insumos</NavLink>
           <NavLink href="/admin/preparaciones">Preparaciones</NavLink>

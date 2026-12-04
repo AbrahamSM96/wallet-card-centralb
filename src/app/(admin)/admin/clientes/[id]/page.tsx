@@ -4,6 +4,7 @@ import {
   getAdminSettings,
   getCustomerDetail,
 } from '@/infrastructure/db/admin-dashboard'
+import { listCustomerOrders } from '@/infrastructure/db/orders'
 import { notFound } from 'next/navigation'
 import { z } from 'zod'
 
@@ -28,9 +29,10 @@ export default async function CustomerDetailPage({
   const parsed = z.uuid().safeParse(routeParams.id)
   if (!parsed.success) notFound()
 
-  const [customer, settings] = await Promise.all([
+  const [customer, settings, orders] = await Promise.all([
     getCustomerDetail(parsed.data),
     getAdminSettings(),
+    listCustomerOrders(parsed.data),
   ])
   if (!customer || !settings) notFound()
 
@@ -38,6 +40,7 @@ export default async function CustomerDetailPage({
     <CustomerDetailTemplate
       customer={customer}
       goal={settings.stampsRequired}
+      orders={orders}
       scanMode={query.sellar === '1'}
     />
   )

@@ -1,6 +1,14 @@
 import type { ProductCategory } from '@/domain/catalog/product'
 import type { BaseUnit, PurchaseUnit, SupplyKind } from '@/domain/costing/types'
 import type { CustomerRegistrationSource } from '@/domain/loyalty/types'
+import type {
+  OrderChannel,
+  OrderFulfillment,
+  OrderItemAttributes,
+  OrderStatus,
+  PaymentKind,
+  PaymentMethod,
+} from '@/domain/orders/types'
 import { sql } from 'drizzle-orm'
 import {
   boolean,
@@ -9,8 +17,10 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   numeric,
   pgEnum,
+  pgSequence,
   pgTable,
   text,
   timestamp,
@@ -474,6 +484,143 @@ export const birthdayNotifications = pgTable(
     uniqueIndex('birthday_notification_customer_year_unique').on(
       table.customerId,
       table.year
+    ),
+  ]
+)
+
+export const orderNumberSeq = pgSequence('order_number_seq', {
+  increment: 1,
+  startWith: 1,
+})
+
+export const orders = pgTable(
+  'orders',
+  {
+    address: text('address'),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    channel: text('channel').$type<OrderChannel>().notNull(),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+    contactName: text('contact_name').notNull(),
+    contactPhone: text('contact_phone'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    createdByAdminId: uuid('created_by_admin_id').references(() => admins.id),
+    customerId: uuid('customer_id').references(() => customers.id),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+    deliveryDate: date('delivery_date', { mode: 'string' }).notNull(),
+    deliveryTime: text('delivery_time'),
+    discountCents: integer('discount_cents').default(0).notNull(),
+    fulfillment: text('fulfillment').$type<OrderFulfillment>().notNull(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    notes: text('notes'),
+    orderNumber: text('order_number').notNull().unique(),
+    shippingChargedCents: integer('shipping_charged_cents')
+      .default(0)
+      .notNull(),
+    shippingCostCents: integer('shipping_cost_cents').default(0).notNull(),
+    sourceText: text('source_text'),
+    stampedAt: timestamp('stamped_at', { withTimezone: true }),
+    status: text('status').$type<OrderStatus>().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+    zone: text('zone'),
+  },
+  (table) => [
+    index('orders_status_delivery_date_index').on(
+      table.status,
+      table.deliveryDate
+    ),
+    index('orders_customer_id_index').on(table.customerId),
+    index('orders_contact_phone_index').on(table.contactPhone),
+    check(
+      'orders_channel_check',
+      sql`${table.channel} IN ('whatsapp', 'instagram', 'facebook', 'web', 'in_person')`
+    ),
+    check(
+      'orders_status_check',
+      sql`${table.status} IN ('quote', 'confirmed', 'delivered', 'cancelled')`
+    ),
+    check(
+      'orders_fulfillment_check',
+      sql`${table.fulfillment} IN ('pickup', 'delivery')`
+    ),
+    check(
+      'orders_discount_cents_check',
+      sql`${table.discountCents} >= 0 AND ${table.discountCents} <= 100000000`
+    ),
+    check(
+      'orders_shipping_charged_cents_check',
+      sql`${table.shippingChargedCents} >= 0 AND ${table.shippingChargedCents} <= 100000000`
+    ),
+    check(
+      'orders_shipping_cost_cents_check',
+      sql`${table.shippingCostCents} >= 0 AND ${table.shippingCostCents} <= 100000000`
+    ),
+  ]
+)
+
+export const orderItems = pgTable(
+  'order_items',
+  {
+    attributes: jsonb('attributes').$type<OrderItemAttributes>(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    name: text('name').notNull(),
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    productId: text('product_id').references(() => products.id),
+    quantity: integer('quantity').notNull(),
+    unitCostCents: integer('unit_cost_cents'),
+    unitPriceCents: integer('unit_price_cents').notNull(),
+  },
+  (table) => [
+    index('order_items_order_id_index').on(table.orderId, table.position),
+    index('order_items_product_id_index').on(table.productId),
+    check('order_items_quantity_check', sql`${table.quantity} > 0`),
+    check(
+      'order_items_unit_cost_cents_check',
+      sql`${table.unitCostCents} IS NULL OR (${table.unitCostCents} >= 0 AND ${table.unitCostCents} <= 100000000)`
+    ),
+    check(
+      'order_items_unit_price_cents_check',
+      sql`${table.unitPriceCents} >= 0 AND ${table.unitPriceCents} <= 100000000`
+    ),
+  ]
+)
+
+export const orderPayments = pgTable(
+  'order_payments',
+  {
+    amountCents: integer('amount_cents').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    createdByAdminId: uuid('created_by_admin_id').references(() => admins.id),
+    id: uuid('id').defaultRandom().primaryKey(),
+    kind: text('kind').$type<PaymentKind>().notNull(),
+    method: text('method').$type<PaymentMethod>().notNull(),
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    paidAt: timestamp('paid_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index('order_payments_order_id_index').on(table.orderId),
+    check(
+      'order_payments_amount_cents_check',
+      sql`${table.amountCents} > 0 AND ${table.amountCents} <= 100000000`
+    ),
+    check(
+      'order_payments_kind_check',
+      sql`${table.kind} IN ('deposit', 'balance')`
+    ),
+    check(
+      'order_payments_method_check',
+      sql`${table.method} IN ('cash', 'transfer', 'card')`
     ),
   ]
 )

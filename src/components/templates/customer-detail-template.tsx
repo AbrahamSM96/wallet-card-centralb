@@ -2,14 +2,17 @@ import { PageHeader } from '@/components/molecules/page-header'
 import { CardManagementPanel } from '@/components/organisms/card-management-panel'
 import { CustomerActivityHistory } from '@/components/organisms/customer-activity-history'
 import { CustomerCardSummary } from '@/components/organisms/customer-card-summary'
+import { CustomerOrdersSection } from '@/components/organisms/customer-orders-section'
 import { RedeemForm } from '@/components/organisms/redeem-form'
 import { ReissueClaimForm } from '@/components/organisms/reissue-claim-form'
 import { StampForm } from '@/components/organisms/stamp-form'
+import type { OrderListRow } from '@/domain/orders/views'
 import type { CustomerDetail } from '@/infrastructure/db/admin-dashboard'
 
 type CustomerDetailTemplateProps = {
   customer: CustomerDetail
   goal: number
+  orders?: OrderListRow[]
   scanMode?: boolean
 }
 
@@ -19,11 +22,13 @@ type CustomerDetailTemplateProps = {
  * @param props - Customer detail and loyalty goal.
  * @param props.customer - Customer and ledger data.
  * @param props.goal - Configured redemption threshold.
+ * @param props.orders - Recent orders of the customer.
  * @param props.scanMode - Whether the customer came from the QR scanner.
  */
 export function CustomerDetailTemplate({
   customer,
   goal,
+  orders = [],
   scanMode = false,
 }: CustomerDetailTemplateProps): React.JSX.Element {
   const card = customer.card
@@ -66,6 +71,7 @@ export function CustomerDetailTemplate({
         platform={card?.platform ?? null}
         status={card?.status ?? null}
       />
+      <CustomerOrdersSection orders={orders} />
       <CustomerActivityHistory customer={customer} />
     </div>
   )
