@@ -37,6 +37,8 @@ type OrderFormProps = {
   action: OrderFormAction
   cancelHref: string
   catalog: OrderCatalogOption[]
+  /** Inbox draft this order is created from (create mode only). */
+  draftId?: string
   initialDraft: OrderFormDraft
   mode: 'create' | 'edit'
   orderId?: string
@@ -51,6 +53,7 @@ type OrderFormProps = {
  * @param props.action - Server action that saves the order.
  * @param props.cancelHref - Where the "Cancelar" link goes.
  * @param props.catalog - Catalog products with resolved costs.
+ * @param props.draftId - Inbox draft behind this order, sent as a hidden field.
  * @param props.initialDraft - Starting values (blank or from a saved order).
  * @param props.mode - Create a new order or edit an open one.
  * @param props.orderId - Order identifier when editing.
@@ -60,6 +63,7 @@ export function OrderForm({
   action,
   cancelHref,
   catalog,
+  draftId,
   initialDraft,
   mode,
   orderId,
@@ -93,6 +97,7 @@ export function OrderForm({
       className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
     >
       {orderId ? <input name="orderId" type="hidden" value={orderId} /> : null}
+      {draftId ? <input name="draftId" type="hidden" value={draftId} /> : null}
       <input name="customerId" type="hidden" value={draft.customer?.id ?? ''} />
       <input
         name="items"

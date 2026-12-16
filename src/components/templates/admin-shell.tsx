@@ -5,6 +5,8 @@ import type { ReactNode } from 'react'
 
 type AdminShellProps = {
   children: ReactNode
+  /** Inbox drafts waiting for review, shown as a count on the nav tab. */
+  pendingDraftCount: number
 }
 
 /**
@@ -12,8 +14,12 @@ type AdminShellProps = {
  *
  * @param props - Template content.
  * @param props.children - Protected page body.
+ * @param props.pendingDraftCount - Pending inbox drafts for the nav count.
  */
-export function AdminShell({ children }: AdminShellProps): React.JSX.Element {
+export function AdminShell({
+  children,
+  pendingDraftCount,
+}: AdminShellProps): React.JSX.Element {
   return (
     <div className="min-h-screen bg-crema text-chocolate">
       <header className="border-b border-cacao/20 bg-white">
@@ -37,6 +43,15 @@ export function AdminShell({ children }: AdminShellProps): React.JSX.Element {
             Inicio
           </NavLink>
           <NavLink href="/admin/escanear">Escanear</NavLink>
+          <NavLink href="/admin/bandeja">
+            Bandeja
+            {pendingDraftCount > 0 ? (
+              <span className="ml-1.5 inline-flex min-w-5 justify-center rounded-full bg-caramelo px-1.5 text-xs font-semibold text-chocolate tabular-nums">
+                {pendingDraftCount}
+                <span className="sr-only"> borradores pendientes</span>
+              </span>
+            ) : null}
+          </NavLink>
           <NavLink href="/admin/pedidos">Pedidos</NavLink>
           <NavLink href="/admin/productos">Productos</NavLink>
           <NavLink href="/admin/insumos">Insumos</NavLink>

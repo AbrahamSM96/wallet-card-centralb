@@ -71,6 +71,27 @@
       "when": 1796348917800,
       "tag": "0009_strong_orphan",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797398980457,
+      "tag": "0010_equal_iron_monger",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797399433307,
+      "tag": "0011_fuzzy_energizer",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797446651627,
+      "tag": "0012_giant_gressill",
+      "breakpoints": true
     }
   ]
 }

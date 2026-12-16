@@ -9,7 +9,9 @@ import {
   updateOrderFormSchema,
 } from '@/domain/orders/order'
 import { requireAdmin } from '@/infrastructure/auth/require-admin'
+import { inboxService } from '@/infrastructure/inbox-service'
 import { orderService } from '@/infrastructure/order-service'
+import { ServerLogger } from '@/infrastructure/server-logger'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
@@ -45,6 +47,7 @@ export async function createOrderAction(
     return { error: toSpanishOrderError(error) }
   }
 
+  await acceptDraftIfPresent(formData, result.id, admin.id)
   revalidateOrderPaths(result.id, result.customerId)
   redirect(`/admin/pedidos/${result.id}`)
 }
@@ -205,6 +208,31 @@ export async function stampOrderAction(
     return { success: `Sello agregado por el pedido ${result.orderNumber}.` }
   } catch (error) {
     return { error: toSpanishOrderError(error) }
+  }
+}
+
+/**
+ * Marks the inbox draft behind a new order as accepted (hidden `draftId`).
+ *
+ * The order already exists, so a draft that can no longer be accepted is
+ * logged instead of failing the request.
+ *
+ * @param formData - Submitted form.
+ * @param orderId - Order just created.
+ * @param adminId - Administrator who created it.
+ */
+async function acceptDraftIfPresent(
+  formData: FormData,
+  orderId: string,
+  adminId: string
+): Promise<void> {
+  const draftId = idSchema.safeParse(formData.get('draftId'))
+  if (!draftId.success) return
+  try {
+    await inboxService.acceptDraft(draftId.data, orderId, adminId)
+    revalidatePath('/admin/bandeja')
+  } catch (error) {
+    new ServerLogger().error('Inbox draft could not be accepted', error)
   }
 }
 

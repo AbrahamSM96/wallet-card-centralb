@@ -1,5 +1,6 @@
 import { AdminShell } from '@/components/templates/admin-shell'
 import { requireAdmin } from '@/infrastructure/auth/require-admin'
+import { countPendingDrafts } from '@/infrastructure/db/inbox'
 import type { ReactNode } from 'react'
 
 type AdminLayoutProps = {
@@ -16,6 +17,9 @@ export default async function AdminLayout({
   children,
 }: AdminLayoutProps): Promise<React.JSX.Element> {
   await requireAdmin()
+  const pendingDraftCount = await countPendingDrafts()
 
-  return <AdminShell>{children}</AdminShell>
+  return (
+    <AdminShell pendingDraftCount={pendingDraftCount}>{children}</AdminShell>
+  )
 }

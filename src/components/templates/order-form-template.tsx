@@ -7,12 +7,17 @@ import {
   type OrderCatalogOption,
   type OrderFormDraft,
 } from '@/components/organisms/order-form-model'
+import type { ReactNode } from 'react'
 
 type OrderFormTemplateProps = {
   action: OrderFormAction
   cancelHref: string
   catalog: OrderCatalogOption[]
+  /** Inbox draft behind this order, when the form was prefilled from one. */
+  draftId?: string
   draft: OrderFormDraft
+  /** Banner shown above the form (for example the inbox draft notice). */
+  notice?: ReactNode
   mode: 'create' | 'edit'
   orderId?: string
   submitLabel: string
@@ -26,7 +31,9 @@ type OrderFormTemplateProps = {
  * @param props.action - Server action that saves the order.
  * @param props.cancelHref - Where the cancel link goes.
  * @param props.catalog - Catalog products with resolved costs.
+ * @param props.draftId - Inbox draft behind this order, if any.
  * @param props.draft - Starting form values.
+ * @param props.notice - Banner shown above the form, if any.
  * @param props.mode - Create or edit.
  * @param props.orderId - Order identifier when editing.
  * @param props.submitLabel - Submit button label.
@@ -37,7 +44,9 @@ export function OrderFormTemplate({
   cancelHref,
   catalog,
   draft,
+  draftId,
   mode,
+  notice,
   orderId,
   submitLabel,
   title,
@@ -49,10 +58,12 @@ export function OrderFormTemplate({
         eyebrow="Ventas"
         title={title}
       />
+      {notice}
       <OrderForm
         action={action}
         cancelHref={cancelHref}
         catalog={catalog}
+        draftId={draftId}
         initialDraft={draft}
         mode={mode}
         orderId={orderId}

@@ -44,6 +44,19 @@ export function PrivacyNoticeTemplate(): React.JSX.Element {
         </section>
 
         <section className="mt-8 space-y-3">
+          <h2 className="text-xl font-semibold">Mensajes de WhatsApp</h2>
+          <p>
+            Cuando nos escribes por WhatsApp, guardamos los mensajes de esa
+            conversación hasta 180 días para registrar tus pedidos. Para sugerir
+            un borrador de pedido, el contenido de esos mensajes se envía a un
+            proveedor de inteligencia artificial (Groq), que lo procesa
+            únicamente para esa sugerencia. Una persona de Central Brownies
+            revisa el borrador antes de crear cualquier pedido. El sistema no
+            envía mensajes de WhatsApp a nadie: solo lee las conversaciones.
+          </p>
+        </section>
+
+        <section className="mt-8 space-y-3">
           <h2 className="text-xl font-semibold">Transferencias y encargados</h2>
           <p>
             Los datos podrán ser tratados por proveedores tecnológicos que

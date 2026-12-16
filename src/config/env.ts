@@ -1,6 +1,9 @@
 import { z } from 'zod'
 
 const environmentSchema = z.object({
+  AI_API_KEY: z.string().min(1).optional(),
+  AI_BASE_URL: z.url().optional(),
+  AI_MODEL: z.string().min(1).optional(),
   APPLE_APNS_KEY_BASE64: z.string().min(1).optional(),
   APPLE_APNS_KEY_ID: z.string().min(1).optional(),
   APPLE_PASS_CERT_BASE64: z.string().min(1).optional(),
@@ -17,6 +20,7 @@ const environmentSchema = z.object({
   GOOGLE_WALLET_ISSUER_ID: z.string().min(1).optional(),
   GOOGLE_WALLET_LOGO_URL: z.url().optional(),
   GOOGLE_WALLET_SERVICE_ACCOUNT_BASE64: z.string().min(1).optional(),
+  INGEST_SECRET: z.string().min(32).optional(),
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),
@@ -38,6 +42,9 @@ const environmentSchema = z.object({
 })
 
 export const env = environmentSchema.parse({
+  AI_API_KEY: process.env.AI_API_KEY || undefined,
+  AI_BASE_URL: process.env.AI_BASE_URL || undefined,
+  AI_MODEL: process.env.AI_MODEL || undefined,
   APPLE_APNS_KEY_BASE64: process.env.APPLE_APNS_KEY_BASE64 || undefined,
   APPLE_APNS_KEY_ID: process.env.APPLE_APNS_KEY_ID || undefined,
   APPLE_PASS_CERT_BASE64: process.env.APPLE_PASS_CERT_BASE64 || undefined,
@@ -56,6 +63,7 @@ export const env = environmentSchema.parse({
   GOOGLE_WALLET_LOGO_URL: process.env.GOOGLE_WALLET_LOGO_URL || undefined,
   GOOGLE_WALLET_SERVICE_ACCOUNT_BASE64:
     process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_BASE64 || undefined,
+  INGEST_SECRET: process.env.INGEST_SECRET || undefined,
   NODE_ENV: process.env.NODE_ENV,
   PUBLIC_API_ALLOWED_ORIGINS: process.env.PUBLIC_API_ALLOWED_ORIGINS,
   SESSION_SECRET: process.env.SESSION_SECRET,

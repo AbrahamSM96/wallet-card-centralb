@@ -1,5 +1,13 @@
 import type { ProductCategory } from '@/domain/catalog/product'
 import type { BaseUnit, PurchaseUnit, SupplyKind } from '@/domain/costing/types'
+import type {
+  ConversationChannel,
+  DraftStatus,
+  IntegrationKey,
+  MessageDirection,
+  MessageKind,
+  OrderExtraction,
+} from '@/domain/inbox/types'
 import type { CustomerRegistrationSource } from '@/domain/loyalty/types'
 import type {
   OrderChannel,
@@ -624,3 +632,157 @@ export const orderPayments = pgTable(
     ),
   ]
 )
+
+export const conversations = pgTable(
+  'conversations',
+  {
+    analysisClaimedUntil: timestamp('analysis_claimed_until', {
+      withTimezone: true,
+    }),
+    analysisFailedAt: timestamp('analysis_failed_at', { withTimezone: true }),
+    analysisFailures: integer('analysis_failures').default(0).notNull(),
+    analysisRequestedAt: timestamp('analysis_requested_at', {
+      withTimezone: true,
+    }),
+    analyzedThroughAt: timestamp('analyzed_through_at', { withTimezone: true }),
+    channel: text('channel').$type<ConversationChannel>().notNull(),
+    contactName: text('contact_name'),
+    contactPhone: text('contact_phone'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    customerId: uuid('customer_id').references(() => customers.id),
+    externalId: text('external_id').notNull(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    lastInboundAt: timestamp('last_inbound_at', { withTimezone: true }),
+    lastMessageAt: timestamp('last_message_at', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('conversations_channel_external_id_unique').on(
+      table.channel,
+      table.externalId
+    ),
+    index('conversations_last_message_at_index').on(table.lastMessageAt),
+    index('conversations_customer_id_index').on(table.customerId),
+    check(
+      'conversations_channel_check',
+      sql`${table.channel} IN ('whatsapp', 'instagram', 'facebook')`
+    ),
+  ]
+)
+
+export const messages = pgTable(
+  'messages',
+  {
+    body: text('body').notNull(),
+    channel: text('channel').$type<ConversationChannel>().notNull(),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => conversations.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    direction: text('direction').$type<MessageDirection>().notNull(),
+    externalId: text('external_id').notNull(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    kind: text('kind').$type<MessageKind>().notNull(),
+    sentAt: timestamp('sent_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('messages_channel_external_id_unique').on(
+      table.channel,
+      table.externalId
+    ),
+    index('messages_conversation_sent_at_index').on(
+      table.conversationId,
+      table.sentAt
+    ),
+    index('messages_sent_at_index').on(table.sentAt),
+    check('messages_direction_check', sql`${table.direction} IN ('in', 'out')`),
+    check('messages_kind_check', sql`${table.kind} IN ('text', 'media')`),
+    check(
+      'messages_channel_check',
+      sql`${table.channel} IN ('whatsapp', 'instagram', 'facebook')`
+    ),
+  ]
+)
+
+export const orderDrafts = pgTable(
+  'order_drafts',
+  {
+    confidence: numeric('confidence', {
+      mode: 'number',
+      precision: 3,
+      scale: 2,
+    }).notNull(),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => conversations.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    extraction: jsonb('extraction').$type<OrderExtraction>().notNull(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    messagesFrom: timestamp('messages_from', { withTimezone: true }).notNull(),
+    messagesThrough: timestamp('messages_through', {
+      withTimezone: true,
+    }).notNull(),
+    model: text('model').notNull(),
+    orderId: uuid('order_id').references(() => orders.id, {
+      onDelete: 'set null',
+    }),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedByAdminId: uuid('resolved_by_admin_id').references(() => admins.id),
+    status: text('status').$type<DraftStatus>().default('pending').notNull(),
+    summary: text('summary').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('order_drafts_status_created_at_index').on(
+      table.status,
+      table.createdAt
+    ),
+    index('order_drafts_conversation_id_index').on(table.conversationId),
+    uniqueIndex('order_drafts_one_pending_per_conversation')
+      .on(table.conversationId)
+      .where(sql`${table.status} = 'pending'`),
+    check(
+      'order_drafts_status_check',
+      sql`${table.status} IN ('pending', 'accepted', 'dismissed')`
+    ),
+    check(
+      'order_drafts_confidence_check',
+      sql`${table.confidence} >= 0 AND ${table.confidence} <= 1`
+    ),
+  ]
+)
+
+export const integrationStatus = pgTable('integration_status', {
+  key: text('key').$type<IntegrationKey>().primaryKey(),
+  lastError: text('last_error'),
+  lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
+  lastSyncCount: integer('last_sync_count').default(0).notNull(),
+})
+
+/** Latest AI provider quota snapshot (single row, key 'default'). */
+export const aiQuotaStatus = pgTable('ai_quota_status', {
+  key: text('key').primaryKey(),
+  limitRequests: integer('limit_requests'),
+  limitTokens: integer('limit_tokens'),
+  rateLimitKind: text('rate_limit_kind').$type<'day' | 'minute'>(),
+  rateLimitedUntil: timestamp('rate_limited_until', { withTimezone: true }),
+  remainingRequests: integer('remaining_requests'),
+  remainingTokens: integer('remaining_tokens'),
+  requestsResetAt: timestamp('requests_reset_at', { withTimezone: true }),
+  tokensResetAt: timestamp('tokens_reset_at', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+})

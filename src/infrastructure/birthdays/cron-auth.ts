@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto'
+import { authorizeBearer } from '@/infrastructure/bearer-auth'
 
 /**
  * Authorizes Vercel Cron using a constant-time Bearer comparison.
@@ -10,16 +10,5 @@ export function authorizeCronRequest(
   authorization: string | null,
   expectedSecret: string | undefined
 ): Response | null {
-  if (!expectedSecret || !authorization?.startsWith('Bearer ')) {
-    return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-  const supplied = Buffer.from(authorization.slice('Bearer '.length))
-  const expected = Buffer.from(expectedSecret)
-  if (
-    supplied.length !== expected.length ||
-    !timingSafeEqual(supplied, expected)
-  ) {
-    return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-  return null
+  return authorizeBearer(authorization, expectedSecret)
 }
