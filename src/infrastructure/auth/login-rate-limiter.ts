@@ -6,7 +6,12 @@ type Attempt = {
   resetAt: number
 }
 
-/** Limits repeated login attempts in one warm application instance. */
+/**
+ * Limits repeated attempts in one warm application instance.
+ *
+ * Counters are per instance and lost on cold start, so this is only a cheap
+ * first filter for public forms. Admin login uses the database-backed policy.
+ */
 export class LoginRateLimiter {
   readonly #attempts = new Map<string, Attempt>()
 
@@ -44,16 +49,12 @@ export class LoginRateLimiter {
 }
 
 const globalRateLimiter = globalThis as unknown as {
-  loginRateLimiter?: LoginRateLimiter
   publicFormRateLimiter?: LoginRateLimiter
 }
 
-export const loginRateLimiter =
-  globalRateLimiter.loginRateLimiter ?? new LoginRateLimiter()
 export const publicFormRateLimiter =
   globalRateLimiter.publicFormRateLimiter ?? new LoginRateLimiter()
 
 if (process.env.NODE_ENV !== 'production') {
-  globalRateLimiter.loginRateLimiter = loginRateLimiter
   globalRateLimiter.publicFormRateLimiter = publicFormRateLimiter
 }

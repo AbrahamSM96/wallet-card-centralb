@@ -1,15 +1,14 @@
+import { findActiveSessionAdmin } from '@/infrastructure/auth/admin-sessions'
 import {
   SESSION_COOKIE_NAME,
   verifySessionToken,
 } from '@/infrastructure/auth/session'
-import { db } from '@/infrastructure/db/client'
-import { admins } from '@/infrastructure/db/schema'
-import { eq } from 'drizzle-orm'
+import type { admins } from '@/infrastructure/db/schema'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 /**
- * Requires a valid session backed by an existing administrator record.
+ * Requires a valid, unrevoked session backed by an existing administrator.
  *
  * @returns The authenticated administrator.
  */
@@ -20,9 +19,7 @@ export async function requireAdmin(): Promise<typeof admins.$inferSelect> {
 
   if (!session) redirect('/admin/login')
 
-  const admin = await db.query.admins.findFirst({
-    where: eq(admins.id, session.adminId),
-  })
+  const admin = await findActiveSessionAdmin(session.sessionId, session.adminId)
 
   if (!admin) redirect('/admin/login')
 

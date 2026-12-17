@@ -1,4 +1,11 @@
-import { loginRateLimiter } from '@/infrastructure/auth/login-rate-limiter'
+import { isLoginBlocked } from '@/domain/auth/login-policy'
+import { createAdminSession } from '@/infrastructure/auth/admin-sessions'
+import {
+  countRecentLoginFailures,
+  recordAuthEvent,
+} from '@/infrastructure/auth/auth-events'
+import { clientAddress } from '@/infrastructure/auth/client-address'
+import { isSameOrigin } from '@/infrastructure/auth/same-origin'
 import {
   createSessionToken,
   SESSION_COOKIE_NAME,
@@ -13,8 +20,9 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
 const credentialsSchema = z.object({
-  email: z.email(),
-  password: z.string().min(1),
+  email: z.email().max(254),
+  // Bounds argon2 work so oversized bodies cannot exhaust CPU.
+  password: z.string().min(1).max(256),
 })
 
 const DUMMY_PASSWORD_HASH =
@@ -23,11 +31,13 @@ const DUMMY_PASSWORD_HASH =
 type LoginErrorCode = 'invalid' | 'rate_limited'
 
 /**
- * Authenticates an administrator and creates a signed cookie session.
+ * Authenticates an administrator and creates a revocable cookie session.
  *
  * @param request - Incoming credential form request.
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  if (!isSameOrigin(request)) return loginFailure(request)
+
   const formData = await request.formData()
   const credentials = credentialsSchema.safeParse({
     email: formData.get('email'),
@@ -37,10 +47,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!credentials.success) return loginFailure(request)
 
   const email = credentials.data.email.trim().toLowerCase()
-  const forwardedAddress = request.headers.get('x-forwarded-for') ?? 'unknown'
-  const rateLimitKey = `${forwardedAddress}:${email}`
+  const ip = clientAddress(request.headers)
+  const userAgent = request.headers.get('user-agent')
 
-  if (!loginRateLimiter.consume(rateLimitKey)) {
+  if (isLoginBlocked(await countRecentLoginFailures(email, ip))) {
+    await recordAuthEvent({ email, ip, kind: 'login_blocked', userAgent })
     return loginFailure(request, 'rate_limited')
   }
 
@@ -52,9 +63,29 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     credentials.data.password
   )
 
-  if (!admin || !validPassword) return loginFailure(request)
+  if (!admin || !validPassword) {
+    await recordAuthEvent({
+      adminId: admin?.id,
+      email,
+      ip,
+      kind: 'login_failure',
+      userAgent,
+    })
+    return loginFailure(request)
+  }
 
-  loginRateLimiter.reset(rateLimitKey)
+  const sessionId = await createAdminSession({
+    adminId: admin.id,
+    ip,
+    userAgent,
+  })
+  await recordAuthEvent({
+    adminId: admin.id,
+    email,
+    ip,
+    kind: 'login_success',
+    userAgent,
+  })
 
   const response = NextResponse.redirect(new URL('/admin', request.url), 303)
   response.cookies.set({
@@ -64,7 +95,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     path: '/',
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
-    value: await createSessionToken(admin.id),
+    value: await createSessionToken({ adminId: admin.id, sessionId }),
   })
   return response
 }

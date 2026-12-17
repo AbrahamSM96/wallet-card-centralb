@@ -1,3 +1,4 @@
+import { revokeAllAdminSessions } from '@/infrastructure/auth/admin-sessions'
 import { closeDatabase, db } from '@/infrastructure/db/client'
 import { admins } from '@/infrastructure/db/schema'
 import { hash } from '@node-rs/argon2'
@@ -25,7 +26,11 @@ try {
       .update(admins)
       .set({ passwordHash })
       .where(eq(admins.id, existingAdmin.id))
-    process.stdout.write(`Admin ${input.email} updated.\n`)
+    // A password reset must also end sessions opened with the old password.
+    await revokeAllAdminSessions(existingAdmin.id)
+    process.stdout.write(
+      `Admin ${input.email} updated and all sessions revoked.\n`
+    )
   } else {
     await db.insert(admins).values({
       email: input.email,

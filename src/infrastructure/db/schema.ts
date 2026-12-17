@@ -1,3 +1,4 @@
+import type { AuthEventKind } from '@/domain/auth/login-policy'
 import type { ProductCategory } from '@/domain/catalog/product'
 import type { BaseUnit, PurchaseUnit, SupplyKind } from '@/domain/costing/types'
 import type {
@@ -52,6 +53,52 @@ export const admins = pgTable('admins', {
   id: uuid('id').defaultRandom().primaryKey(),
   passwordHash: text('password_hash').notNull(),
 })
+
+export const adminSessions = pgTable(
+  'admin_sessions',
+  {
+    adminId: uuid('admin_id')
+      .notNull()
+      .references(() => admins.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    ip: text('ip').notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    userAgent: text('user_agent'),
+  },
+  (table) => [index('admin_sessions_admin_id_index').on(table.adminId)]
+)
+
+export const authEvents = pgTable(
+  'auth_events',
+  {
+    adminId: uuid('admin_id').references(() => admins.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    email: text('email').notNull(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    ip: text('ip').notNull(),
+    kind: text('kind').$type<AuthEventKind>().notNull(),
+    userAgent: text('user_agent'),
+  },
+  (table) => [
+    index('auth_events_email_created_at_index').on(
+      table.email,
+      table.createdAt
+    ),
+    index('auth_events_ip_created_at_index').on(table.ip, table.createdAt),
+    check(
+      'auth_events_kind_check',
+      sql`${table.kind} IN ('login_success', 'login_failure', 'login_blocked', 'logout')`
+    ),
+  ]
+)
 
 export const settings = pgTable(
   'settings',

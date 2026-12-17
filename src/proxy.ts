@@ -8,6 +8,9 @@ import { NextResponse } from 'next/server'
 /**
  * Protects admin routes while leaving the login page public.
  *
+ * Only the signature is checked here to keep navigation fast; revocation is
+ * enforced by `requireAdmin` in the admin layout and every admin action.
+ *
  * @param request - Incoming request for an admin route.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
