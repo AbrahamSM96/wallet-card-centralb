@@ -20,7 +20,7 @@ export class DrizzleSettingsRepository implements SettingsRepository {
   /** Returns the loyalty settings used by domain rules. */
   async get(): Promise<LoyaltySettings | null> {
     const rows = await this.#database
-      .select({ stampsRequired: settings.stampsRequired })
+      .select({ stampsPerReward: settings.stampsPerReward })
       .from(settings)
       .where(eq(settings.id, 1))
       .limit(1)

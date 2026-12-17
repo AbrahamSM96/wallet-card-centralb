@@ -104,6 +104,7 @@ export const settings = pgTable(
   'settings',
   {
     birthdayPromoText: text('birthday_promo_text').notNull(),
+    firstRewardText: text('first_reward_text').notNull(),
     id: integer('id').default(1).primaryKey(),
     minMarginPercent: numeric('min_margin_percent', {
       mode: 'number',
@@ -123,7 +124,7 @@ export const settings = pgTable(
       .default(true)
       .notNull(),
     rewardText: text('reward_text').notNull(),
-    stampsRequired: integer('stamps_required').default(10).notNull(),
+    stampsPerReward: integer('stamps_per_reward').default(4).notNull(),
     storeLatitude: doublePrecision('store_latitude').notNull(),
     storeLongitude: doublePrecision('store_longitude').notNull(),
     storeName: text('store_name').notNull(),
@@ -412,6 +413,9 @@ export const cards = pgTable(
     customerId: uuid('customer_id')
       .notNull()
       .references(() => customers.id),
+    firstRewardRedeemed: boolean('first_reward_redeemed')
+      .default(false)
+      .notNull(),
     id: uuid('id').defaultRandom().primaryKey(),
     platform: cardPlatform('platform'),
     publicCode: text('public_code').notNull().unique(),
@@ -474,6 +478,7 @@ export const redemptions = pgTable('redemptions', {
     .notNull()
     .references(() => admins.id),
   id: uuid('id').defaultRandom().primaryKey(),
+  rewardLevel: integer('reward_level').default(2).notNull(),
   stampsUsed: integer('stamps_used').notNull(),
 })
 

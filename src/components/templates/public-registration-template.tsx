@@ -4,20 +4,23 @@ import { PublicCustomerRegistrationForm } from '@/components/organisms/public-cu
 import { PublicShell } from '@/components/templates/public-shell'
 
 type PublicRegistrationTemplateProps = {
-  goal: number
+  firstRewardText: string
   rewardText: string
+  stampsPerReward: number
 }
 
 /**
  * Composes the public self-registration page and loyalty preview.
  *
  * @param props - Current public loyalty settings.
- * @param props.goal - Number of stamps required for the reward.
- * @param props.rewardText - Current reward description.
+ * @param props.firstRewardText - Reward after the first row.
+ * @param props.rewardText - Reward after the second row.
+ * @param props.stampsPerReward - Purchases needed for each reward.
  */
 export function PublicRegistrationTemplate({
-  goal,
+  firstRewardText,
   rewardText,
+  stampsPerReward,
 }: PublicRegistrationTemplateProps): React.JSX.Element {
   return (
     <PublicShell>
@@ -26,10 +29,11 @@ export function PublicRegistrationTemplate({
           Tu tarjeta de sellos de Central Brownies
         </h1>
         <p className="mt-2 text-cacao">
-          Junta {goal} sellos y recibe {rewardText}.
+          Con {stampsPerReward} compras recibes {firstRewardText} y con{' '}
+          {stampsPerReward * 2}, {rewardText}.
         </p>
         <div className="mt-5">
-          <StampStripPreview goal={goal} stamps={0} />
+          <StampStripPreview stamps={0} stampsPerReward={stampsPerReward} />
         </div>
       </div>
       <section className="rounded-[24px] border border-cacao/20 bg-white p-6 shadow-sm">

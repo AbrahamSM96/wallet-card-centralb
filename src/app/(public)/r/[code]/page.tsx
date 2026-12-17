@@ -1,7 +1,7 @@
 import { ReferralRegistrationTemplate } from '@/components/templates/referral-registration-template'
 import { ReferralUnavailableTemplate } from '@/components/templates/referral-unavailable-template'
 import {
-  getPublicStampsGoal,
+  getPublicStampsPerReward,
   hasActiveReferralCard,
 } from '@/infrastructure/db/public-referrals'
 import { z } from 'zod'
@@ -27,11 +27,11 @@ export default async function ReferralPage({
   if (!parsed.success || !(await hasActiveReferralCard(parsed.data))) {
     return <ReferralUnavailableTemplate />
   }
-  const goal = await getPublicStampsGoal()
+  const stampsPerReward = await getPublicStampsPerReward()
   return (
     <ReferralRegistrationTemplate
-      goal={goal}
       referrerPublicCode={parsed.data}
+      stampsPerReward={stampsPerReward}
     />
   )
 }

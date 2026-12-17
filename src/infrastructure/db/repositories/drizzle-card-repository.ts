@@ -167,6 +167,24 @@ export class DrizzleCardRepository implements CardRepository {
       .set({ stampCount })
       .where(eq(cards.id, cardId))
   }
+
+  /**
+   * Stores the stamp count and first-reward state after a redemption.
+   *
+   * @param cardId - Card identifier.
+   * @param stampCount - New cached ledger total.
+   * @param firstRewardRedeemed - Whether the current card's first reward is used.
+   */
+  async updateRewardProgress(
+    cardId: string,
+    stampCount: number,
+    firstRewardRedeemed: boolean
+  ): Promise<void> {
+    await this.#database
+      .update(cards)
+      .set({ firstRewardRedeemed, stampCount })
+      .where(eq(cards.id, cardId))
+  }
 }
 
 /**
@@ -178,6 +196,7 @@ function mapCard(row: typeof cards.$inferSelect): Card {
   return {
     claimedAt: row.claimedAt,
     customerId: row.customerId,
+    firstRewardRedeemed: row.firstRewardRedeemed,
     id: row.id,
     platform: row.platform,
     publicCode: row.publicCode,

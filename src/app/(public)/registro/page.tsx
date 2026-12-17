@@ -15,8 +15,9 @@ export default async function PublicRegistrationPage(): Promise<React.JSX.Elemen
   if (!settings.enabled) return <PublicRegistrationUnavailableTemplate />
   return (
     <PublicRegistrationTemplate
-      goal={settings.stampsGoal}
+      firstRewardText={settings.firstRewardText}
       rewardText={settings.rewardText}
+      stampsPerReward={settings.stampsPerReward}
     />
   )
 }

@@ -1,35 +1,38 @@
-import { StampDot } from '@/components/brand/stamp-dot'
+import { StampDot, type StampPrize } from '@/components/brand/stamp-dot'
 
 export type StampStripProps = {
-  goal: number
   height: number
   stamps: number
+  stampsPerReward: number
   width: number
+}
+
+type StripSlot = {
+  filled: boolean
+  key: string
+  position: number
+  prize: StampPrize | null
 }
 
 /**
  * Renders the deterministic loyalty strip for Satori and the web preview.
  *
+ * Each row holds the purchases for one reward followed by its prize slot.
+ *
  * @param props - Stamp state and target dimensions.
- * @param props.goal - Configured reward goal.
  * @param props.height - Target image height.
  * @param props.stamps - Current stamp count.
+ * @param props.stampsPerReward - Purchases needed for each row's reward.
  * @param props.width - Target image width.
  */
 export function StampStrip({
-  goal,
   height,
   stamps,
+  stampsPerReward,
   width,
 }: StampStripProps): React.JSX.Element {
-  const columns = Math.ceil(goal / 2)
-  const rows = [
-    Array.from({ length: Math.min(columns, goal) }, (_, index) => index + 1),
-    Array.from(
-      { length: Math.max(0, goal - columns) },
-      (_, index) => columns + index + 1
-    ),
-  ]
+  const columns = stampsPerReward + 1
+  const rows = [0, 1].map((row) => buildRowSlots(row, stamps, stampsPerReward))
   const scale = height / 336
   const gap = 36 * scale
   const availableWidth = width - 140 * scale - gap * (columns - 1)
@@ -95,19 +98,19 @@ export function StampStrip({
       >
         {rows.map((row) => (
           <div
-            key={`row-${row[0] ?? 'empty'}`}
+            key={row[0]?.key ?? 'row'}
             style={{
               display: 'flex',
               gap,
               justifyContent: 'center',
             }}
           >
-            {row.map((position) => (
+            {row.map((slot) => (
               <StampDot
-                filled={position <= Math.min(stamps, goal)}
-                isPrize={position === goal}
-                key={position}
-                position={position}
+                filled={slot.filled}
+                key={slot.key}
+                position={slot.position}
+                prize={slot.prize}
                 scale={scale}
                 size={stampSize}
               />
@@ -117,4 +120,39 @@ export function StampStrip({
       </div>
     </div>
   )
+}
+
+/**
+ * Lists one row's purchase slots followed by the prize slot they unlock.
+ *
+ * The first row ends in the discount reward and the second in the gift.
+ *
+ * @param row - Zero-based row index.
+ * @param stamps - Current stamp count.
+ * @param stampsPerReward - Purchases needed for each row's reward.
+ */
+function buildRowSlots(
+  row: number,
+  stamps: number,
+  stampsPerReward: number
+): StripSlot[] {
+  const offset = row * stampsPerReward
+  const purchases = Array.from({ length: stampsPerReward }, (_, index) => {
+    const position = offset + index + 1
+    return {
+      filled: stamps >= position,
+      key: `stamp-${position}`,
+      position,
+      prize: null,
+    }
+  })
+  return [
+    ...purchases,
+    {
+      filled: stamps >= offset + stampsPerReward,
+      key: `prize-${row + 1}`,
+      position: 0,
+      prize: row === 0 ? 'discount' : 'gift',
+    },
+  ]
 }

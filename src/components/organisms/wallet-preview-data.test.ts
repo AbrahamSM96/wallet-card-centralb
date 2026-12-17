@@ -10,8 +10,9 @@ import {
 
 const settings: SettingsPreviewValues = {
   birthdayPromoText: 'Promo de cumpleaños',
+  firstRewardText: '15% de descuento',
   rewardText: 'Brownie de regalo',
-  stampsRequired: 10,
+  stampsPerReward: 4,
   storeLatitude: 20.1167,
   storeLongitude: -98.7469,
   storeName: 'Central Brownies',
@@ -27,14 +28,14 @@ describe('wallet preview data', () => {
     )
     expect(changed.rewardText).toBe('Dos brownies')
     expect(
-      updateSettingsPreview(changed, 'stampsRequired', '').stampsRequired
-    ).toBe(10)
+      updateSettingsPreview(changed, 'stampsPerReward', '').stampsPerReward
+    ).toBe(4)
     expect(
-      updateSettingsPreview(changed, 'stampsRequired', '101').stampsRequired
-    ).toBe(10)
+      updateSettingsPreview(changed, 'stampsPerReward', '13').stampsPerReward
+    ).toBe(4)
     expect(
-      updateSettingsPreview(changed, 'stampsRequired', '8').stampsRequired
-    ).toBe(8)
+      updateSettingsPreview(changed, 'stampsPerReward', '5').stampsPerReward
+    ).toBe(5)
   })
 
   it.each([

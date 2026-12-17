@@ -2,6 +2,7 @@
 
 import { env } from '@/config/env'
 import { claimExpiration } from '@/domain/loyalty/claim-expiration'
+import { cardGoal } from '@/domain/loyalty/reward-plan'
 import { requireAdmin } from '@/infrastructure/auth/require-admin'
 import {
   getAdminSettings,
@@ -56,6 +57,7 @@ const reissueSchema = z.object({
 
 const settingsSchema = z.object({
   birthdayPromoText: z.string().trim().min(1).max(500),
+  firstRewardText: z.string().trim().min(1).max(500),
   minMarginPercent: z.coerce.number().min(0).max(100),
   overheadPercent: z.coerce.number().min(0).max(100),
   publicRegistrationEnabled: z.preprocess(
@@ -63,7 +65,7 @@ const settingsSchema = z.object({
     z.boolean()
   ),
   rewardText: z.string().trim().min(1).max(500),
-  stampsRequired: z.coerce.number().int().min(1).max(100),
+  stampsPerReward: z.coerce.number().int().min(1).max(12),
   storeLatitude: z.coerce.number().min(-90).max(90),
   storeLongitude: z.coerce.number().min(-180).max(180),
   storeName: z.string().trim().min(1).max(120),
@@ -152,7 +154,7 @@ export async function addStampAction(
     revalidateCustomerPaths(parsed.data.customerId)
     return {
       success: settings
-        ? `¡Un brownie más! Llevas ${result.stampCount} de ${settings.stampsRequired}.`
+        ? `¡Un brownie más! Llevas ${result.stampCount} de ${cardGoal(settings.stampsPerReward)}.`
         : `¡Un brownie más! Llevas ${stampCountLabel(result.stampCount)}.`,
     }
   } catch (error) {
@@ -161,7 +163,7 @@ export async function addStampAction(
 }
 
 /**
- * Redeems the configured stamp goal while retaining any remainder.
+ * Redeems the next earned reward; the final one keeps any remainder.
  *
  * @param _previousState - Previous React action state.
  * @param formData - Untrusted redemption form input.
@@ -183,7 +185,12 @@ export async function redeemRewardAction(
       cardId: parsed.data.cardId,
     })
     revalidateCustomerPaths(parsed.data.customerId)
-    return { success: `Premio canjeado por ${result.stampsUsed} sellos.` }
+    return {
+      success:
+        result.rewardLevel === 1
+          ? 'Primer premio canjeado. Los sellos siguen en la tarjeta.'
+          : `Premio final canjeado por ${result.stampsUsed} sellos.`,
+    }
   } catch (error) {
     return { error: toSpanishActionError(error) }
   }
@@ -410,11 +417,12 @@ export async function updateSettingsAction(
   await requireAdmin()
   const parsed = settingsSchema.safeParse({
     birthdayPromoText: formData.get('birthdayPromoText'),
+    firstRewardText: formData.get('firstRewardText'),
     minMarginPercent: formData.get('minMarginPercent'),
     overheadPercent: formData.get('overheadPercent'),
     publicRegistrationEnabled: formData.get('publicRegistrationEnabled'),
     rewardText: formData.get('rewardText'),
-    stampsRequired: formData.get('stampsRequired'),
+    stampsPerReward: formData.get('stampsPerReward'),
     storeLatitude: formData.get('storeLatitude'),
     storeLongitude: formData.get('storeLongitude'),
     storeName: formData.get('storeName'),

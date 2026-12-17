@@ -17,8 +17,9 @@ type SettingsFormProps = {
     field: keyof Pick<
       SettingsPreviewValues,
       | 'birthdayPromoText'
+      | 'firstRewardText'
       | 'rewardText'
-      | 'stampsRequired'
+      | 'stampsPerReward'
       | 'storeRelevantText'
     >,
     value: string
@@ -45,11 +46,20 @@ export function SettingsForm({
    * @param event - Goal input change event.
    */
   function changeGoal(event: ChangeEvent<HTMLInputElement>): void {
-    onPreviewChange('stampsRequired', event.currentTarget.value)
+    onPreviewChange('stampsPerReward', event.currentTarget.value)
   }
 
   /**
-   * Updates the preview reward text.
+   * Updates the preview first-row reward text.
+   *
+   * @param event - Reward textarea change event.
+   */
+  function changeFirstReward(event: ChangeEvent<HTMLTextAreaElement>): void {
+    onPreviewChange('firstRewardText', event.currentTarget.value)
+  }
+
+  /**
+   * Updates the preview final reward text.
    *
    * @param event - Reward textarea change event.
    */
@@ -88,12 +98,12 @@ export function SettingsForm({
         required
       />
       <FormField
-        defaultValue={settings.stampsRequired}
-        id="stampsRequired"
-        label="Sellos para premio"
-        max={100}
+        defaultValue={settings.stampsPerReward}
+        id="stampsPerReward"
+        label="Compras por premio (cada fila)"
+        max={12}
         min={1}
-        name="stampsRequired"
+        name="stampsPerReward"
         onChange={changeGoal}
         required
         type="number"
@@ -139,9 +149,17 @@ export function SettingsForm({
         </Label>
       </div>
       <TextAreaField
+        defaultValue={settings.firstRewardText}
+        id="firstRewardText"
+        label="Premio 1 (fila de arriba)"
+        name="firstRewardText"
+        onChange={changeFirstReward}
+        required
+      />
+      <TextAreaField
         defaultValue={settings.rewardText}
         id="rewardText"
-        label="Texto del premio"
+        label="Premio 2 (fila de abajo)"
         name="rewardText"
         onChange={changeReward}
         required

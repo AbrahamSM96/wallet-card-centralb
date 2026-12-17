@@ -9,12 +9,14 @@ export type WalletCard = {
   birthdayPromoActive: boolean
   birthdayPromoText: string
   cardId: string
+  firstRewardRedeemed: boolean
+  firstRewardText: string
   platform: CardPlatform | null
   publicCode: string
   referralUrl: string
   rewardText: string
   stampCount: number
-  stampsRequired: number
+  stampsPerReward: number
   status: CardStatus
   storeLatitude: number
   storeLongitude: number

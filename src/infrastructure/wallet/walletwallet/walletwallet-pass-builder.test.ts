@@ -11,12 +11,14 @@ const card: WalletCard = {
   birthdayPromoActive: false,
   birthdayPromoText: 'Promo de cumpleaños',
   cardId: 'card-id',
+  firstRewardRedeemed: false,
+  firstRewardText: '15% de descuento',
   platform: 'apple',
   publicCode: 'CB-2345',
   referralUrl: 'https://example.com/r/CB-2345',
   rewardText: 'Brownie de regalo',
   stampCount: 3,
-  stampsRequired: 8,
+  stampsPerReward: 4,
   status: 'active',
   storeLatitude: 20.116710019053915,
   storeLongitude: -98.74697712947373,
@@ -51,16 +53,17 @@ function buildPro(overrides: Partial<WalletCard> = {}) {
 }
 
 describe('WalletWalletPassBuilder', () => {
-  it('draws 0, half, and completed stamp progress', () => {
-    expect(formatStampProgress({ ...card, stampCount: 0 })).toBe('○○○○○○○🎁')
-    expect(formatStampProgress(card)).toBe('●●●○○○○🎁')
-    expect(formatStampProgress({ ...card, stampCount: 8 })).toBe('●●●●●●●●🎁')
-  })
-
-  it('compresses stamp progress when the goal is greater than 12', () => {
-    expect(
-      formatStampProgress({ ...card, stampCount: 3, stampsRequired: 13 })
-    ).toBe('●×3  ○×10')
+  it('draws both reward rows from empty to complete', () => {
+    expect(formatStampProgress({ ...card, stampCount: 0 })).toBe(
+      '○○○○🎁 ○○○○🎁'
+    )
+    expect(formatStampProgress(card)).toBe('●●●○🎁 ○○○○🎁')
+    expect(formatStampProgress({ ...card, stampCount: 6 })).toBe(
+      '●●●●🎁 ●●○○🎁'
+    )
+    expect(formatStampProgress({ ...card, stampCount: 11 })).toBe(
+      '●●●●🎁 ●●●●🎁'
+    )
   })
 
   it('keeps stable field positions and labels', () => {
@@ -72,10 +75,10 @@ describe('WalletWalletPassBuilder', () => {
         value: '3/8',
       },
     ])
-    expect(body.primaryFields).toEqual([{ value: '●●●○○○○🎁' }])
+    expect(body.primaryFields).toEqual([{ value: '●●●○🎁 ○○○○🎁' }])
     expect(body.secondaryFields).toEqual([
       { label: 'CLIENTE', value: 'Cliente Prueba' },
-      { label: 'PREMIO', value: 'Brownie de regalo' },
+      { label: 'PREMIO EN 1', value: '15% de descuento' },
     ])
     expect(body.backFields).toEqual([
       {
@@ -101,19 +104,32 @@ describe('WalletWalletPassBuilder', () => {
       ],
       logoURL: 'https://example.com/brand/apple-logo-square@3x.png',
       stripURL:
-        'https://example.com/api/wallet/strip?stamps=3&goal=8&size=walletwallet',
+        'https://example.com/api/wallet/strip?stamps=3&perReward=4&size=walletwallet',
     })
     expect(body).not.toHaveProperty('colorPreset')
     expect(body).not.toHaveProperty('primaryFields')
     expect(body.logoURL).toMatch(/apple-logo-square@3x\.png$/)
   })
 
-  it('switches the reward field when the goal is complete', () => {
-    const body = build({ stampCount: 8 })
+  it('shows the first reward as ready after the first row', () => {
+    const body = build({ stampCount: 4 })
     expect(body.secondaryFields[1]).toEqual({
-      changeMessage: '%@: tu brownie de regalo te espera.',
-      label: 'PREMIO',
-      value: 'Listo para canjear',
+      changeMessage: '¡Premio listo! %@',
+      label: 'PREMIO LISTO',
+      value: '15% de descuento',
+    })
+  })
+
+  it('moves to the second reward once the first one is redeemed', () => {
+    expect(
+      build({ firstRewardRedeemed: true, stampCount: 5 }).secondaryFields[1]
+    ).toEqual({ label: 'PREMIO EN 3', value: 'Brownie de regalo' })
+    expect(
+      build({ firstRewardRedeemed: true, stampCount: 8 }).secondaryFields[1]
+    ).toEqual({
+      changeMessage: '¡Premio listo! %@',
+      label: 'PREMIO LISTO',
+      value: 'Brownie de regalo',
     })
   })
 

@@ -1,5 +1,8 @@
 import { siteConfig } from '@/config/site'
+import { cardGoal } from '@/domain/loyalty/reward-plan'
 import type { WalletCard } from '@/domain/loyalty/wallet-provider'
+
+import { describeNextReward } from '../apple/apple-card-content'
 
 import { googleWalletEnum } from './google-wallet-enums'
 
@@ -137,10 +140,19 @@ export class GoogleLoyaltyObjectBuilder {
 
   /** Builds one loyalty object with stamps, referral link, and location. */
   buildObject(): GoogleLoyaltyObject {
+    const perReward = this.#card.stampsPerReward
+    const goal = cardGoal(perReward)
+    const shownStamps = Math.min(this.#card.stampCount, goal)
+    const nextReward = describeNextReward(this.#card)
     const textModulesData: GoogleLoyaltyObject['textModulesData'] = [
       {
+        body: this.#card.firstRewardText,
+        header: `Premio al llegar a ${perReward} sellos`,
+        id: 'reward_first',
+      },
+      {
         body: this.#card.rewardText,
-        header: `Premio al llegar a ${this.#card.stampsRequired} sellos`,
+        header: `Premio al llegar a ${goal} sellos`,
         id: 'reward',
       },
     ]
@@ -164,11 +176,11 @@ export class GoogleLoyaltyObjectBuilder {
         contentDescription: {
           defaultValue: {
             language: 'es-MX',
-            value: `Progreso: ${this.#card.stampCount} de ${this.#card.stampsRequired} sellos`,
+            value: `Progreso: ${shownStamps} de ${goal} sellos`,
           },
         },
         sourceUri: {
-          uri: `${this.#stripBaseUrl}/api/wallet/strip?stamps=${this.#card.stampCount}&goal=${this.#card.stampsRequired}`,
+          uri: `${this.#stripBaseUrl}/api/wallet/strip?stamps=${this.#card.stampCount}&perReward=${perReward}`,
         },
       },
       id: this.objectId(),
@@ -183,22 +195,17 @@ export class GoogleLoyaltyObjectBuilder {
       },
       loyaltyPoints: {
         balance: {
-          string: `${this.#card.stampCount} de ${this.#card.stampsRequired}`,
+          string: `${shownStamps} de ${goal}`,
         },
         label: 'Sellos',
       },
       merchantLocations: [this.#merchantLocation()],
-      secondaryLoyaltyPoints:
-        this.#card.stampCount >= this.#card.stampsRequired
-          ? { balance: { string: 'Listo' }, label: 'Premio' }
-          : {
-              balance: {
-                string: String(
-                  this.#card.stampsRequired - this.#card.stampCount
-                ),
-              },
-              label: 'Te faltan',
-            },
+      secondaryLoyaltyPoints: nextReward.ready
+        ? { balance: { string: 'Listo' }, label: 'Premio' }
+        : {
+            balance: { string: String(nextReward.remaining) },
+            label: 'Te faltan',
+          },
       state:
         this.#card.status === 'voided'
           ? googleWalletEnum.inactiveState

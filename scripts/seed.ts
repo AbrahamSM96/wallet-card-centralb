@@ -3,9 +3,10 @@ import { settings } from '@/infrastructure/db/schema'
 
 const defaultSettings: typeof settings.$inferInsert = {
   birthdayPromoText: '¡Feliz cumple! Tienes una promo especial esta semana.',
+  firstRewardText: '15% de descuento',
   id: 1,
-  rewardText: 'Brownie de regalo',
-  stampsRequired: 10,
+  rewardText: '2 brownies clásicos gratis',
+  stampsPerReward: 4,
   storeLatitude: 20.116710019053915,
   storeLongitude: -98.74697712947373,
   storeName: 'Central Brownies',

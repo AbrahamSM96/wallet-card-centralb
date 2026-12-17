@@ -11,8 +11,9 @@ import {
 
 export type SettingsPreviewValues = {
   birthdayPromoText: string
+  firstRewardText: string
   rewardText: string
-  stampsRequired: number
+  stampsPerReward: number
   storeLatitude: number
   storeLongitude: number
   storeName: string
@@ -33,11 +34,15 @@ export type WalletPreviewModels = {
 
 export type LivePreviewField = keyof Pick<
   SettingsPreviewValues,
-  'birthdayPromoText' | 'rewardText' | 'stampsRequired' | 'storeRelevantText'
+  | 'birthdayPromoText'
+  | 'firstRewardText'
+  | 'rewardText'
+  | 'stampsPerReward'
+  | 'storeRelevantText'
 >
 
 /**
- * Applies one raw form value while retaining the last valid stamp goal.
+ * Applies one raw form value while retaining the last valid row size.
  *
  * @param current - Current live preview settings.
  * @param field - Changed preview field.
@@ -48,10 +53,12 @@ export function updateSettingsPreview(
   field: LivePreviewField,
   value: string
 ): SettingsPreviewValues {
-  if (field === 'stampsRequired') {
-    const goal = Number(value)
-    return Number.isInteger(goal) && goal >= 1 && goal <= 100
-      ? { ...current, stampsRequired: goal }
+  if (field === 'stampsPerReward') {
+    const stampsPerReward = Number(value)
+    return Number.isInteger(stampsPerReward) &&
+      stampsPerReward >= 1 &&
+      stampsPerReward <= 12
+      ? { ...current, stampsPerReward }
       : current
   }
   return { ...current, [field]: value }
@@ -76,12 +83,14 @@ export function createWalletPreviewModels(
     birthdayPromoActive: state.birthdayPromoActive,
     birthdayPromoText: settings.birthdayPromoText,
     cardId: 'preview-card',
+    firstRewardRedeemed: false,
+    firstRewardText: settings.firstRewardText,
     platform: null,
     publicCode: 'CB-0000',
     referralUrl: `${baseUrl}/r/CB-0000`,
     rewardText: settings.rewardText,
     stampCount: state.stamps,
-    stampsRequired: settings.stampsRequired,
+    stampsPerReward: settings.stampsPerReward,
     status: 'active',
     storeLatitude: settings.storeLatitude,
     storeLongitude: settings.storeLongitude,

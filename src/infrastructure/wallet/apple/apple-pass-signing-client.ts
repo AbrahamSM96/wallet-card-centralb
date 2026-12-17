@@ -83,11 +83,12 @@ export class ApplePassSigningClient {
       '/'
     )
     const stamps = Number(stampsText)
-    const goal = Number(goalText)
+    // The header shows both rows (e.g. 3/8); the strip draws one reward per row.
+    const stampsPerReward = Math.max(1, Math.round(Number(goalText) / 2))
     const [strip, strip2x, strip3x] = await Promise.all([
-      renderStampStripPng(stamps, goal, 375, 123),
-      renderStampStripPng(stamps, goal, 750, 246),
-      renderStampStripPng(stamps, goal, 1125, 369),
+      renderStampStripPng(stamps, stampsPerReward, 375, 123),
+      renderStampStripPng(stamps, stampsPerReward, 750, 246),
+      renderStampStripPng(stamps, stampsPerReward, 1125, 369),
     ])
     const pass = new PKPass(
       {

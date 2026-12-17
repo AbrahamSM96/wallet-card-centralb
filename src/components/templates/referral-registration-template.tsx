@@ -3,20 +3,20 @@ import { StampStripPreview } from '@/components/molecules/stamp-strip-preview'
 import { ReferralRegistrationForm } from '@/components/organisms/referral-registration-form'
 
 type ReferralRegistrationTemplateProps = {
-  goal: number
   referrerPublicCode: string
+  stampsPerReward: number
 }
 
 /**
  * Composes the public referred-customer registration page.
  *
  * @param props - Active referral code.
- * @param props.goal - Configured stamp goal.
  * @param props.referrerPublicCode - Referrer card code.
+ * @param props.stampsPerReward - Purchases needed for each reward.
  */
 export function ReferralRegistrationTemplate({
-  goal,
   referrerPublicCode,
+  stampsPerReward,
 }: ReferralRegistrationTemplateProps): React.JSX.Element {
   return (
     <main className="min-h-screen bg-crema px-5 py-10">
@@ -28,7 +28,7 @@ export function ReferralRegistrationTemplate({
             Completa tus datos para recibir tu propia tarjeta de sellos.
           </p>
           <div className="mt-5">
-            <StampStripPreview goal={goal} stamps={0} />
+            <StampStripPreview stamps={0} stampsPerReward={stampsPerReward} />
           </div>
         </div>
         <section className="rounded-[24px] border border-cacao/20 bg-white p-6 shadow-sm">

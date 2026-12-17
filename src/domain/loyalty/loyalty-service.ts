@@ -8,6 +8,8 @@ import type {
   NewCustomer,
   NewStamp,
 } from './repositories'
+import { cardGoal, nextRedeemableReward } from './reward-plan'
+import type { RewardLevel } from './reward-plan'
 import type { Card, CardPlatform } from './types'
 import type {
   LoyaltyLogger,
@@ -40,9 +42,9 @@ export type ClaimCardInput = {
 
 export type ClaimContext = {
   cardId: string
-  goal: number
   privacyRequired: boolean
   stamps: number
+  stampsPerReward: number
 }
 
 export type IssueCardInput = {
@@ -80,6 +82,7 @@ export type RedeemRewardInput = {
 }
 
 export type RedeemRewardResult = {
+  rewardLevel: RewardLevel
   stampsUsed: number
 }
 
@@ -321,9 +324,9 @@ export class LoyaltyService {
       }
       return {
         cardId: claimToken.cardId,
-        goal: settings.stampsRequired,
         privacyRequired: privacyAcceptedAt === null,
         stamps: card.stampCount,
+        stampsPerReward: settings.stampsPerReward,
       }
     })
   }
@@ -491,7 +494,10 @@ export class LoyaltyService {
   }
 
   /**
-   * Redeems every cached stamp once the configured threshold is reached.
+   * Redeems the next earned reward in card order.
+   *
+   * The first reward keeps every stamp; the second consumes both rows and
+   * carries any extra stamps over to a fresh card.
    *
    * @param input - Admin and card identifiers for the redemption.
    */
@@ -507,29 +513,42 @@ export class LoyaltyService {
             'Loyalty settings are missing'
           )
         }
-        if (card.stampCount < settings.stampsRequired) {
+        const rewardLevel = nextRedeemableReward({
+          firstRewardRedeemed: card.firstRewardRedeemed,
+          stampCount: card.stampCount,
+          stampsPerReward: settings.stampsPerReward,
+        })
+        if (!rewardLevel) {
           throw new LoyaltyError(
             'INSUFFICIENT_STAMPS',
             'Card has not reached the redemption threshold'
           )
         }
 
-        const stampsUsed = settings.stampsRequired
-        const stampCount = card.stampCount - stampsUsed
+        const stampsUsed =
+          rewardLevel === 1 ? 0 : cardGoal(settings.stampsPerReward)
 
         await repositories.redemptions.create({
           cardId: card.id,
           createdAt: new Date(),
           createdByAdminId: input.adminId,
+          rewardLevel,
           stampsUsed,
         })
-        await repositories.cards.updateStampCount(card.id, stampCount)
+        await repositories.cards.updateRewardProgress(
+          card.id,
+          card.stampCount - stampsUsed,
+          rewardLevel === 1
+        )
 
-        return { stampsUsed }
+        return { rewardLevel, stampsUsed }
       }
     )
     await this.#syncWalletAfterCommit(input.cardId, {
-      body: `Canjeaste un premio usando ${result.stampsUsed} sellos.`,
+      body:
+        result.rewardLevel === 1
+          ? 'Canjeaste tu primer premio. ¡Sigue con la fila de abajo!'
+          : 'Canjeaste tu premio final. Tu tarjeta empieza de nuevo.',
       header: 'Premio canjeado',
       id: `redemption-${Date.now()}`,
     })

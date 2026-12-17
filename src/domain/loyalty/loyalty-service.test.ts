@@ -40,7 +40,7 @@ type FakeState = {
   redemptions: NewRedemption[]
   referrals: FakeReferral[]
   stamps: NewStamp[]
-  stampsRequired: number
+  stampsPerReward: number
   transactionCount: number
 }
 
@@ -121,22 +121,74 @@ describe('LoyaltyService', () => {
     expect(state.referrals[0]?.rewardedAt).toBeInstanceOf(Date)
   })
 
-  it('records a redemption and resets the cached stamp count', async () => {
+  it('rejects a redemption before the first row is complete', async () => {
     const { service, state } = createScenario()
     const card = state.cards.get('referred-card') as Card
-    card.stampCount = 12
-    state.stampsRequired = 10
+    card.stampCount = 3
+
+    await expect(
+      service.redeemReward({ adminId: 'admin', cardId: card.id })
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_STAMPS' })
+  })
+
+  it('redeems the first reward without consuming stamps', async () => {
+    const { service, state } = createScenario()
+    const card = state.cards.get('referred-card') as Card
+    card.stampCount = 4
 
     const result = await service.redeemReward({
       adminId: 'admin',
       cardId: card.id,
     })
 
-    expect(result.stampsUsed).toBe(10)
+    expect(result).toEqual({ rewardLevel: 1, stampsUsed: 0 })
+    expect(card.stampCount).toBe(4)
+    expect(card.firstRewardRedeemed).toBe(true)
+    await expect(
+      service.redeemReward({ adminId: 'admin', cardId: card.id })
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_STAMPS' })
+  })
+
+  it('redeems the second reward and carries the remainder to a new card', async () => {
+    const { service, state } = createScenario()
+    const card = state.cards.get('referred-card') as Card
+    card.stampCount = 10
+    card.firstRewardRedeemed = true
+
+    const result = await service.redeemReward({
+      adminId: 'admin',
+      cardId: card.id,
+    })
+
+    expect(result).toEqual({ rewardLevel: 2, stampsUsed: 8 })
     expect(card.stampCount).toBe(2)
+    expect(card.firstRewardRedeemed).toBe(false)
     expect(state.redemptions).toEqual([
-      expect.objectContaining({ cardId: card.id, stampsUsed: 10 }),
+      expect.objectContaining({
+        cardId: card.id,
+        rewardLevel: 2,
+        stampsUsed: 8,
+      }),
     ])
+  })
+
+  it('redeems the pending first reward before the second one', async () => {
+    const { service, state } = createScenario()
+    const card = state.cards.get('referred-card') as Card
+    card.stampCount = 8
+
+    const first = await service.redeemReward({
+      adminId: 'admin',
+      cardId: card.id,
+    })
+    const second = await service.redeemReward({
+      adminId: 'admin',
+      cardId: card.id,
+    })
+
+    expect(first.rewardLevel).toBe(1)
+    expect(second.rewardLevel).toBe(2)
+    expect(card.stampCount).toBe(0)
   })
 
   it('moves a referral bonus from a voided card to its active replacement', async () => {
@@ -146,6 +198,7 @@ describe('LoyaltyService', () => {
     state.cards.set('replacement-card', {
       claimedAt: null,
       customerId: oldCard.customerId,
+      firstRewardRedeemed: false,
       id: 'replacement-card',
       platform: null,
       publicCode: 'CB-NEW2',
@@ -316,6 +369,7 @@ describe('LoyaltyService', () => {
     state.cards.set('collision', {
       claimedAt: null,
       customerId: 'existing-customer',
+      firstRewardRedeemed: false,
       id: 'collision',
       platform: null,
       publicCode: 'CB-2222',
@@ -654,6 +708,7 @@ function createState(): FakeState {
         {
           claimedAt: null,
           customerId: 'referred-customer',
+          firstRewardRedeemed: false,
           id: 'referred-card',
           platform: null,
           publicCode: 'CB-2345',
@@ -666,6 +721,7 @@ function createState(): FakeState {
         {
           claimedAt: null,
           customerId: 'referrer-customer',
+          firstRewardRedeemed: false,
           id: 'referrer-card',
           platform: null,
           publicCode: 'CB-6789',
@@ -692,7 +748,7 @@ function createState(): FakeState {
     ],
     registrationSources: new Map(),
     stamps: [],
-    stampsRequired: 10,
+    stampsPerReward: 4,
     transactionCount: 0,
   }
 }
@@ -737,6 +793,7 @@ function createFakeUnitOfWork(state: FakeState): LoyaltyUnitOfWork {
         const card: Card = {
           claimedAt: null,
           customerId: input.customerId,
+          firstRewardRedeemed: false,
           id: `card-${state.cards.size + 1}`,
           platform: null,
           publicCode: input.publicCode,
@@ -779,6 +836,14 @@ function createFakeUnitOfWork(state: FakeState): LoyaltyUnitOfWork {
         if (card) {
           card.claimedAt = null
           card.platform = null
+        }
+        return Promise.resolve()
+      },
+      updateRewardProgress: (cardId, stampCount, firstRewardRedeemed) => {
+        const card = state.cards.get(cardId)
+        if (card) {
+          card.stampCount = stampCount
+          card.firstRewardRedeemed = firstRewardRedeemed
         }
         return Promise.resolve()
       },
@@ -888,7 +953,7 @@ function createFakeUnitOfWork(state: FakeState): LoyaltyUnitOfWork {
       },
     },
     settings: {
-      get: () => Promise.resolve({ stampsRequired: state.stampsRequired }),
+      get: () => Promise.resolve({ stampsPerReward: state.stampsPerReward }),
     },
     stamps: {
       create: (input: NewStamp) => {

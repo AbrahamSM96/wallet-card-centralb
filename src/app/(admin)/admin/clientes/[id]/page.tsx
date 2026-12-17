@@ -39,7 +39,11 @@ export default async function CustomerDetailPage({
   return (
     <CustomerDetailTemplate
       customer={customer}
-      goal={settings.stampsRequired}
+      rewardPlan={{
+        firstRewardText: settings.firstRewardText,
+        rewardText: settings.rewardText,
+        stampsPerReward: settings.stampsPerReward,
+      }}
       orders={orders}
       scanMode={query.sellar === '1'}
     />

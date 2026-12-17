@@ -6,6 +6,7 @@ export type StampSource = 'manual' | 'order' | 'referral_bonus'
 export type Card = {
   claimedAt: Date | null
   customerId: string
+  firstRewardRedeemed: boolean
   id: string
   platform: CardPlatform | null
   publicCode: string
@@ -27,7 +28,7 @@ export type PendingReferral = {
 }
 
 export type LoyaltySettings = {
-  stampsRequired: number
+  stampsPerReward: number
 }
 
 export type Customer = {

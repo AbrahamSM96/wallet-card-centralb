@@ -63,6 +63,7 @@ export type CustomerDetail = {
   birthday: string
   card: {
     claimedAt: Date | null
+    firstRewardRedeemed: boolean
     id: string
     platform: 'apple' | 'google' | null
     publicCode: string
@@ -78,6 +79,7 @@ export type CustomerDetail = {
   redemptions: Array<{
     createdAt: Date
     id: string
+    rewardLevel: number
     stampsUsed: number
   }>
   stamps: Array<{
@@ -108,11 +110,12 @@ export type FlaggedCardSummary = {
 
 export type AdminSettings = {
   birthdayPromoText: string
+  firstRewardText: string
   minMarginPercent: number
   overheadPercent: number
   publicRegistrationEnabled: boolean
   rewardText: string
-  stampsRequired: number
+  stampsPerReward: number
   storeLatitude: number
   storeLongitude: number
   storeName: string
@@ -255,6 +258,7 @@ export async function getCustomerDetail(
       db
         .select({
           claimedAt: cards.claimedAt,
+          firstRewardRedeemed: cards.firstRewardRedeemed,
           id: cards.id,
           platform: cards.platform,
           publicCode: cards.publicCode,
@@ -282,6 +286,7 @@ export async function getCustomerDetail(
         .select({
           createdAt: redemptions.createdAt,
           id: redemptions.id,
+          rewardLevel: redemptions.rewardLevel,
           stampsUsed: redemptions.stampsUsed,
         })
         .from(redemptions)
@@ -393,11 +398,12 @@ export async function getAdminSettings(): Promise<AdminSettings | null> {
   const rows = await db
     .select({
       birthdayPromoText: settings.birthdayPromoText,
+      firstRewardText: settings.firstRewardText,
       minMarginPercent: settings.minMarginPercent,
       overheadPercent: settings.overheadPercent,
       publicRegistrationEnabled: settings.publicRegistrationEnabled,
       rewardText: settings.rewardText,
-      stampsRequired: settings.stampsRequired,
+      stampsPerReward: settings.stampsPerReward,
       storeLatitude: settings.storeLatitude,
       storeLongitude: settings.storeLongitude,
       storeName: settings.storeName,

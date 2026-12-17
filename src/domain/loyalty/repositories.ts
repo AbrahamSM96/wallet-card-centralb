@@ -1,3 +1,4 @@
+import type { RewardLevel } from './reward-plan'
 import type {
   Card,
   CardPlatform,
@@ -40,6 +41,7 @@ export type NewRedemption = {
   cardId: string
   createdAt: Date
   createdByAdminId: string
+  rewardLevel: RewardLevel
   stampsUsed: number
 }
 
@@ -65,6 +67,11 @@ export interface CardRepository {
   ): Promise<void>
   resetClaim(cardId: string): Promise<void>
   updateStatus(cardId: string, status: CardStatus): Promise<void>
+  updateRewardProgress(
+    cardId: string,
+    stampCount: number,
+    firstRewardRedeemed: boolean
+  ): Promise<void>
   updateStampCount(cardId: string, stampCount: number): Promise<void>
 }
 

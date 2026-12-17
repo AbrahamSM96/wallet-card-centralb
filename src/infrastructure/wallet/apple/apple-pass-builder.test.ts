@@ -9,12 +9,14 @@ const card: WalletCard = {
   birthdayPromoActive: false,
   birthdayPromoText: 'Promo de cumpleaños',
   cardId: 'card-id',
+  firstRewardRedeemed: false,
+  firstRewardText: '15% de descuento',
   platform: 'apple',
   publicCode: 'CB-2345',
   referralUrl: 'https://example.com/r/CB-2345',
   rewardText: 'Brownie de regalo',
-  stampCount: 4,
-  stampsRequired: 10,
+  stampCount: 3,
+  stampsPerReward: 4,
   status: 'active',
   storeLatitude: 20.116710019053915,
   storeLongitude: -98.74697712947373,
@@ -49,7 +51,7 @@ describe('ApplePassBuilder', () => {
         headerFields: [
           expect.objectContaining({
             changeMessage: '¡Un brownie más! Llevas %@.',
-            value: '4/10',
+            value: '3/8',
           }),
         ],
         secondaryFields: [
@@ -58,8 +60,8 @@ describe('ApplePassBuilder', () => {
             value: 'Cliente Prueba',
           }),
           expect.objectContaining({
-            label: 'PREMIO',
-            value: 'Brownie de regalo',
+            label: 'PREMIO EN 1',
+            value: '15% de descuento',
           }),
         ],
       },
@@ -80,18 +82,18 @@ describe('ApplePassBuilder', () => {
     expect(pass.voided).toBe(true)
   })
 
-  it('switches the reward field when the goal is complete', () => {
+  it('switches the reward field when a reward is ready', () => {
     const pass = new ApplePassBuilder({
       appUrl: 'https://example.com',
-      card: { ...card, stampCount: 10 },
+      card: { ...card, stampCount: 4 },
       passTypeIdentifier: 'pass.com.example.central',
       teamIdentifier: 'TEAM123456',
     }).build()
     expect(pass.storeCard.secondaryFields[1]).toEqual({
-      changeMessage: '%@: tu brownie de regalo te espera.',
+      changeMessage: '¡Premio listo! %@',
       key: 'reward',
-      label: 'PREMIO',
-      value: 'Listo para canjear',
+      label: 'PREMIO LISTO',
+      value: '15% de descuento',
     })
   })
 

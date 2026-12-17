@@ -3,11 +3,11 @@ import { StampStripPreview } from '@/components/molecules/stamp-strip-preview'
 import { GoogleWalletClaim } from '@/components/organisms/google-wallet-claim'
 
 type ClaimTemplateProps = {
-  goal: number
   isAndroid: boolean
   isIOS: boolean
   privacyRequired: boolean
   stamps: number
+  stampsPerReward: number
   token: string
 }
 
@@ -15,19 +15,19 @@ type ClaimTemplateProps = {
  * Composes the public wallet claim experience.
  *
  * @param props - Device hint and one-time token.
- * @param props.goal - Configured reward goal.
  * @param props.isAndroid - Whether Android was detected.
  * @param props.isIOS - Whether iOS was detected.
  * @param props.privacyRequired - Whether the public claim needs consent.
  * @param props.stamps - Current stamp count.
+ * @param props.stampsPerReward - Purchases needed for each reward.
  * @param props.token - Raw claim token from the route.
  */
 export function ClaimTemplate({
-  goal,
   isAndroid,
   isIOS,
   privacyRequired,
   stamps,
+  stampsPerReward,
   token,
 }: ClaimTemplateProps): React.JSX.Element {
   return (
@@ -39,7 +39,10 @@ export function ClaimTemplate({
           Guarda tu tarjeta de sellos y llévala siempre contigo.
         </p>
         <div className="mt-6">
-          <StampStripPreview goal={goal} stamps={stamps} />
+          <StampStripPreview
+            stamps={stamps}
+            stampsPerReward={stampsPerReward}
+          />
         </div>
         <GoogleWalletClaim
           isAndroid={isAndroid}

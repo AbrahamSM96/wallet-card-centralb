@@ -1,4 +1,4 @@
-import { StampStrip } from '@/components/brand/stamp-strip'
+import { WalletStripImage } from '@/components/molecules/wallet-strip-image'
 import type { ApplePassJson } from '@/infrastructure/wallet/apple/apple-pass-builder'
 import Image from 'next/image'
 
@@ -16,7 +16,7 @@ export function ApplePassPreview({
   pass,
 }: ApplePassPreviewProps): React.JSX.Element {
   const stampsField = pass.storeCard.headerFields[0]
-  const [stampsText, goalText] = stampsField?.value.split('/') ?? ['0', '10']
+  const [stampsText, goalText] = stampsField?.value.split('/') ?? ['0', '8']
   return (
     <div className="space-y-4">
       <div
@@ -48,11 +48,9 @@ export function ApplePassPreview({
           </div>
         </div>
 
-        <StampStrip
-          goal={Number(goalText)}
-          height={111}
+        <WalletStripImage
           stamps={Number(stampsText)}
-          width={340}
+          stampsPerReward={Math.max(1, Math.round(Number(goalText) / 2))}
         />
 
         <div className="space-y-5 p-4">

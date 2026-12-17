@@ -9,12 +9,14 @@ const card: WalletCard = {
   birthdayPromoActive: false,
   birthdayPromoText: 'Promo de cumpleaños',
   cardId: 'card-id',
+  firstRewardRedeemed: false,
+  firstRewardText: '15% de descuento',
   platform: 'google',
   publicCode: 'CB-2345',
   referralUrl: 'https://example.com/r/CB-2345',
   rewardText: 'Brownie de regalo',
-  stampCount: 4,
-  stampsRequired: 10,
+  stampCount: 3,
+  stampsPerReward: 4,
   status: 'active',
   storeLatitude: 20.116710019053915,
   storeLongitude: -98.74697712947373,
@@ -54,14 +56,14 @@ describe('GoogleLoyaltyObjectBuilder', () => {
       classId: 'issuer.loyalty',
       heroImage: {
         sourceUri: {
-          uri: 'https://example.com/api/wallet/strip?stamps=4&goal=10',
+          uri: 'https://example.com/api/wallet/strip?stamps=3&perReward=4',
         },
       },
       id: 'issuer.card-id',
       linksModuleData: {
         uris: [{ uri: card.referralUrl }],
       },
-      loyaltyPoints: { balance: { string: '4 de 10' }, label: 'Sellos' },
+      loyaltyPoints: { balance: { string: '3 de 8' }, label: 'Sellos' },
       merchantLocations: [
         {
           latitude: card.storeLatitude,
@@ -69,7 +71,7 @@ describe('GoogleLoyaltyObjectBuilder', () => {
         },
       ],
       secondaryLoyaltyPoints: {
-        balance: { string: '6' },
+        balance: { string: '1' },
         label: 'Te faltan',
       },
       state: 'ACTIVE',

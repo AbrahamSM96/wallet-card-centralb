@@ -4,8 +4,9 @@ import { and, count, eq, gt, ne, sql } from 'drizzle-orm'
 
 export type PublicRegistrationSettings = {
   enabled: boolean
+  firstRewardText: string
   rewardText: string
-  stampsGoal: number
+  stampsPerReward: number
 }
 
 /**
@@ -29,14 +30,14 @@ export async function hasActiveReferralCard(
   return rows.length > 0
 }
 
-/** Returns the public stamp goal used by referral previews. */
-export async function getPublicStampsGoal(): Promise<number> {
+/** Returns the purchases per reward used by referral previews. */
+export async function getPublicStampsPerReward(): Promise<number> {
   const rows = await db
-    .select({ value: settings.stampsRequired })
+    .select({ value: settings.stampsPerReward })
     .from(settings)
     .where(eq(settings.id, 1))
     .limit(1)
-  return rows[0]?.value ?? 10
+  return rows[0]?.value ?? 4
 }
 
 /** Returns the public registration switch and loyalty preview content. */
@@ -44,8 +45,9 @@ export async function getPublicRegistrationSettings(): Promise<PublicRegistratio
   const rows = await db
     .select({
       enabled: settings.publicRegistrationEnabled,
+      firstRewardText: settings.firstRewardText,
       rewardText: settings.rewardText,
-      stampsGoal: settings.stampsRequired,
+      stampsPerReward: settings.stampsPerReward,
     })
     .from(settings)
     .where(eq(settings.id, 1))
@@ -53,8 +55,9 @@ export async function getPublicRegistrationSettings(): Promise<PublicRegistratio
   return (
     rows[0] ?? {
       enabled: false,
+      firstRewardText: 'un premio',
       rewardText: 'un premio',
-      stampsGoal: 10,
+      stampsPerReward: 4,
     }
   )
 }

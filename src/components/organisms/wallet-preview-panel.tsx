@@ -33,10 +33,11 @@ export function WalletPreviewPanel({
   settings,
 }: WalletPreviewPanelProps): React.JSX.Element {
   const [platform, setPlatform] = useState<WalletPreviewPlatform>('google')
-  const [stamps, setStamps] = useState(Math.floor(settings.stampsRequired / 2))
+  const goal = settings.stampsPerReward * 2
+  const [stamps, setStamps] = useState(settings.stampsPerReward)
   const [birthdayPromoActive, setBirthdayPromoActive] = useState(false)
 
-  const displayedStamps = Math.min(stamps, settings.stampsRequired)
+  const displayedStamps = Math.min(stamps, goal)
 
   const preview = useMemo(
     () =>
@@ -83,13 +84,13 @@ export function WalletPreviewPanel({
             <div className="flex items-center justify-between gap-3">
               <Label htmlFor="previewStamps">Sellos de ejemplo</Label>
               <span className="text-sm font-extrabold text-chocolate">
-                {displayedStamps}/{settings.stampsRequired}
+                {displayedStamps}/{goal}
               </span>
             </div>
             <Input
               className="mt-2 h-6 cursor-pointer accent-caramelo"
               id="previewStamps"
-              max={settings.stampsRequired}
+              max={goal}
               min={0}
               onChange={changeStamps}
               type="range"

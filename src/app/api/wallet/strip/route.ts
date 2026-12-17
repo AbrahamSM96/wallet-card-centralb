@@ -11,7 +11,7 @@ export const runtime = 'nodejs'
 export function GET(request: Request): Response {
   const url = new URL(request.url)
   const parsed = stampStripSearchParamsSchema.safeParse({
-    goal: url.searchParams.get('goal'),
+    perReward: url.searchParams.get('perReward'),
     size: url.searchParams.get('size') ?? undefined,
     stamps: url.searchParams.get('stamps'),
   })
@@ -23,7 +23,7 @@ export function GET(request: Request): Response {
     parsed.data.size === 'walletwallet' ? [1080, 360] : [1032, 336]
   const response = createStampStripImage(
     parsed.data.stamps,
-    parsed.data.goal,
+    parsed.data.perReward,
     width,
     height
   )

@@ -12,18 +12,23 @@ const nunitoExtraBold = readFileSync(
  * Creates the canonical ImageResponse used by HTTP and Apple package renders.
  *
  * @param stamps - Current stamp count.
- * @param goal - Configured reward goal.
+ * @param stampsPerReward - Purchases needed for each reward.
  * @param width - Output width in pixels.
  * @param height - Output height in pixels.
  */
 export function createStampStripImage(
   stamps: number,
-  goal: number,
+  stampsPerReward: number,
   width: number,
   height: number
 ): ImageResponse {
   return new ImageResponse(
-    <StampStrip goal={goal} height={height} stamps={stamps} width={width} />,
+    <StampStrip
+      height={height}
+      stamps={stamps}
+      stampsPerReward={stampsPerReward}
+      width={width}
+    />,
     {
       fonts: [
         {
@@ -43,16 +48,16 @@ export function createStampStripImage(
  * Renders the shared Satori strip to PNG bytes for HTTP and Apple packages.
  *
  * @param stamps - Current stamp count.
- * @param goal - Configured reward goal.
+ * @param stampsPerReward - Purchases needed for each reward.
  * @param width - Output width in pixels.
  * @param height - Output height in pixels.
  */
 export async function renderStampStripPng(
   stamps: number,
-  goal: number,
+  stampsPerReward: number,
   width: number,
   height: number
 ): Promise<Buffer> {
-  const response = createStampStripImage(stamps, goal, width, height)
+  const response = createStampStripImage(stamps, stampsPerReward, width, height)
   return Buffer.from(await response.arrayBuffer())
 }

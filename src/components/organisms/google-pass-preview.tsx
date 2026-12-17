@@ -1,4 +1,4 @@
-import { StampStrip } from '@/components/brand/stamp-strip'
+import { WalletStripImage } from '@/components/molecules/wallet-strip-image'
 import type {
   GoogleLoyaltyClass,
   GoogleLoyaltyObject,
@@ -79,15 +79,18 @@ export function GooglePassPreview({
             </div>
           </div>
         </div>
-        <StampStrip
-          goal={Number(
-            loyaltyObject.loyaltyPoints.balance.string.split(' de ')[1]
-          )}
-          height={111}
+        <WalletStripImage
           stamps={Number(
             loyaltyObject.loyaltyPoints.balance.string.split(' de ')[0]
           )}
-          width={340}
+          stampsPerReward={Math.max(
+            1,
+            Math.round(
+              Number(
+                loyaltyObject.loyaltyPoints.balance.string.split(' de ')[1]
+              ) / 2
+            )
+          )}
         />
       </div>
 

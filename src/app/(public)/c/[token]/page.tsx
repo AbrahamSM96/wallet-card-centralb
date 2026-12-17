@@ -33,11 +33,11 @@ export default async function ClaimPage({
   const userAgent = (await headers()).get('user-agent') ?? ''
   return (
     <ClaimTemplate
-      goal={claimContext.goal}
       isAndroid={/Android/i.test(userAgent)}
       isIOS={/iPhone|iPad|iPod/i.test(userAgent)}
       privacyRequired={claimContext.privacyRequired}
       stamps={claimContext.stamps}
+      stampsPerReward={claimContext.stampsPerReward}
       token={token}
     />
   )

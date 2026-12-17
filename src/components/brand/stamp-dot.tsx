@@ -1,8 +1,10 @@
 import type { CSSProperties } from 'react'
 
+export type StampPrize = 'discount' | 'gift'
+
 type StampDotProps = {
   filled: boolean
-  isPrize: boolean
+  prize: StampPrize | null
   position: number
   scale: number
   size: number
@@ -13,15 +15,15 @@ type StampDotProps = {
  *
  * @param props - Stamp position and target scale.
  * @param props.filled - Whether the position has been earned.
- * @param props.isPrize - Whether this is the final reward position.
+ * @param props.prize - Reward icon for a prize position, or null for a purchase.
  * @param props.position - One-based position number.
  * @param props.scale - Scale relative to Google hero dimensions.
  * @param props.size - Circle diameter in pixels.
  */
 export function StampDot({
   filled,
-  isPrize,
   position,
+  prize,
   scale,
   size,
 }: StampDotProps): React.JSX.Element {
@@ -35,17 +37,30 @@ export function StampDot({
     width: size,
   }
 
-  if (isPrize) {
+  if (prize) {
+    const prizeStyle: CSSProperties = {
+      ...baseStyle,
+      background: '#C8894B',
+      boxShadow: filled ? `0 0 0 ${4 * scale}px rgba(200,137,75,.35)` : 'none',
+    }
+    if (prize === 'discount') {
+      return (
+        <div
+          style={{
+            ...prizeStyle,
+            color: '#141110',
+            fontFamily: 'Nunito, sans-serif',
+            fontSize: size * 0.5,
+            fontWeight: 800,
+            lineHeight: 1,
+          }}
+        >
+          %
+        </div>
+      )
+    }
     return (
-      <div
-        style={{
-          ...baseStyle,
-          background: '#C8894B',
-          boxShadow: filled
-            ? `0 0 0 ${4 * scale}px rgba(200,137,75,.35)`
-            : 'none',
-        }}
-      >
+      <div style={prizeStyle}>
         <div
           style={{
             border: `${4 * scale}px solid #141110`,

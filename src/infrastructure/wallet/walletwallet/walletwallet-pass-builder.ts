@@ -105,7 +105,7 @@ export class WalletWalletPassBuilder {
         },
       ],
       logoURL: `${this.#appUrl}/brand/apple-logo-square@3x.png`,
-      stripURL: `${this.#appUrl}/api/wallet/strip?stamps=${this.#card.stampCount}&goal=${this.#card.stampsRequired}&size=walletwallet`,
+      stripURL: `${this.#appUrl}/api/wallet/strip?stamps=${this.#card.stampCount}&perReward=${this.#card.stampsPerReward}&size=walletwallet`,
     }
   }
 }
