@@ -4,6 +4,20 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.5.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.4.0...v0.5.0) (2026-12-17)
+
+
+### Nuevo
+
+* add support for draft customers linked to orders ([18ec2f2](https://github.com/AbrahamSM96/wallet-card-centralb/commit/18ec2f293b53c50c6c756446a70ebef80828a328))
+* **customers:** implement customer profile update functionality ([0279ee3](https://github.com/AbrahamSM96/wallet-card-centralb/commit/0279ee364ca545e2e4d53acb45274886a45a293b))
+* enhance loyalty program with reward levels and progress tracking ([87a525b](https://github.com/AbrahamSM96/wallet-card-centralb/commit/87a525bf744a09fdcea6844c18caca11339b4236))
+
+
+### Correcciones
+
+* **wa-sync:** update sync interval from 5 minutes to 4 hours ([7cdfcd0](https://github.com/AbrahamSM96/wallet-card-centralb/commit/7cdfcd0a00153a244675f6b3e485d86ff70af24a))
+
 ## [0.4.0] - 2026-12-17
 
 ### Nuevo
