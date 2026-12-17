@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  WhatsApp for Mac reader, every 5 minutes.
+  WhatsApp for Mac reader, every 4 hours.
   Before installing, replace __BUN_PATH__ (output of `which bun`),
   __PROJECT_DIR__ (repo path), __HOME__ (your home folder), __WA_SYNC_URL__
   (production URL) and __INGEST_SECRET__ (the one set in Vercel).
@@ -31,7 +31,7 @@
     <key>WorkingDirectory</key>
     <string>__PROJECT_DIR__</string>
     <key>StartInterval</key>
-    <integer>300</integer>
+    <integer>14400</integer>
     <key>RunAtLoad</key>
     <true/>
     <key>StandardOutPath</key>
