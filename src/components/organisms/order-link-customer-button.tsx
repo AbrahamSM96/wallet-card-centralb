@@ -28,7 +28,9 @@ export function OrderLinkCustomerButton({
     <div className="space-y-2">
       <form action={formAction}>
         <input name="orderId" type="hidden" value={orderId} />
-        <SubmitButton pendingLabel="Creando…">Crear cliente</SubmitButton>
+        <SubmitButton pendingLabel="Ligando…">
+          Crear o ligar cliente
+        </SubmitButton>
       </form>
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}

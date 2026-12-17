@@ -10,7 +10,9 @@ import {
   getCustomerPhoneByCardId,
   updateAdminSettings,
 } from '@/infrastructure/db/admin-dashboard'
+import { linkOrphanOrdersByPhone } from '@/infrastructure/db/orders'
 import { loyaltyService } from '@/infrastructure/loyalty-service'
+import { ServerLogger } from '@/infrastructure/server-logger'
 import { scheduleSettingsWalletSync } from '@/infrastructure/wallet/settings-wallet-sync'
 import { WalletSyncService } from '@/infrastructure/wallet/wallet-sync-service'
 import {
@@ -114,6 +116,15 @@ export async function createCustomerAction(
       result.claimToken,
       parsed.data.phone
     )
+    // The card already exists, so a failed link must not fail the action.
+    const linkedOrders = await linkOrphanOrdersByPhone(
+      result.card.customerId,
+      parsed.data.phone
+    ).catch((error: unknown) => {
+      new ServerLogger().error('Orders could not be linked', error)
+      return 0
+    })
+    if (linkedOrders > 0) revalidatePath('/admin/pedidos')
     revalidatePath('/admin/clientes')
     revalidatePath('/admin')
     return {

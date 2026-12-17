@@ -5,11 +5,13 @@ import { LoyaltyError } from '@/domain/loyalty/errors'
 import { customerRegistrationSchema } from '@/domain/referrals/customer-registration'
 import { PUBLIC_REGISTRATIONS_PER_HOUR } from '@/domain/referrals/public-registration-policy'
 import { publicFormRateLimiter } from '@/infrastructure/auth/login-rate-limiter'
+import { linkOrphanOrdersByPhone } from '@/infrastructure/db/orders'
 import {
   getPublicRegistrationSettings,
   hasReachedPublicRegistrationLimit,
 } from '@/infrastructure/db/public-referrals'
 import { loyaltyService } from '@/infrastructure/loyalty-service'
+import { ServerLogger } from '@/infrastructure/server-logger'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
@@ -59,6 +61,7 @@ export async function registerPublicCustomerAction(
   }
 
   let claimToken: string
+  let customerId: string
   try {
     const result = await loyaltyService.registerCustomer({
       birthday: parsed.data.birthday,
@@ -70,9 +73,17 @@ export async function registerPublicCustomerAction(
       source: 'public',
     })
     claimToken = result.claimToken
+    customerId = result.card.customerId
   } catch (error) {
     return { error: publicRegistrationErrorMessage(error) }
   }
+
+  // The card already exists, so a failed link must not block the claim.
+  await linkOrphanOrdersByPhone(customerId, parsed.data.phone).catch(
+    (error: unknown) => {
+      new ServerLogger().error('Orders could not be linked', error)
+    }
+  )
 
   redirect(`/c/${claimToken}`)
 }

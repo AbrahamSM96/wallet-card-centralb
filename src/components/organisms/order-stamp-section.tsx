@@ -74,8 +74,8 @@ export function OrderStampSection({
         <div className="space-y-3">
           <Badge tone="stone">Sin cliente</Badge>
           <p className="text-sm text-cacao">
-            El pedido tiene celular pero no está ligado a un cliente. Créalo
-            para poder emitir su tarjeta y sellar.
+            El pedido tiene celular pero no está ligado a un cliente. Si ya
+            existe un cliente con ese celular se liga; si no, se crea.
           </p>
           <OrderLinkCustomerButton orderId={orderId} />
         </div>

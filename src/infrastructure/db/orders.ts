@@ -45,9 +45,11 @@ const LIST_LIMIT = 300
 const CUSTOMER_ORDERS_LIMIT = 20
 const CUSTOMER_OPTIONS_LIMIT = 10
 
+// Columns are qualified by hand: Drizzle drops table names in single-table
+// selects, which made `customer_id = customer_id` match any card.
 const hasActiveCardSql = sql<boolean>`exists (
   select 1 from ${cards}
-  where ${cards.customerId} = ${orders.customerId} and ${cards.status} <> 'voided'
+  where "cards"."customer_id" = "orders"."customer_id" and "cards"."status" <> 'voided'
 )`
 
 /**
@@ -269,6 +271,33 @@ export async function findCustomerIdByPhone(
     )
     .limit(1)
   return rows[0]?.id ?? null
+}
+
+/**
+ * Links every order without customer whose contact phone matches, so a
+ * customer registered after ordering sees their earlier orders.
+ *
+ * @param customerId - Newly registered customer.
+ * @param phone - Their phone.
+ * @returns How many orders were linked.
+ */
+export async function linkOrphanOrdersByPhone(
+  customerId: string,
+  phone: string
+): Promise<number> {
+  const key = phoneMatchKey(phone)
+  if (!key) return 0
+  const linked = await db
+    .update(orders)
+    .set({ customerId })
+    .where(
+      and(
+        isNull(orders.customerId),
+        sql`right(regexp_replace(${orders.contactPhone}, '[^0-9]', '', 'g'), 10) = ${key}`
+      )
+    )
+    .returning({ id: orders.id })
+  return linked.length
 }
 
 /** SQL condition for "delivered, unstamped, customer with active card". */
