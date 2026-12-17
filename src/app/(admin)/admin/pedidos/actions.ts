@@ -212,6 +212,36 @@ export async function stampOrderAction(
 }
 
 /**
+ * Links a confirmed or delivered order without customer to one by phone,
+ * creating a draft customer when nobody owns that phone yet.
+ *
+ * @param _previousState - Previous React action state.
+ * @param formData - `orderId`.
+ */
+export async function linkOrderCustomerAction(
+  _previousState: OrderFormState,
+  formData: FormData
+): Promise<OrderFormState> {
+  await requireAdmin()
+  const orderId = idSchema.safeParse(formData.get('orderId'))
+  if (!orderId.success) return { error: 'El pedido no es válido.' }
+
+  try {
+    const customer = await orderService.linkCustomer(orderId.data)
+    if (!customer) {
+      return {
+        error:
+          'No se pudo crear el cliente. Revisa que el pedido esté confirmado o entregado y tenga un celular de 10 dígitos.',
+      }
+    }
+    revalidateOrderPaths(orderId.data, customer.id)
+    return { success: `Pedido ligado a ${customer.name}.` }
+  } catch (error) {
+    return { error: toSpanishOrderError(error) }
+  }
+}
+
+/**
  * Marks the inbox draft behind a new order as accepted (hidden `draftId`).
  *
  * The order already exists, so a draft that can no longer be accepted is

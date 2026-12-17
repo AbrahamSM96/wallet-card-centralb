@@ -1,13 +1,17 @@
 import { ActionLink } from '@/components/atoms/action-link'
 import { Badge } from '@/components/atoms/badge'
+import { OrderLinkCustomerButton } from '@/components/organisms/order-link-customer-button'
 import { OrderStampButton } from '@/components/organisms/order-stamp-button'
-import type { OrderStampStatus } from '@/domain/orders/types'
+import type { OrderStampStatus, OrderStatus } from '@/domain/orders/types'
 import type { OrderDetailCustomer } from '@/domain/orders/views'
+import { normalizeMexicanPhone } from '@/lib/claim-delivery'
 import { formatMexicoDate } from '@/lib/order-dates'
 
 type OrderStampSectionProps = {
+  contactPhone: string | null
   customer: OrderDetailCustomer | null
   orderId: string
+  orderStatus: OrderStatus
   stampedAt: Date | null
   stampStatus: OrderStampStatus
 }
@@ -20,14 +24,18 @@ type OrderStampSectionProps = {
  * through the missing steps: review the draft customer, then issue the card.
  *
  * @param props - Stamp status, customer, and stamp timestamp.
+ * @param props.contactPhone - Phone typed on the order.
  * @param props.customer - Linked customer, if any.
  * @param props.orderId - Order identifier.
+ * @param props.orderStatus - Current order status.
  * @param props.stampedAt - When the stamp was recorded.
  * @param props.stampStatus - Derived stamp state.
  */
 export function OrderStampSection({
+  contactPhone,
   customer,
   orderId,
+  orderStatus,
   stampStatus,
   stampedAt,
 }: OrderStampSectionProps): React.JSX.Element {
@@ -58,12 +66,29 @@ export function OrderStampSection({
   }
 
   if (!customer) {
+    const isSale = orderStatus === 'confirmed' || orderStatus === 'delivered'
+    const hasPhone = normalizeMexicanPhone(contactPhone ?? '') !== ''
+
+    if (isSale && hasPhone) {
+      return (
+        <div className="space-y-3">
+          <Badge tone="stone">Sin cliente</Badge>
+          <p className="text-sm text-cacao">
+            El pedido tiene celular pero no está ligado a un cliente. Créalo
+            para poder emitir su tarjeta y sellar.
+          </p>
+          <OrderLinkCustomerButton orderId={orderId} />
+        </div>
+      )
+    }
+
     return (
       <div className="space-y-2">
         <Badge tone="stone">Sin cliente</Badge>
         <p className="text-sm text-cacao">
-          Agrega un celular de 10 dígitos al pedido. Al confirmarlo se crea el
-          cliente en automático.
+          {hasPhone
+            ? 'Al confirmar el pedido se crea el cliente en automático.'
+            : 'Agrega un celular de 10 dígitos al pedido para poder crear el cliente.'}
         </p>
       </div>
     )

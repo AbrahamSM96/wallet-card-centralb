@@ -74,8 +74,10 @@ export function OrderDetailTemplate({
           ) : null}
           <OrderFormSection title="Sello del cliente">
             <OrderStampSection
+              contactPhone={order.contactPhone}
               customer={detail.customer}
               orderId={order.id}
+              orderStatus={order.status}
               stampedAt={order.stampedAt}
               stampStatus={detail.stampStatus}
             />
