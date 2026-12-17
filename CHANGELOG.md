@@ -4,6 +4,12 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.7.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.6.0...v0.7.0) (2026-12-17)
+
+### Nuevo
+
+* implement linking of orphan orders by phone for existing customers ([c1951bc](https://github.com/AbrahamSM96/wallet-card-centralb/commit/c1951bcf8ad583c1556b7a7ba82d049df87e377e))
+
 ## [0.6.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.5.0...v0.6.0) (2026-12-17)
 
 ### Nuevo
