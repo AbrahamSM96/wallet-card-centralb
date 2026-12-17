@@ -40,7 +40,7 @@ export class DrizzleBirthdayRepository implements BirthdayRepository {
 
   /** Lists claimed, non-voided cards eligible for birthday processing. */
   async listClaimedCards(): Promise<BirthdayCard[]> {
-    return this.#database
+    const rows = await this.#database
       .select({
         birthday: customers.birthday,
         cardId: cards.id,
@@ -49,11 +49,12 @@ export class DrizzleBirthdayRepository implements BirthdayRepository {
       .from(customers)
       .innerJoin(cards, eq(cards.customerId, customers.id))
       .where(and(isNotNull(cards.platform), ne(cards.status, 'voided')))
+    return withBirthday(rows)
   }
 
   /** Lists uncleared birthday promotions on currently claimed cards. */
   async listPendingCleanup(): Promise<BirthdayCleanup[]> {
-    return this.#database
+    const rows = await this.#database
       .select({
         birthday: customers.birthday,
         cardId: cards.id,
@@ -71,11 +72,12 @@ export class DrizzleBirthdayRepository implements BirthdayRepository {
           ne(cards.status, 'voided')
         )
       )
+    return withBirthday(rows)
   }
 
   /** Lists reserved notifications that have not completed successfully. */
   async listPendingNotifications(): Promise<BirthdayPendingNotification[]> {
-    return this.#database
+    const rows = await this.#database
       .select({
         birthday: customers.birthday,
         cardId: cards.id,
@@ -92,6 +94,7 @@ export class DrizzleBirthdayRepository implements BirthdayRepository {
           ne(cards.status, 'voided')
         )
       )
+    return withBirthday(rows)
   }
 
   /**
@@ -160,4 +163,17 @@ export class DrizzleBirthdayRepository implements BirthdayRepository {
       .returning({ id: birthdayNotifications.id })
     return inserted.length > 0
   }
+}
+
+/**
+ * Drops rows of customers registered without a birthday.
+ *
+ * @param rows - Rows joined with `customers.birthday`.
+ */
+function withBirthday<Row extends { birthday: string | null }>(
+  rows: Row[]
+): Array<Row & { birthday: string }> {
+  return rows.filter(
+    (row): row is Row & { birthday: string } => row.birthday !== null
+  )
 }

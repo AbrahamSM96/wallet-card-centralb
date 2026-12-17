@@ -1,3 +1,4 @@
+import { ActionLink } from '@/components/atoms/action-link'
 import { Badge } from '@/components/atoms/badge'
 import { OrderStampButton } from '@/components/organisms/order-stamp-button'
 import type { OrderStampStatus } from '@/domain/orders/types'
@@ -15,7 +16,8 @@ type OrderStampSectionProps = {
  * Shows the loyalty stamp state of an order and the manual "Sellar" action.
  *
  * Delivering an order never stamps it on its own; the notice invites the
- * administrator to press Sellar.
+ * administrator to press Sellar. Until then it walks the administrator
+ * through the missing steps: review the draft customer, then issue the card.
  *
  * @param props - Stamp status, customer, and stamp timestamp.
  * @param props.customer - Linked customer, if any.
@@ -55,15 +57,44 @@ export function OrderStampSection({
     )
   }
 
-  if (stampStatus === 'no_card') {
+  if (!customer) {
     return (
       <div className="space-y-2">
+        <Badge tone="stone">Sin cliente</Badge>
+        <p className="text-sm text-cacao">
+          Agrega un celular de 10 dígitos al pedido. Al confirmarlo se crea el
+          cliente en automático.
+        </p>
+      </div>
+    )
+  }
+
+  if (customer.isDraft) {
+    return (
+      <div className="space-y-3">
+        <Badge tone="amber">Cliente borrador</Badge>
+        <p className="text-sm text-cacao">
+          {customer.name} se creó desde un pedido. Revisa sus datos y emite su
+          tarjeta para poder sellar.
+        </p>
+        <ActionLink href={`/admin/clientes/${customer.id}`}>
+          Revisar y emitir tarjeta
+        </ActionLink>
+      </div>
+    )
+  }
+
+  if (!customer.activeCardId) {
+    return (
+      <div className="space-y-3">
         <Badge tone="stone">Sin tarjeta</Badge>
         <p className="text-sm text-cacao">
-          {customer
-            ? `${customer.name} no tiene una tarjeta activa, así que el pedido no se puede sellar.`
-            : 'El pedido no tiene un cliente ligado, así que no se puede sellar.'}
+          {customer.name} no tiene una tarjeta activa. Emítela desde su ficha
+          para poder sellar este pedido.
         </p>
+        <ActionLink href={`/admin/clientes/${customer.id}`} variant="secondary">
+          Ir al cliente
+        </ActionLink>
       </div>
     )
   }

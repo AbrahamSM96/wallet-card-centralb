@@ -165,6 +165,7 @@ export async function getOrderDetail(
           .select({
             activeCardId: cards.id,
             id: customers.id,
+            isDraft: sql<boolean>`${customers.registrationSource} = 'order' and ${cards.id} is null`,
             name: customers.name,
             phone: customers.phone,
             stampCount: cards.stampCount,

@@ -53,7 +53,15 @@ export interface OrderRepository {
   update(orderId: string, patch: OrderPatch): Promise<void>
 }
 
+export type NewDraftCustomer = {
+  name: string
+  /** Canonical `+52XXXXXXXXXX` phone; the unique key of a customer. */
+  phone: string
+}
+
 export interface OrderCustomerRepository {
+  /** Creates a draft customer, or returns the one that already owns the phone. */
+  createDraft(input: NewDraftCustomer): Promise<OrderCustomer>
   /** Active or flagged (non-voided) card of the customer. */
   findActiveCardId(customerId: string): Promise<string | null>
   findById(customerId: string): Promise<OrderCustomer | null>

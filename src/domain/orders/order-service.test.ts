@@ -305,6 +305,95 @@ describe('OrderService.changeStatus', () => {
     })
   })
 
+  it('creates a draft customer when confirming an order with a new phone', async () => {
+    const { service, state } = createScenario()
+    const { id } = await service.createOrder(
+      { ...createInput, contactName: ' Marta ', contactPhone: '771 555 0000' },
+      'admin'
+    )
+    expect(state.orders.get(id)?.customerId).toBeNull()
+
+    const result = await service.changeStatus(id, 'confirmed')
+
+    expect(result.customerId).toBe('draft-+527715550000')
+    expect(state.orders.get(id)?.customerId).toBe('draft-+527715550000')
+    expect(state.customers.at(-1)).toMatchObject({
+      name: 'Marta',
+      phone: '+527715550000',
+    })
+  })
+
+  it('links the existing customer instead of creating a draft', async () => {
+    const { service, state } = createScenario()
+    const { id } = await service.createOrder(
+      { ...createInput, contactPhone: '7711234567', customerId: null },
+      'admin'
+    )
+    state.orders.get(id)!.customerId = null
+
+    await service.changeStatus(id, 'confirmed')
+
+    expect(state.orders.get(id)?.customerId).toBe('customer-1')
+    expect(state.customers).toHaveLength(2)
+  })
+
+  it('does not create a customer without a valid Mexican phone', async () => {
+    const { service, state } = createScenario()
+    const { id } = await service.createOrder(
+      { ...createInput, contactPhone: '12345' },
+      'admin'
+    )
+
+    await service.changeStatus(id, 'confirmed')
+
+    expect(state.orders.get(id)?.customerId).toBeNull()
+    expect(state.customers).toHaveLength(2)
+  })
+
+  it('creates the draft when the order is created already confirmed', async () => {
+    const { service } = createScenario()
+
+    const result = await service.createOrder(
+      { ...createInput, contactPhone: '+52 771 555 0000', status: 'confirmed' },
+      'admin'
+    )
+
+    expect(result.customerId).toBe('draft-+527715550000')
+  })
+
+  it('keeps quotes without customer', async () => {
+    const { service, state } = createScenario()
+
+    const result = await service.createOrder(
+      { ...createInput, contactPhone: '771 555 0000' },
+      'admin'
+    )
+
+    expect(result.customerId).toBeNull()
+    expect(state.customers).toHaveLength(2)
+  })
+
+  it('backfills a delivered order without customer and skips quotes', async () => {
+    const { service, state } = createScenario()
+    const quote = await service.createOrder(
+      { ...createInput, contactPhone: '771 555 0000' },
+      'admin'
+    )
+    const delivered = await service.createOrder(
+      { ...createInput, contactPhone: null, status: 'delivered' },
+      'admin'
+    )
+    state.orders.get(delivered.id)!.contactPhone = '771 555 0000'
+
+    expect(await service.linkCustomer(quote.id)).toBeNull()
+    expect(await service.linkCustomer(delivered.id)).toMatchObject({
+      phone: '+527715550000',
+    })
+    expect(state.orders.get(delivered.id)?.customerId).toBe(
+      'draft-+527715550000'
+    )
+  })
+
   it('cancels a quote and sets cancelledAt', async () => {
     const { service, state } = createScenario()
     const { id } = await service.createOrder(createInput, 'admin')
@@ -585,6 +674,15 @@ function createFakeUnitOfWork(
   const nextId = (): string => `id-${(idCounter += 1)}`
   const repositories: OrderRepositories = {
     customers: {
+      createDraft: (input) => {
+        const existing = state.customers.find(
+          (customer) => customer.phone === input.phone
+        )
+        if (existing) return Promise.resolve(existing)
+        const draft = { id: `draft-${input.phone}`, ...input }
+        state.customers.push(draft)
+        return Promise.resolve(draft)
+      },
       findActiveCardId: (customerId) =>
         Promise.resolve(state.cards.get(customerId) ?? null),
       findById: (customerId) =>

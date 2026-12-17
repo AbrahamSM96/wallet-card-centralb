@@ -65,6 +65,7 @@ export async function getWalletCard(
   const birthdayPromoActive = Boolean(
     notification &&
     !notification.clearedAt &&
+    card.birthday !== null &&
     isBirthdayPromotionActive(
       card.birthday,
       notification.year,

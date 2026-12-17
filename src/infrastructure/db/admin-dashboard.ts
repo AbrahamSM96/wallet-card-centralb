@@ -47,6 +47,7 @@ export type CustomerSummary = {
   cardId: string | null
   email: string | null
   id: string
+  isDraft: boolean
   name: string
   phone: string
   publicCode: string | null
@@ -60,7 +61,7 @@ export type CustomerDetail = {
     createdAt: Date
     deviceLibraryId: string
   }>
-  birthday: string
+  birthday: string | null
   card: {
     claimedAt: Date | null
     firstRewardRedeemed: boolean
@@ -73,6 +74,8 @@ export type CustomerDetail = {
   deactivatedAt: Date | null
   email: string | null
   id: string
+  /** Created from an order and still without a wallet card. */
+  isDraft: boolean
   name: string
   phone: string
   privacyAcceptedAt: Date | null
@@ -180,15 +183,17 @@ export async function findCardByPublicCode(
   return rows[0] ?? null
 }
 
+export type CustomerListState = 'activos' | 'borradores' | 'desactivados'
+
 /**
  * Searches customers by name, phone, or current public card code.
  *
  * @param query - Free-text search query.
- * @param deactivated - Whether to search deactivated instead of active customers.
+ * @param state - Active, draft (no birthday yet), or deactivated customers.
  */
 export async function searchCustomers(
   query: string,
-  deactivated = false
+  state: CustomerListState = 'activos'
 ): Promise<CustomerSummary[]> {
   const normalizedQuery = query.trim()
   const { escapedQuery, phoneDigits } = normalizeCustomerSearch(normalizedQuery)
@@ -206,15 +211,22 @@ export async function searchCustomers(
           : undefined
       )
     : undefined
-  const matchesState = deactivated
-    ? isNotNull(customers.deactivatedAt)
-    : isNull(customers.deactivatedAt)
+  const matchesState =
+    state === 'desactivados'
+      ? isNotNull(customers.deactivatedAt)
+      : and(
+          isNull(customers.deactivatedAt),
+          state === 'borradores'
+            ? and(eq(customers.registrationSource, 'order'), isNull(cards.id))
+            : undefined
+        )
 
   const rows = await db
     .select({
       cardId: cards.id,
       email: customers.email,
       id: customers.id,
+      isDraft: sql<boolean>`${customers.registrationSource} = 'order' and ${cards.id} is null`,
       name: customers.name,
       phone: customers.phone,
       publicCode: cards.publicCode,
@@ -313,6 +325,7 @@ export async function getCustomerDetail(
     deactivatedAt: customer.deactivatedAt,
     email: customer.email,
     id: customer.id,
+    isDraft: customer.registrationSource === 'order' && !cardRows[0],
     name: customer.name,
     phone: customer.phone,
     privacyAcceptedAt: customer.privacyAcceptedAt,

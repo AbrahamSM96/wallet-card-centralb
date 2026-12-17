@@ -293,5 +293,8 @@ function revalidateOrderPaths(
 ): void {
   revalidatePath('/admin/pedidos')
   revalidatePath(`/admin/pedidos/${orderId}`)
-  if (customerId) revalidatePath(`/admin/clientes/${customerId}`)
+  if (!customerId) return
+  // The order may have just created a draft customer.
+  revalidatePath('/admin/clientes')
+  revalidatePath(`/admin/clientes/${customerId}`)
 }

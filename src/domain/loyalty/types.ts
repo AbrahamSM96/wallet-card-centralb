@@ -1,6 +1,10 @@
 export type CardPlatform = 'apple' | 'google'
 export type CardStatus = 'active' | 'flagged' | 'voided'
-export type CustomerRegistrationSource = 'admin' | 'public' | 'referral'
+export type CustomerRegistrationSource =
+  | 'admin'
+  | 'order'
+  | 'public'
+  | 'referral'
 export type StampSource = 'manual' | 'order' | 'referral_bonus'
 
 export type Card = {

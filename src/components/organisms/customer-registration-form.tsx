@@ -36,9 +36,8 @@ export function CustomerRegistrationForm(): React.JSX.Element {
         />
         <FormField
           id="birthday"
-          label="Cumpleaños"
+          label="Cumpleaños (opcional)"
           name="birthday"
-          required
           type="date"
         />
         <div className="sm:col-span-2">

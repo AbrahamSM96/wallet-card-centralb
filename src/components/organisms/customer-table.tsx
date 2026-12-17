@@ -41,6 +41,7 @@ export function CustomerTable({
                 {customer.registrationSource === 'referral' ? (
                   <Badge tone="stone">Referido</Badge>
                 ) : null}
+                {customer.isDraft ? <Badge tone="amber">Borrador</Badge> : null}
               </div>
               <p className="mt-1 text-sm text-cacao">
                 {formatMexicanPhone(customer.phone)}

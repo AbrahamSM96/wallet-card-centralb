@@ -376,7 +376,8 @@ export const productRecipeItems = pgTable(
 export const customers = pgTable(
   'customers',
   {
-    birthday: date('birthday').notNull(),
+    // Optional: drafts from orders and admin sign-ups may not have it.
+    birthday: date('birthday'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -396,7 +397,7 @@ export const customers = pgTable(
   (table) => [
     check(
       'customers_registration_source_check',
-      sql`${table.registrationSource} IN ('admin', 'referral', 'public')`
+      sql`${table.registrationSource} IN ('admin', 'order', 'referral', 'public')`
     ),
   ]
 )

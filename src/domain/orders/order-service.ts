@@ -1,5 +1,6 @@
 import { LoyaltyError } from '@/domain/loyalty/errors'
 import type { AddStampInput } from '@/domain/loyalty/loyalty-service'
+import { normalizeMexicanPhone } from '@/lib/claim-delivery'
 
 import { OrderError } from './errors'
 import {
@@ -51,6 +52,8 @@ export type ChangeStatusResult = {
   orderNumber: string
   status: OrderStatus
 }
+
+const DRAFT_CUSTOMER_NAME = 'Cliente sin nombre'
 
 type OrderServiceDependencies = {
   catalog: ProductSnapshotProvider
@@ -107,7 +110,7 @@ export class OrderService {
     const now = this.#now()
     const created = await this.#unitOfWork.runInTransaction(
       async (repositories) => {
-        const contact = await resolveContact(repositories, input)
+        const contact = await resolveContact(repositories, input, input.status)
         const orderNumber = await repositories.orders.nextOrderNumber()
         return repositories.orders.create(
           {
@@ -173,7 +176,7 @@ export class OrderService {
 
       const items = buildItems(input.items, snapshots, order.items)
       assertDiscount(input, items)
-      const contact = await resolveContact(repositories, input)
+      const contact = await resolveContact(repositories, input, order.status)
 
       await repositories.orders.update(orderId, {
         address: input.address,
@@ -203,6 +206,9 @@ export class OrderService {
   /**
    * Moves an order along quote, confirmed, delivered or to cancelled.
    *
+   * Confirming an order without customer links one by phone, creating a
+   * draft customer when nobody owns that phone yet.
+   *
    * @param orderId - Order identifier.
    * @param target - Requested status.
    */
@@ -220,17 +226,54 @@ export class OrderService {
         )
       }
 
+      const customer =
+        current.customerId === null
+          ? await matchCustomer(
+              repositories,
+              current.contactName,
+              current.contactPhone,
+              needsCustomer(target)
+            )
+          : null
+      const customerId = customer?.id ?? current.customerId
+
       await repositories.orders.update(orderId, {
         cancelledAt: target === 'cancelled' ? now : current.cancelledAt,
         confirmedAt: target === 'confirmed' ? now : current.confirmedAt,
+        customerId,
         deliveredAt: target === 'delivered' ? now : current.deliveredAt,
         status: target,
       })
       return {
-        customerId: current.customerId,
+        customerId,
         orderNumber: current.orderNumber,
         status: target,
       }
+    })
+  }
+
+  /**
+   * Links a confirmed or delivered order that has no customer, creating a
+   * draft customer when needed. Used by the one-time backfill script.
+   *
+   * @param orderId - Order identifier.
+   * @returns The linked customer, or null when the order keeps none.
+   */
+  async linkCustomer(orderId: string): Promise<OrderCustomer | null> {
+    return this.#unitOfWork.runInTransaction(async (repositories) => {
+      const order = await requireOrder(repositories, orderId)
+      if (order.customerId !== null || !needsCustomer(order.status)) return null
+
+      const customer = await matchCustomer(
+        repositories,
+        order.contactName,
+        order.contactPhone,
+        true
+      )
+      if (customer) {
+        await repositories.orders.update(orderId, { customerId: customer.id })
+      }
+      return customer
     })
   }
 
@@ -492,10 +535,12 @@ function buildItems(
  *
  * @param repositories - Transaction-scoped repositories.
  * @param input - Order form.
+ * @param status - Status the order will have; real sales get a draft customer.
  */
 async function resolveContact(
   repositories: OrderRepositories,
-  input: Pick<OrderWriteInput, 'contactName' | 'contactPhone' | 'customerId'>
+  input: Pick<OrderWriteInput, 'contactName' | 'contactPhone' | 'customerId'>,
+  status: OrderStatus
 ): Promise<ResolvedContact> {
   let customer: OrderCustomer | null = null
 
@@ -505,8 +550,12 @@ async function resolveContact(
       throw new OrderError('CUSTOMER_NOT_FOUND', 'Customer does not exist')
     }
   } else {
-    const key = phoneMatchKey(input.contactPhone)
-    customer = key ? await repositories.customers.findByPhoneKey(key) : null
+    customer = await matchCustomer(
+      repositories,
+      input.contactName,
+      input.contactPhone,
+      needsCustomer(status)
+    )
   }
 
   return {
@@ -514,6 +563,43 @@ async function resolveContact(
     contactPhone: input.contactPhone ?? customer?.phone ?? null,
     customerId: customer?.id ?? null,
   }
+}
+
+/**
+ * Whether the order is a real sale, so its contact must become a customer.
+ *
+ * @param status - Order status.
+ */
+function needsCustomer(status: OrderStatus): boolean {
+  return status === 'confirmed' || status === 'delivered'
+}
+
+/**
+ * Finds the customer that owns the phone, optionally creating a draft one.
+ *
+ * Without a valid Mexican phone there is no unique key, so no draft is made.
+ *
+ * @param repositories - Transaction-scoped repositories.
+ * @param contactName - Name typed on the order.
+ * @param contactPhone - Phone typed on the order.
+ * @param createDraft - Whether to create a draft customer when none matches.
+ */
+async function matchCustomer(
+  repositories: OrderRepositories,
+  contactName: string | null,
+  contactPhone: string | null,
+  createDraft: boolean
+): Promise<OrderCustomer | null> {
+  const key = phoneMatchKey(contactPhone)
+  const found = key ? await repositories.customers.findByPhoneKey(key) : null
+  if (found || !createDraft) return found
+
+  const phone = normalizeMexicanPhone(contactPhone ?? '')
+  if (!phone) return null
+  return repositories.customers.createDraft({
+    name: contactName?.trim() || DRAFT_CUSTOMER_NAME,
+    phone,
+  })
 }
 
 /**

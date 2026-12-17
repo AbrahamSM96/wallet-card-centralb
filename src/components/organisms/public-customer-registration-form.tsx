@@ -65,9 +65,8 @@ export function PublicCustomerRegistrationForm({
       />
       <FormField
         id="birthday"
-        label="Cumpleaños"
+        label="Cumpleaños (opcional)"
         name="birthday"
-        required
         type="date"
       />
       <PrivacyConsentField />

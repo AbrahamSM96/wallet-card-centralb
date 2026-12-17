@@ -4,7 +4,7 @@ import { searchCustomers } from '@/infrastructure/db/admin-dashboard'
 import { z } from 'zod'
 
 const searchSchema = z.object({
-  estado: z.enum(['activos', 'desactivados']).catch('activos'),
+  estado: z.enum(['activos', 'borradores', 'desactivados']).catch('activos'),
   q: z.string().trim().max(100).catch(''),
 })
 
@@ -27,6 +27,6 @@ export default async function CustomersPage({
     estado: params.estado ?? 'activos',
     q: params.q ?? '',
   })
-  const customers = await searchCustomers(q, estado === 'desactivados')
+  const customers = await searchCustomers(q, estado)
   return <CustomerListTemplate customers={customers} query={q} tab={estado} />
 }

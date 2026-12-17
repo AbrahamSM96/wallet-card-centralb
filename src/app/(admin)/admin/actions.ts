@@ -24,7 +24,7 @@ import { z } from 'zod'
 import { toSpanishActionError } from './action-errors'
 
 const customerSchema = z.object({
-  birthday: z.iso.date(),
+  birthday: z.union([z.literal(''), z.iso.date()]).transform(emptyStringToNull),
   email: z.union([z.literal(''), z.email()]).transform(emptyStringToNull),
   name: z.string().trim().min(2).max(120),
   phone: z

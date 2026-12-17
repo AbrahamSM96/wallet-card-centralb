@@ -24,6 +24,7 @@
     "db:seed": "bun scripts/seed.ts",
     "wa:sync": "bun scripts/wa-sync.ts",
     "catalog:import": "bun scripts/catalog-import.ts",
+    "orders:link-customers": "bun scripts/orders-link-customers.ts",
     "admin:create": "bun scripts/admin-create.ts",
     "brand:assets": "bun scripts/brand-assets.ts",
     "vercel-build": "drizzle-kit migrate && next build"

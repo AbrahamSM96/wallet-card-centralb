@@ -3,12 +3,15 @@ import { CustomerSearch } from '@/components/molecules/customer-search'
 import { PageHeader } from '@/components/molecules/page-header'
 import { TabLink } from '@/components/molecules/tab-link'
 import { CustomerTable } from '@/components/organisms/customer-table'
-import type { CustomerSummary } from '@/infrastructure/db/admin-dashboard'
+import type {
+  CustomerListState,
+  CustomerSummary,
+} from '@/infrastructure/db/admin-dashboard'
 
 type CustomerListTemplateProps = {
   customers: CustomerSummary[]
   query: string
-  tab: 'activos' | 'desactivados'
+  tab: CustomerListState
 }
 
 /**
@@ -17,7 +20,7 @@ type CustomerListTemplateProps = {
  * @param props - Search query and results.
  * @param props.customers - Matching customers.
  * @param props.query - Current search query.
- * @param props.tab - Whether active or deactivated customers are listed.
+ * @param props.tab - Whether active, draft, or deactivated customers are listed.
  */
 export function CustomerListTemplate({
   customers,
@@ -38,6 +41,12 @@ export function CustomerListTemplate({
           Activos
         </TabLink>
         <TabLink
+          current={tab === 'borradores'}
+          href="/admin/clientes?estado=borradores"
+        >
+          Borradores
+        </TabLink>
+        <TabLink
           current={tab === 'desactivados'}
           href="/admin/clientes?estado=desactivados"
         >
@@ -46,7 +55,7 @@ export function CustomerListTemplate({
       </nav>
       <CustomerSearch
         defaultValue={query}
-        estado={tab === 'desactivados' ? tab : undefined}
+        estado={tab === 'activos' ? undefined : tab}
       />
       <CustomerTable customers={customers} />
     </div>

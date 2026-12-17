@@ -33,6 +33,8 @@ export type OrderListRow = {
 export type OrderDetailCustomer = {
   activeCardId: string | null
   id: string
+  /** Auto-created from an order and still without a wallet card. */
+  isDraft: boolean
   name: string
   phone: string
   stampCount: number | null

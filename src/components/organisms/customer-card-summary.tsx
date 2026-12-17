@@ -47,13 +47,18 @@ export function CustomerCardSummary({
             <p className="text-sm text-cacao">{customer.email}</p>
           ) : null}
           <p className="text-sm text-cacao">
-            Cumpleaños: {formatBirthday(customer.birthday)}
+            Cumpleaños:{' '}
+            {customer.birthday
+              ? formatBirthday(customer.birthday)
+              : 'sin registrar'}
           </p>
         </div>
         {customer.card ? (
           <Badge tone={customer.card.status === 'flagged' ? 'red' : 'green'}>
             {customer.card.publicCode}
           </Badge>
+        ) : customer.isDraft ? (
+          <Badge tone="amber">Borrador</Badge>
         ) : (
           <Badge>Sin tarjeta vigente</Badge>
         )}

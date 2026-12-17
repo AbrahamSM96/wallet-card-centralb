@@ -24,7 +24,8 @@ export type NewClaimToken = {
 }
 
 export type CustomerProfile = {
-  birthday: string
+  /** Optional when the administrator registers or edits the customer. */
+  birthday: string | null
   email: string | null
   name: string
   phone: string

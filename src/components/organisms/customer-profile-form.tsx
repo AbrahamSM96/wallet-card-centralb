@@ -11,9 +11,10 @@ import { useActionState, useState } from 'react'
 
 type CustomerProfileFormProps = {
   customer: {
-    birthday: string
+    birthday: string | null
     email: string | null
     id: string
+    isDraft: boolean
     name: string
     phone: string
   }
@@ -29,12 +30,20 @@ export function CustomerProfileForm({
   customer,
 }: CustomerProfileFormProps): React.JSX.Element {
   const [state, formAction] = useActionState(updateCustomerAction, {})
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(customer.isDraft)
 
   return (
     <section className="space-y-4 rounded-[24px] border border-cacao/20 bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold">Datos del cliente</h2>
+        <div>
+          <h2 className="font-semibold">Datos del cliente</h2>
+          {customer.isDraft ? (
+            <p className="mt-1 text-sm text-cacao">
+              Cliente creado desde un pedido. Revisa su nombre, agrega el
+              cumpleaños si lo tienes y emite su tarjeta.
+            </p>
+          ) : null}
+        </div>
         {editing ? null : (
           <Button
             onClick={() => setEditing(true)}
@@ -73,11 +82,10 @@ export function CustomerProfileForm({
             type="email"
           />
           <FormField
-            defaultValue={customer.birthday}
+            defaultValue={customer.birthday ?? ''}
             id="edit-birthday"
-            label="Cumpleaños"
+            label="Cumpleaños (opcional)"
             name="birthday"
-            required
             type="date"
           />
           <div className="flex flex-wrap gap-3 sm:col-span-2">

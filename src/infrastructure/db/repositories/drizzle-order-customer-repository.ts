@@ -1,10 +1,17 @@
 import type {
+  NewDraftCustomer,
   OrderCustomer,
   OrderCustomerRepository,
 } from '@/domain/orders/repositories'
 import type { DatabaseExecutor } from '@/infrastructure/db/client'
 import { cards, customers } from '@/infrastructure/db/schema'
 import { and, eq, ne, sql } from 'drizzle-orm'
+
+const customerFields = {
+  id: customers.id,
+  name: customers.name,
+  phone: customers.phone,
+}
 
 /** Looks up customers and cards on behalf of the order flow. */
 export class DrizzleOrderCustomerRepository implements OrderCustomerRepository {
@@ -17,6 +24,32 @@ export class DrizzleOrderCustomerRepository implements OrderCustomerRepository {
    */
   constructor(database: DatabaseExecutor) {
     this.#database = database
+  }
+
+  /**
+   * Inserts a draft customer; a concurrent insert of the same phone wins.
+   *
+   * @param input - Contact name and canonical phone.
+   */
+  async createDraft(input: NewDraftCustomer): Promise<OrderCustomer> {
+    const inserted = await this.#database
+      .insert(customers)
+      .values({
+        birthday: null,
+        name: input.name,
+        phone: input.phone,
+        registrationSource: 'order',
+      })
+      .onConflictDoNothing({ target: customers.phone })
+      .returning(customerFields)
+    if (inserted[0]) return inserted[0]
+
+    const existing = await this.#database
+      .select(customerFields)
+      .from(customers)
+      .where(eq(customers.phone, input.phone))
+      .limit(1)
+    return existing[0]
   }
 
   /**
