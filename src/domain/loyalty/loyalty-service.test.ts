@@ -34,6 +34,7 @@ type FakeState = {
   }>
   cards: Map<string, Card>
   claimTokens: Map<string, StoredClaimToken>
+  deactivatedAt: Map<string, Date | null>
   privacyAcceptedAt: Map<string, Date | null>
   registrationSources: Map<string, CustomerRegistrationSource>
   redemptions: NewRedemption[]
@@ -589,6 +590,44 @@ describe('LoyaltyService', () => {
     await tasks[0]?.()
     expect(update).toHaveBeenCalledWith('referred-card')
   })
+
+  it('deactivates a customer and voids their current card', async () => {
+    const { service, state } = createScenario()
+    state.claimTokens.set('hash', {
+      cardId: 'referred-card',
+      expiresAt: new Date('2099-01-01T00:00:00Z'),
+      id: 'claim-1',
+      invalidatedAt: null,
+      tokenHash: 'hash',
+      usedAt: null,
+    })
+
+    await service.deactivateCustomer('referred-customer')
+
+    expect(state.deactivatedAt.get('referred-customer')).toBeInstanceOf(Date)
+    expect(state.cards.get('referred-card')?.status).toBe('voided')
+    expect(state.claimTokens.get('hash')?.invalidatedAt).toBeInstanceOf(Date)
+    expect(state.cards.get('referrer-card')?.status).toBe('active')
+  })
+
+  it('deactivates a customer without a current card', async () => {
+    const { service, state } = createScenario()
+    state.cards.delete('referred-card')
+
+    await service.deactivateCustomer('referred-customer')
+
+    expect(state.deactivatedAt.get('referred-customer')).toBeInstanceOf(Date)
+  })
+
+  it('reactivates a customer without restoring the voided card', async () => {
+    const { service, state } = createScenario()
+    await service.deactivateCustomer('referred-customer')
+
+    await service.reactivateCustomer('referred-customer')
+
+    expect(state.deactivatedAt.get('referred-customer')).toBeNull()
+    expect(state.cards.get('referred-card')?.status).toBe('voided')
+  })
 })
 
 function createScenario(): {
@@ -636,6 +675,7 @@ function createState(): FakeState {
       ],
     ]),
     claimTokens: new Map(),
+    deactivatedAt: new Map(),
     privacyAcceptedAt: new Map([
       ['referred-customer', new Date('2026-01-01T00:00:00Z')],
       ['referrer-customer', new Date('2026-01-01T00:00:00Z')],
@@ -800,6 +840,10 @@ function createFakeUnitOfWork(state: FakeState): LoyaltyUnitOfWork {
       },
       getPrivacyAcceptedAt: (customerId) =>
         Promise.resolve(state.privacyAcceptedAt.get(customerId) ?? null),
+      setDeactivatedAt: (customerId, deactivatedAt) => {
+        state.deactivatedAt.set(customerId, deactivatedAt)
+        return Promise.resolve()
+      },
     },
     redemptions: {
       create: (input: NewRedemption) => {

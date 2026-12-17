@@ -82,4 +82,20 @@ export class DrizzleCustomerRepository implements CustomerRepository {
       .limit(1)
     return rows[0]?.privacyAcceptedAt ?? null
   }
+
+  /**
+   * Hides or restores a customer in the admin panel.
+   *
+   * @param customerId - Customer identifier.
+   * @param deactivatedAt - Deactivation time, or null to reactivate.
+   */
+  async setDeactivatedAt(
+    customerId: string,
+    deactivatedAt: Date | null
+  ): Promise<void> {
+    await this.#database
+      .update(customers)
+      .set({ deactivatedAt })
+      .where(eq(customers.id, customerId))
+  }
 }

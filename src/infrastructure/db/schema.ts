@@ -379,6 +379,7 @@ export const customers = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
+    deactivatedAt: timestamp('deactivated_at', { withTimezone: true }),
     email: text('email').unique(),
     id: uuid('id').defaultRandom().primaryKey(),
     name: text('name').notNull(),

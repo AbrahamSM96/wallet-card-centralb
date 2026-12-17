@@ -33,6 +33,7 @@ import {
   gte,
   ilike,
   inArray,
+  isNull,
   lte,
   ne,
   or,
@@ -224,15 +225,18 @@ export async function searchOrderCustomers(
       and(eq(cards.customerId, customers.id), ne(cards.status, 'voided'))
     )
     .where(
-      or(
-        ilike(customers.name, pattern),
-        ilike(customers.phone, pattern),
-        phoneDigits
-          ? ilike(
-              sql<string>`regexp_replace(${customers.phone}, '[^0-9]', '', 'g')`,
-              `%${phoneDigits}%`
-            )
-          : undefined
+      and(
+        isNull(customers.deactivatedAt),
+        or(
+          ilike(customers.name, pattern),
+          ilike(customers.phone, pattern),
+          phoneDigits
+            ? ilike(
+                sql<string>`regexp_replace(${customers.phone}, '[^0-9]', '', 'g')`,
+                `%${phoneDigits}%`
+              )
+            : undefined
+        )
       )
     )
     .orderBy(customers.name)

@@ -387,6 +387,42 @@ export class LoyaltyService {
   }
 
   /**
+   * Hides a customer from the panel and voids their current card atomically.
+   *
+   * @param customerId - Customer identifier.
+   */
+  async deactivateCustomer(customerId: string): Promise<void> {
+    const voidedCardId = await this.#unitOfWork.runInTransaction(
+      async (repositories) => {
+        const deactivatedAt = new Date()
+        const card =
+          await repositories.cards.findActiveByCustomerForUpdate(customerId)
+        if (card) {
+          await repositories.claimTokens.invalidatePendingForCard(
+            card.id,
+            deactivatedAt
+          )
+          await repositories.cards.updateStatus(card.id, 'voided')
+        }
+        await repositories.customers.setDeactivatedAt(customerId, deactivatedAt)
+        return card?.id ?? null
+      }
+    )
+    if (voidedCardId) await this.#syncWalletAfterCommit(voidedCardId)
+  }
+
+  /**
+   * Shows a deactivated customer in the panel again; their card stays voided.
+   *
+   * @param customerId - Customer identifier.
+   */
+  async reactivateCustomer(customerId: string): Promise<void> {
+    await this.#unitOfWork.runInTransaction((repositories) =>
+      repositories.customers.setDeactivatedAt(customerId, null)
+    )
+  }
+
+  /**
    * Registers a customer, card, and claim token in one transaction.
    *
    * @param input - Customer identity and claim expiration.

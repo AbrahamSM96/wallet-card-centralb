@@ -18,6 +18,7 @@ import {
   eq,
   ilike,
   isNotNull,
+  isNull,
   ne,
   or,
   sql,
@@ -68,6 +69,7 @@ export type CustomerDetail = {
     stampCount: number
     status: 'active' | 'flagged' | 'voided'
   } | null
+  deactivatedAt: Date | null
   email: string | null
   id: string
   name: string
@@ -125,7 +127,10 @@ export type SettingsWalletCard = {
 /** Returns the compact metrics shown on the mobile dashboard. */
 export async function getAdminCounts(): Promise<AdminCounts> {
   const [customerRows, activeCardRows, flaggedCardRows] = await Promise.all([
-    db.select({ value: count() }).from(customers),
+    db
+      .select({ value: count() })
+      .from(customers)
+      .where(isNull(customers.deactivatedAt)),
     db.select({ value: count() }).from(cards).where(ne(cards.status, 'voided')),
     db
       .select({ value: count() })
@@ -176,14 +181,16 @@ export async function findCardByPublicCode(
  * Searches customers by name, phone, or current public card code.
  *
  * @param query - Free-text search query.
+ * @param deactivated - Whether to search deactivated instead of active customers.
  */
 export async function searchCustomers(
-  query: string
+  query: string,
+  deactivated = false
 ): Promise<CustomerSummary[]> {
   const normalizedQuery = query.trim()
   const { escapedQuery, phoneDigits } = normalizeCustomerSearch(normalizedQuery)
   const pattern = `%${escapedQuery}%`
-  const where = normalizedQuery
+  const matchesQuery = normalizedQuery
     ? or(
         ilike(customers.name, pattern),
         ilike(customers.phone, pattern),
@@ -196,6 +203,9 @@ export async function searchCustomers(
           : undefined
       )
     : undefined
+  const matchesState = deactivated
+    ? isNotNull(customers.deactivatedAt)
+    : isNull(customers.deactivatedAt)
 
   const rows = await db
     .select({
@@ -214,7 +224,7 @@ export async function searchCustomers(
       cards,
       and(eq(cards.customerId, customers.id), ne(cards.status, 'voided'))
     )
-    .where(where)
+    .where(and(matchesState, matchesQuery))
     .orderBy(customers.name)
     .limit(50)
 
@@ -295,6 +305,7 @@ export async function getCustomerDetail(
     appleDevices: appleDeviceRows,
     birthday: customer.birthday,
     card: cardRows[0] ?? null,
+    deactivatedAt: customer.deactivatedAt,
     email: customer.email,
     id: customer.id,
     name: customer.name,

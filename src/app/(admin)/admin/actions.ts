@@ -320,6 +320,58 @@ export async function issueReplacementCardAction(
 }
 
 /**
+ * Hides a customer from the panel and voids their current card.
+ *
+ * @param _previousState - Previous React action state.
+ * @param formData - Untrusted customer identifier.
+ */
+export async function deactivateCustomerAction(
+  _previousState: FormActionState,
+  formData: FormData
+): Promise<FormActionState> {
+  await requireAdmin()
+  const parsed = customerIdSchema.safeParse({
+    customerId: formData.get('customerId'),
+  })
+  if (!parsed.success) return { error: 'El cliente no es válido.' }
+
+  try {
+    await loyaltyService.deactivateCustomer(parsed.data.customerId)
+    revalidateCustomerPaths(parsed.data.customerId)
+    return { success: 'Cliente desactivado.' }
+  } catch (error) {
+    return { error: toSpanishActionError(error) }
+  }
+}
+
+/**
+ * Shows a deactivated customer in the panel again.
+ *
+ * @param _previousState - Previous React action state.
+ * @param formData - Untrusted customer identifier.
+ */
+export async function reactivateCustomerAction(
+  _previousState: FormActionState,
+  formData: FormData
+): Promise<FormActionState> {
+  await requireAdmin()
+  const parsed = customerIdSchema.safeParse({
+    customerId: formData.get('customerId'),
+  })
+  if (!parsed.success) return { error: 'El cliente no es válido.' }
+
+  try {
+    await loyaltyService.reactivateCustomer(parsed.data.customerId)
+    revalidateCustomerPaths(parsed.data.customerId)
+    return {
+      success: 'Cliente reactivado. Emite una tarjeta nueva si la necesita.',
+    }
+  } catch (error) {
+    return { error: toSpanishActionError(error) }
+  }
+}
+
+/**
  * Forces the current wallet object to reconcile with database state.
  *
  * @param _previousState - Previous React action state.

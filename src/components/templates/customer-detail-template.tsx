@@ -3,6 +3,7 @@ import { CardManagementPanel } from '@/components/organisms/card-management-pane
 import { CustomerActivityHistory } from '@/components/organisms/customer-activity-history'
 import { CustomerCardSummary } from '@/components/organisms/customer-card-summary'
 import { CustomerOrdersSection } from '@/components/organisms/customer-orders-section'
+import { CustomerStatusPanel } from '@/components/organisms/customer-status-panel'
 import { RedeemForm } from '@/components/organisms/redeem-form'
 import { ReissueClaimForm } from '@/components/organisms/reissue-claim-form'
 import { StampForm } from '@/components/organisms/stamp-form'
@@ -32,14 +33,21 @@ export function CustomerDetailTemplate({
   scanMode = false,
 }: CustomerDetailTemplateProps): React.JSX.Element {
   const card = customer.card
+  const deactivated = customer.deactivatedAt !== null
   return (
     <div className="space-y-6">
       <PageHeader
         description="Agrega sellos, canjea premios y consulta movimientos."
         title="Detalle del cliente"
       />
+      {deactivated ? (
+        <CustomerStatusPanel
+          customerId={customer.id}
+          deactivatedAt={customer.deactivatedAt}
+        />
+      ) : null}
       <CustomerCardSummary customer={customer} goal={goal} />
-      {card ? (
+      {card && !deactivated ? (
         <div className="grid gap-5 lg:grid-cols-2">
           <section className="rounded-[24px] border border-cacao/20 bg-white p-5">
             <h2 className="mb-4 font-semibold">Agregar sello</h2>
@@ -65,14 +73,19 @@ export function CustomerDetailTemplate({
           </section>
         </div>
       ) : null}
-      <CardManagementPanel
-        cardId={card?.id ?? null}
-        customerId={customer.id}
-        platform={card?.platform ?? null}
-        status={card?.status ?? null}
-      />
+      {deactivated ? null : (
+        <CardManagementPanel
+          cardId={card?.id ?? null}
+          customerId={customer.id}
+          platform={card?.platform ?? null}
+          status={card?.status ?? null}
+        />
+      )}
       <CustomerOrdersSection orders={orders} />
       <CustomerActivityHistory customer={customer} />
+      {deactivated ? null : (
+        <CustomerStatusPanel customerId={customer.id} deactivatedAt={null} />
+      )}
     </div>
   )
 }

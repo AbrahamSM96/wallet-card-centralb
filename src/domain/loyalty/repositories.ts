@@ -89,6 +89,10 @@ export interface CustomerRepository {
   acceptPrivacy(customerId: string, acceptedAt: Date): Promise<void>
   create(input: NewCustomer): Promise<Customer>
   getPrivacyAcceptedAt(customerId: string): Promise<Date | null>
+  setDeactivatedAt(
+    customerId: string,
+    deactivatedAt: Date | null
+  ): Promise<void>
 }
 
 export interface RedemptionRepository {

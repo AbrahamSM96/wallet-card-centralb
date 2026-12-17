@@ -3,6 +3,7 @@ import { Input } from '@/components/atoms/input'
 
 type CustomerSearchProps = {
   defaultValue: string
+  estado?: string
 }
 
 /**
@@ -10,12 +11,15 @@ type CustomerSearchProps = {
  *
  * @param props - Current search state.
  * @param props.defaultValue - Query shown in the input.
+ * @param props.estado - Customer list tab preserved across searches.
  */
 export function CustomerSearch({
   defaultValue,
+  estado,
 }: CustomerSearchProps): React.JSX.Element {
   return (
     <form className="flex gap-2" method="get">
+      {estado ? <input name="estado" type="hidden" value={estado} /> : null}
       <Input
         aria-label="Buscar clientes"
         className="h-11 flex-1"
