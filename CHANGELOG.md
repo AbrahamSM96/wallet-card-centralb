@@ -1,0 +1,75 @@
+# Changelog
+
+Todos los cambios relevantes del proyecto se registran aquí.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
+
+## [Sin publicar]
+
+## [0.4.0] - 2026-12-17
+
+### Nuevo
+
+- Bandeja de pedidos de WhatsApp: sincroniza los chats 1 a 1 cada 5 minutos, guarda conversaciones por 180 días y detecta pedidos con IA (Groq) como borradores para revisar.
+- Crear un pedido a partir de un borrador de WhatsApp con envío, método de anticipo y quien recibe ya llenos.
+- Aviso de privacidad: los mensajes de WhatsApp se procesan con un proveedor de IA.
+- Política de inicio de sesión con límite de intentos fallidos por cuenta y por IP.
+- Sesiones de administrador con creación, consulta y revocación, y registro de eventos de login.
+- Desactivar y reactivar clientes: al desactivar se anula la tarjeta, se invalidan los links de canje pendientes y se revoca el pase de Wallet. Los pedidos y conversaciones se conservan.
+- Pestañas Activos / Desactivados en `/admin/clientes`.
+
+### Cambios
+
+- Los clientes desactivados ya no aparecen en el selector de clientes de pedidos ni en el conteo del dashboard.
+
+## [0.3.0] - 2026-12-03
+
+### Nuevo
+
+- Catálogo de productos en Postgres con `/admin/productos` para crear y editar productos, capturar costo y ver margen.
+- Script `catalog:import` para cargar el catálogo desde el CSV de Google Sheets.
+- API pública `GET /api/public/products` con productos activos, sin costos y con caché.
+- Costeo: insumos con historial de precios, preparaciones y cálculo de costo por producto.
+- Módulo de pedidos en `/admin/pedidos` con folio `P-000001`, pagos, utilidad, cambios de estado y pasteles personalizados.
+- Sellado manual desde el pedido, con aviso cuando está listo para sellar.
+- Pedidos visibles en el detalle del cliente.
+
+## [0.2.0] - 2026-12-01
+
+### Nuevo
+
+- Integración con WalletWallet para emitir y actualizar pases, con control de cuota.
+- Modo Pro / básico de WalletWallet y aviso de sincronización con fecha de reinicio de cuota en el dashboard.
+- Escáner QR de tarjetas en el admin y búsqueda manual por código.
+- Registro público de clientes con link y QR para compartir, activable desde ajustes.
+- Etiqueta de origen del registro (admin, público, referido) en la tabla de clientes.
+- Cumpleaños en el resumen de la tarjeta del cliente.
+
+### Cambios
+
+- Logos de Apple actualizados.
+
+### Correcciones
+
+- Google Wallet: ya no se envía `reviewStatus` al actualizar, lo que fallaba mientras la clase estaba en revisión.
+
+## [0.1.0] - 2026-11-27
+
+### Nuevo
+
+- Panel de administración para emitir tarjetas de sellos en Apple Wallet y Google Wallet.
+- Links de canje de un solo uso, sellos ligados a pedidos, bonos por referido y promociones de cumpleaños (cron diario).
+- Relevancia por ubicación de tienda en los pases.
+- Tira de sellos como imagen en los pases y vista previa en el registro por referido.
+
+### Cambios
+
+- Estilos y plantillas alineados con la marca Central Brownies.
+- Componentes `StampDot` y `StampStrip` rediseñados.
+- Integración de Google Wallet refactorizada con enums y mejores notificaciones.
+
+[Sin publicar]: https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/AbrahamSM96/wallet-card-centralb/releases/tag/v0.1.0
