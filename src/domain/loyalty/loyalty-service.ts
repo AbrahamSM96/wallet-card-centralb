@@ -3,6 +3,7 @@ import { LoyaltyError } from './errors'
 import { normalizeOrderNumber } from './order-number'
 import { PublicCodeGenerator } from './public-code-generator'
 import type {
+  CustomerProfile,
   LoyaltyRepositories,
   LoyaltyUnitOfWork,
   NewCustomer,
@@ -423,6 +424,27 @@ export class LoyaltyService {
     await this.#unitOfWork.runInTransaction((repositories) =>
       repositories.customers.setDeactivatedAt(customerId, null)
     )
+  }
+
+  /**
+   * Corrects a customer's identity data and refreshes the name on their wallet.
+   *
+   * @param customerId - Customer identifier.
+   * @param profile - Validated identity values.
+   */
+  async updateCustomer(
+    customerId: string,
+    profile: CustomerProfile
+  ): Promise<void> {
+    const cardId = await this.#unitOfWork.runInTransaction(
+      async (repositories) => {
+        await repositories.customers.updateProfile(customerId, profile)
+        const card =
+          await repositories.cards.findActiveByCustomerForUpdate(customerId)
+        return card?.id ?? null
+      }
+    )
+    if (cardId) await this.#syncWalletAfterCommit(cardId)
   }
 
   /**

@@ -7,7 +7,8 @@ const DOMAIN_ERROR_MESSAGES = {
   CLAIM_TOKEN_INVALID: 'El link de reclamo no es válido.',
   CLAIM_TOKEN_INVALIDATED: 'El link de reclamo fue reemplazado.',
   CLAIM_TOKEN_USED: 'Esta tarjeta ya fue reclamada.',
-  CUSTOMER_ALREADY_EXISTS: 'El teléfono o correo ya está registrado.',
+  CUSTOMER_ALREADY_EXISTS:
+    'El teléfono o correo ya está registrado. Búscalo también en Desactivados.',
   CUSTOMER_HAS_ACTIVE_CARD: 'El cliente ya tiene una tarjeta activa.',
   DUPLICATE_ORDER: 'Este pedido ya tiene sello.',
   INSUFFICIENT_STAMPS: 'La tarjeta todavía no alcanza la meta.',

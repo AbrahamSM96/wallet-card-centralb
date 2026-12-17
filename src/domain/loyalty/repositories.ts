@@ -23,11 +23,14 @@ export type NewClaimToken = {
   tokenHash: string
 }
 
-export type NewCustomer = {
+export type CustomerProfile = {
   birthday: string
   email: string | null
   name: string
   phone: string
+}
+
+export type NewCustomer = CustomerProfile & {
   privacyAcceptedAt: Date | null
   source: CustomerRegistrationSource
 }
@@ -100,6 +103,7 @@ export interface CustomerRepository {
     customerId: string,
     deactivatedAt: Date | null
   ): Promise<void>
+  updateProfile(customerId: string, profile: CustomerProfile): Promise<void>
 }
 
 export interface RedemptionRepository {

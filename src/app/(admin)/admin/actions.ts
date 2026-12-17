@@ -49,6 +49,8 @@ const customerIdSchema = z.object({
   customerId: z.uuid(),
 })
 
+const customerUpdateSchema = customerSchema.extend(customerIdSchema.shape)
+
 const reissueSchema = z.object({
   cardId: z.uuid(),
   customerId: z.uuid(),
@@ -118,6 +120,36 @@ export async function createCustomerAction(
       claimDelivery,
       success: `Cliente creado con tarjeta ${result.card.publicCode}.`,
     }
+  } catch (error) {
+    return { error: toSpanishActionError(error) }
+  }
+}
+
+/**
+ * Corrects a customer's name, phone, email, or birthday.
+ *
+ * @param _previousState - Previous React action state.
+ * @param formData - Untrusted customer form input.
+ */
+export async function updateCustomerAction(
+  _previousState: FormActionState,
+  formData: FormData
+): Promise<FormActionState> {
+  await requireAdmin()
+  const parsed = customerUpdateSchema.safeParse({
+    birthday: formData.get('birthday'),
+    customerId: formData.get('customerId'),
+    email: formData.get('email'),
+    name: formData.get('name'),
+    phone: formData.get('phone'),
+  })
+  if (!parsed.success) return { error: 'Revisa los datos del cliente.' }
+
+  const { customerId, ...profile } = parsed.data
+  try {
+    await loyaltyService.updateCustomer(customerId, profile)
+    revalidateCustomerPaths(customerId)
+    return { success: 'Datos del cliente actualizados.' }
   } catch (error) {
     return { error: toSpanishActionError(error) }
   }

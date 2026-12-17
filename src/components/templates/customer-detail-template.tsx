@@ -3,6 +3,7 @@ import { CardManagementPanel } from '@/components/organisms/card-management-pane
 import { CustomerActivityHistory } from '@/components/organisms/customer-activity-history'
 import { CustomerCardSummary } from '@/components/organisms/customer-card-summary'
 import { CustomerOrdersSection } from '@/components/organisms/customer-orders-section'
+import { CustomerProfileForm } from '@/components/organisms/customer-profile-form'
 import { CustomerStatusPanel } from '@/components/organisms/customer-status-panel'
 import { RedeemForm } from '@/components/organisms/redeem-form'
 import { ReissueClaimForm } from '@/components/organisms/reissue-claim-form'
@@ -62,6 +63,7 @@ export function CustomerDetailTemplate({
         />
       ) : null}
       <CustomerCardSummary customer={customer} goal={goal} />
+      <CustomerProfileForm customer={customer} />
       {card && !deactivated ? (
         <div className="grid gap-5 lg:grid-cols-2">
           <section className="rounded-[24px] border border-cacao/20 bg-white p-5">

@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { ClaimTokenManager } from './claim-token-manager'
+import { LoyaltyError } from './errors'
 import { LoyaltyService } from './loyalty-service'
 import { PublicCodeGenerator } from './public-code-generator'
 import type {
+  CustomerProfile,
   LoyaltyRepositories,
   LoyaltyUnitOfWork,
   NewCard,
@@ -36,6 +38,7 @@ type FakeState = {
   claimTokens: Map<string, StoredClaimToken>
   deactivatedAt: Map<string, Date | null>
   privacyAcceptedAt: Map<string, Date | null>
+  profiles: Map<string, CustomerProfile>
   registrationSources: Map<string, CustomerRegistrationSource>
   redemptions: NewRedemption[]
   referrals: FakeReferral[]
@@ -682,7 +685,55 @@ describe('LoyaltyService', () => {
     expect(state.deactivatedAt.get('referred-customer')).toBeNull()
     expect(state.cards.get('referred-card')?.status).toBe('voided')
   })
+
+  it('updates a customer profile and syncs their current wallet', async () => {
+    const state = createState()
+    const update = vi.fn().mockResolvedValue(undefined)
+    const service = new LoyaltyService({
+      claimTokens: new ClaimTokenManager(),
+      publicCodes: new PublicCodeGenerator(() => 0),
+      unitOfWork: createFakeUnitOfWork(state),
+      walletSync: {
+        issue: vi.fn(),
+        notify: vi.fn(),
+        update,
+        updateClass: vi.fn(),
+      },
+    })
+
+    await service.updateCustomer('referred-customer', PROFILE)
+
+    expect(state.profiles.get('referred-customer')).toEqual(PROFILE)
+    expect(update).toHaveBeenCalledWith('referred-card')
+  })
+
+  it('updates a deactivated customer without a current card', async () => {
+    const { service, state } = createScenario()
+    await service.deactivateCustomer('referred-customer')
+
+    await service.updateCustomer('referred-customer', PROFILE)
+
+    expect(state.profiles.get('referred-customer')).toEqual(PROFILE)
+    expect(state.deactivatedAt.get('referred-customer')).toBeInstanceOf(Date)
+  })
+
+  it('rejects a phone that belongs to another customer', async () => {
+    const { service, state } = createScenario()
+    state.profiles.set('referrer-customer', PROFILE)
+
+    await expect(
+      service.updateCustomer('referred-customer', PROFILE)
+    ).rejects.toMatchObject({ code: 'CUSTOMER_ALREADY_EXISTS' })
+    expect(state.profiles.has('referred-customer')).toBe(false)
+  })
 })
+
+const PROFILE: CustomerProfile = {
+  birthday: '1990-05-20',
+  email: null,
+  name: 'Ana López',
+  phone: '+527711234567',
+}
 
 function createScenario(): {
   claimTokenManager: ClaimTokenManager
@@ -736,6 +787,7 @@ function createState(): FakeState {
       ['referred-customer', new Date('2026-01-01T00:00:00Z')],
       ['referrer-customer', new Date('2026-01-01T00:00:00Z')],
     ]),
+    profiles: new Map(),
     redemptions: [],
     referrals: [
       {
@@ -907,6 +959,19 @@ function createFakeUnitOfWork(state: FakeState): LoyaltyUnitOfWork {
         Promise.resolve(state.privacyAcceptedAt.get(customerId) ?? null),
       setDeactivatedAt: (customerId, deactivatedAt) => {
         state.deactivatedAt.set(customerId, deactivatedAt)
+        return Promise.resolve()
+      },
+      updateProfile: (customerId, profile) => {
+        const phoneTaken = [...state.profiles].some(
+          ([id, existing]) =>
+            id !== customerId && existing.phone === profile.phone
+        )
+        if (phoneTaken) {
+          return Promise.reject(
+            new LoyaltyError('CUSTOMER_ALREADY_EXISTS', 'duplicate')
+          )
+        }
+        state.profiles.set(customerId, profile)
         return Promise.resolve()
       },
     },

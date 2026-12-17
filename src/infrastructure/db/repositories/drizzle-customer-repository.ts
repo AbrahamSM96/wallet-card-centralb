@@ -1,5 +1,6 @@
 import { LoyaltyError } from '@/domain/loyalty/errors'
 import type {
+  CustomerProfile,
   CustomerRepository,
   NewCustomer,
 } from '@/domain/loyalty/repositories'
@@ -56,16 +57,7 @@ export class DrizzleCustomerRepository implements CustomerRepository {
         .returning({ id: customers.id })
       return rows[0]
     } catch (error) {
-      if (
-        isUniqueViolation(error, 'customers_email_unique') ||
-        isUniqueViolation(error, 'customers_phone_unique')
-      ) {
-        throw new LoyaltyError(
-          'CUSTOMER_ALREADY_EXISTS',
-          'A customer with this email or phone already exists'
-        )
-      }
-      throw error
+      throw translateIdentityConflict(error)
     }
   }
 
@@ -98,4 +90,47 @@ export class DrizzleCustomerRepository implements CustomerRepository {
       .set({ deactivatedAt })
       .where(eq(customers.id, customerId))
   }
+
+  /**
+   * Corrects customer identity data and translates identity conflicts.
+   *
+   * @param customerId - Customer identifier.
+   * @param profile - Validated identity values.
+   */
+  async updateProfile(
+    customerId: string,
+    profile: CustomerProfile
+  ): Promise<void> {
+    try {
+      await this.#database
+        .update(customers)
+        .set({
+          birthday: profile.birthday,
+          email: profile.email,
+          name: profile.name,
+          phone: profile.phone,
+        })
+        .where(eq(customers.id, customerId))
+    } catch (error) {
+      throw translateIdentityConflict(error)
+    }
+  }
+}
+
+/**
+ * Maps email or phone unique violations to a domain error.
+ *
+ * @param error - Unknown database failure.
+ */
+function translateIdentityConflict(error: unknown): unknown {
+  if (
+    isUniqueViolation(error, 'customers_email_unique') ||
+    isUniqueViolation(error, 'customers_phone_unique')
+  ) {
+    return new LoyaltyError(
+      'CUSTOMER_ALREADY_EXISTS',
+      'A customer with this email or phone already exists'
+    )
+  }
+  return error
 }
