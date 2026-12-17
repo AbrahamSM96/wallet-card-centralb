@@ -4,8 +4,6 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
-
 ## [0.4.0] - 2026-12-17
 
 ### Nuevo
@@ -68,7 +66,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Componentes `StampDot` y `StampStrip` rediseñados.
 - Integración de Google Wallet refactorizada con enums y mejores notificaciones.
 
-[Sin publicar]: https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.1.0...v0.2.0
