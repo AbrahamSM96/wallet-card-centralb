@@ -4,6 +4,16 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.6.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.5.0...v0.6.0) (2026-12-17)
+
+### Nuevo
+
+* add functionality to link orders to customers and create draft customers ([a347259](https://github.com/AbrahamSM96/wallet-card-centralb/commit/a3472598a879bd31c5b894118df735926a1f7d07))
+
+### Mantenimiento
+
+* update dependencies for semantic release and remove release-please config ([631a904](https://github.com/AbrahamSM96/wallet-card-centralb/commit/631a904b255d2c15970e37bac00672bd601cd6d8))
+
 ## [0.5.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.4.0...v0.5.0) (2026-12-17)
 
 
