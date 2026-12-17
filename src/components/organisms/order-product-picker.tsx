@@ -10,6 +10,8 @@ import type { OrderCatalogOption } from './order-form-model'
 type OrderProductPickerProps = {
   onAdd: (option: OrderCatalogOption) => void
   options: OrderCatalogOption[]
+  /** Id of the search input, so the parent can return focus to it. */
+  searchId: string
 }
 
 const MAX_RESULTS = 8
@@ -20,10 +22,12 @@ const MAX_RESULTS = 8
  * @param props - Catalog options and the add handler.
  * @param props.onAdd - Called with the product the administrator picked.
  * @param props.options - Catalog products (inactive ones are ignored here).
+ * @param props.searchId - Id of the search input.
  */
 export function OrderProductPicker({
   onAdd,
   options,
+  searchId,
 }: OrderProductPickerProps): React.JSX.Element {
   const [query, setQuery] = useState('')
   const trimmed = query.trim()
@@ -48,7 +52,7 @@ export function OrderProductPicker({
   return (
     <div className="space-y-3">
       <SearchField
-        id="order-product-search"
+        id={searchId}
         label="Buscar producto del catálogo"
         onChange={setQuery}
         placeholder="Buscar producto por nombre…"
@@ -66,7 +70,7 @@ export function OrderProductPicker({
               {results.map((option) => (
                 <li key={option.id}>
                   <button
-                    className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-crema focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+                    className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-crema focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
                     onClick={() => addOption(option)}
                     type="button"
                   >

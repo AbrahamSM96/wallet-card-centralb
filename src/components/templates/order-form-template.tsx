@@ -9,6 +9,12 @@ import {
 } from '@/components/organisms/order-form-model'
 import type { ReactNode } from 'react'
 
+const DESCRIPTIONS = {
+  create:
+    'Los totales se calculan con el catálogo y los costos vigentes. El número del pedido se asigna al guardar.',
+  edit: 'Los productos que ya estaban conservan su precio y costo guardados. Los pagos y el estado se cambian desde el detalle del pedido.',
+} as const
+
 type OrderFormTemplateProps = {
   action: OrderFormAction
   cancelHref: string
@@ -54,7 +60,7 @@ export function OrderFormTemplate({
   return (
     <div className="space-y-6">
       <PageHeader
-        description="Los totales se calculan con el catálogo y los costos vigentes. El número del pedido se asigna al guardar."
+        description={DESCRIPTIONS[mode]}
         eyebrow="Ventas"
         title={title}
       />

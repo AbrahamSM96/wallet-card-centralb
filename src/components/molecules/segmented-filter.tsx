@@ -37,7 +37,7 @@ export function SegmentedFilter<T extends string>({
           <button
             aria-pressed={value === option.value}
             className={cn(
-              'min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none',
+              'min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none',
               value === option.value
                 ? 'bg-noche text-white'
                 : 'text-chocolate hover:bg-crema'

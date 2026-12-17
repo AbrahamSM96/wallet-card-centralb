@@ -22,7 +22,7 @@ export function InboxConversationRow({
   const name = row.contactName ?? row.customerName ?? 'Contacto sin nombre'
   return (
     <Link
-      className="grid gap-2 rounded-[20px] border border-cacao/20 bg-white p-4 transition-colors hover:border-caramelo/60 hover:bg-crema/40 focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+      className="grid gap-2 rounded-[20px] border border-cacao/20 bg-white p-4 transition-colors hover:border-caramelo/60 hover:bg-crema/40 focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
       href={`/admin/bandeja/conversaciones/${row.id}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">

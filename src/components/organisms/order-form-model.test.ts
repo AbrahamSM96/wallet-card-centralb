@@ -123,4 +123,15 @@ describe('calculateDraftTotals', () => {
     expect(totals.paidCents).toBe(10_000)
     expect(totals.pendingCents).toBe(13_000 - 10_000)
   })
+
+  it('counts payments already recorded on a saved order', () => {
+    const draft = {
+      ...emptyOrderDraft('2026-12-03'),
+      lines: [{ ...createCatalogLine(brownies), quantity: '2' }],
+      recordedPaidCents: 12_000,
+    }
+    const totals = calculateDraftTotals(draft)
+    expect(totals.paidCents).toBe(12_000)
+    expect(totals.pendingCents).toBe(30_000 - 12_000)
+  })
 })

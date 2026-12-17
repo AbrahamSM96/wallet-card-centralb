@@ -19,8 +19,8 @@ export function Alert({ children, tone }: AlertProps): React.JSX.Element {
       className={cn(
         'rounded-lg px-3 py-2 text-sm',
         tone === 'error'
-          ? 'bg-red-50 text-red-800'
-          : 'bg-emerald-50 text-emerald-800'
+          ? 'bg-error-suave text-error'
+          : 'bg-exito-suave text-exito'
       )}
       role={tone === 'error' ? 'alert' : 'status'}
     >

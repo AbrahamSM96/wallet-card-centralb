@@ -33,7 +33,7 @@ export function CustomerListTemplate({
         action={
           <ActionLink href="/admin/clientes/nuevo">Nuevo cliente</ActionLink>
         }
-        description="Busca por nombre, celular o código CB-XXXX."
+        description="Busca por nombre, teléfono o código CB-XXXX."
         title="Clientes"
       />
       <nav aria-label="Vistas de clientes" className="flex gap-2">
@@ -57,7 +57,7 @@ export function CustomerListTemplate({
         defaultValue={query}
         estado={tab === 'activos' ? undefined : tab}
       />
-      <CustomerTable customers={customers} />
+      <CustomerTable customers={customers} query={query} tab={tab} />
     </div>
   )
 }

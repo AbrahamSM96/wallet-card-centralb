@@ -36,6 +36,10 @@ export function OrderItemRow({
   const { unitPriceCents } = totalsLineOf(line)
   const lineSubtotal = unitPriceCents * parseQuantityInput(line.quantity)
   const idPrefix = `line-${line.id}`
+  const displayName =
+    line.kind === 'custom' && line.name.trim() === ''
+      ? 'Producto personalizado'
+      : line.name
   const hasAttributes = Object.values(line.attributes).some(
     (value) => value.trim() !== ''
   )
@@ -47,11 +51,7 @@ export function OrderItemRow({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-semibold break-words">
-            {line.kind === 'custom' && line.name.trim() === ''
-              ? 'Producto personalizado'
-              : line.name}
-          </p>
+          <p className="font-semibold break-words">{displayName}</p>
           <p className="text-xs text-cacao">
             {line.kind === 'catalog'
               ? `Catálogo · ${line.productId}`
@@ -59,7 +59,9 @@ export function OrderItemRow({
           </p>
         </div>
         <Button
+          aria-label={`Quitar ${displayName} (producto ${position})`}
           className="min-h-11 shrink-0"
+          id={`${idPrefix}-remove`}
           onClick={onRemove}
           type="button"
           variant="ghost"

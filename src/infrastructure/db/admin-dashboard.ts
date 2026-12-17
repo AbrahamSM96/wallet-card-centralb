@@ -185,6 +185,9 @@ export async function findCardByPublicCode(
 
 export type CustomerListState = 'activos' | 'borradores' | 'desactivados'
 
+/** Maximum customers returned by one search. */
+export const CUSTOMER_SEARCH_LIMIT = 50
+
 /**
  * Searches customers by name, phone, or current public card code.
  *
@@ -241,7 +244,7 @@ export async function searchCustomers(
     )
     .where(and(matchesState, matchesQuery))
     .orderBy(customers.name)
-    .limit(50)
+    .limit(CUSTOMER_SEARCH_LIMIT)
 
   return rows.map((row) => ({
     ...row,

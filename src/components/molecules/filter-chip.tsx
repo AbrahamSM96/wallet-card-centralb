@@ -28,7 +28,7 @@ export function FilterChip({
     <button
       aria-pressed={pressed}
       className={cn(
-        'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none',
+        'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none',
         pressed
           ? 'border-noche bg-noche text-white'
           : 'border-cacao/25 bg-white text-chocolate hover:border-caramelo/60 hover:bg-crema'

@@ -296,9 +296,12 @@ export function OrderListPanel({
       ) : (
         <div
           aria-busy={isPending}
-          className="md:overflow-hidden md:rounded-[24px] md:border md:border-cacao/15 md:bg-white"
+          className="transition-opacity duration-150 aria-busy:opacity-60 md:overflow-hidden md:rounded-[24px] md:border md:border-cacao/15 md:bg-white"
         >
-          <div className="hidden border-b border-cacao/10 bg-crema/50 px-4 py-3 text-xs font-semibold tracking-wide text-cacao uppercase md:grid md:grid-cols-[120px_minmax(0,1fr)_150px_220px] md:items-center md:gap-4">
+          <div
+            aria-hidden="true"
+            className="hidden border-b border-cacao/10 bg-crema/50 px-4 py-3 text-xs font-semibold tracking-wide text-cacao uppercase md:grid md:grid-cols-[120px_minmax(0,1fr)_150px_220px] md:items-center md:gap-4"
+          >
             <span>Número y entrega</span>
             <span>Cliente y productos</span>
             <span>Total</span>

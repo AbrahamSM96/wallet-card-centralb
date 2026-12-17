@@ -9,6 +9,9 @@ import { useEffect, useRef, useState } from 'react'
 
 import type { OrderCustomerChoice } from './order-form-model'
 
+const SEARCH_ID = 'order-customer-search'
+const REMOVE_ID = 'order-customer-remove'
+
 type OrderCustomerPickerProps = {
   onSelect: (customer: OrderCustomerChoice | null) => void
   selected: OrderCustomerChoice | null
@@ -28,7 +31,19 @@ export function OrderCustomerPicker({
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<OrderCustomerOption[]>([])
   const [isSearching, setIsSearching] = useState(false)
+  const [searchFailed, setSearchFailed] = useState(false)
+  const [retryCount, setRetryCount] = useState(0)
   const requestRef = useRef(0)
+  // Element id to focus after picking or removing a customer; null keeps the
+  // initial render (e.g. a prefilled draft) from stealing focus.
+  const focusTargetRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    const target = focusTargetRef.current
+    if (!target) return
+    focusTargetRef.current = null
+    document.getElementById(target)?.focus()
+  }, [selected])
 
   useEffect(() => {
     const trimmed = query.trim()
@@ -38,6 +53,7 @@ export function OrderCustomerPicker({
 
     const timeout = window.setTimeout(() => {
       setIsSearching(true)
+      setSearchFailed(false)
       void runSearch(trimmed, requestId)
     }, 250)
 
@@ -52,14 +68,29 @@ export function OrderCustomerPicker({
         const found = await searchCustomersAction(text)
         if (requestRef.current === id) setResults(found)
       } catch {
-        if (requestRef.current === id) setResults([])
+        // A failed search must not read as "no customer", or the admin may
+        // type the contact by hand and duplicate an existing customer.
+        if (requestRef.current === id) {
+          setResults([])
+          setSearchFailed(true)
+        }
       } finally {
         if (requestRef.current === id) setIsSearching(false)
       }
     }
 
     return (): void => window.clearTimeout(timeout)
-  }, [query])
+  }, [query, retryCount])
+
+  /**
+   * Links a customer and moves focus to its remove action.
+   *
+   * @param customer - Customer to link, or null to unlink.
+   */
+  function choose(customer: OrderCustomerChoice | null): void {
+    focusTargetRef.current = customer ? REMOVE_ID : SEARCH_ID
+    onSelect(customer)
+  }
 
   if (selected) {
     return (
@@ -77,7 +108,8 @@ export function OrderCustomerPicker({
         </div>
         <Button
           className="min-h-11"
-          onClick={() => onSelect(null)}
+          id={REMOVE_ID}
+          onClick={() => choose(null)}
           type="button"
           variant="outline"
         >
@@ -90,7 +122,7 @@ export function OrderCustomerPicker({
   return (
     <div className="space-y-3">
       <SearchField
-        id="order-customer-search"
+        id={SEARCH_ID}
         label="Buscar cliente existente"
         onChange={setQuery}
         placeholder="Buscar por nombre o teléfono…"
@@ -98,7 +130,23 @@ export function OrderCustomerPicker({
       />
       {query.trim() ? (
         <div aria-busy={isSearching} aria-live="polite">
-          {results.length === 0 && !isSearching ? (
+          {searchFailed && !isSearching ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-cacao">
+              <p>
+                No pudimos buscar clientes. Revisa la conexión antes de capturar
+                uno nuevo.
+              </p>
+              <Button
+                className="min-h-11"
+                onClick={() => setRetryCount((count) => count + 1)}
+                type="button"
+                variant="outline"
+              >
+                Reintentar
+              </Button>
+            </div>
+          ) : null}
+          {results.length === 0 && !isSearching && !searchFailed ? (
             <p className="text-sm text-cacao">
               No encontramos clientes con ese dato. Escribe el nombre y teléfono
               abajo.
@@ -109,9 +157,9 @@ export function OrderCustomerPicker({
               {results.map((customer) => (
                 <li key={customer.id}>
                   <button
-                    className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-crema focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+                    className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-crema focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
                     onClick={() => {
-                      onSelect({
+                      choose({
                         hasActiveCard: customer.hasActiveCard,
                         id: customer.id,
                         name: customer.name,

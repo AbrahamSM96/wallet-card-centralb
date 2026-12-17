@@ -40,7 +40,7 @@ export function OrderListTemplate({
       />
       {readyToStampCount > 0 && !filters.readyToStamp ? (
         <Link
-          className="flex items-center justify-between gap-3 rounded-[20px] border border-caramelo/50 bg-caramelo/15 px-4 py-3 text-sm font-semibold text-chocolate transition-colors hover:bg-caramelo/25 focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+          className="flex items-center justify-between gap-3 rounded-[20px] border border-caramelo/50 bg-caramelo/15 px-4 py-3 text-sm font-semibold text-chocolate transition-colors hover:bg-caramelo/25 focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
           href="/admin/pedidos?sellar=1"
         >
           <span>

@@ -72,7 +72,7 @@ export function ConversationDetailTemplate({
         </h2>
         {conversation.customerId && conversation.customerName ? (
           <Link
-            className="inline-flex min-h-11 items-center rounded-lg px-1 font-semibold underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+            className="inline-flex min-h-11 items-center rounded-lg px-1 font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
             href={`/admin/clientes/${conversation.customerId}`}
           >
             Ver cliente: {conversation.customerName}
@@ -141,7 +141,7 @@ export function ConversationDetailTemplate({
               Mostrando mensajes anteriores al {formatMexicoDate(olderThan)}.
             </p>
             <Link
-              className="mt-1 inline-flex min-h-10 items-center font-semibold underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+              className="mt-1 inline-flex min-h-10 items-center font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
               href={`/admin/bandeja/conversaciones/${conversation.id}`}
             >
               Ver los mensajes más recientes
@@ -150,7 +150,7 @@ export function ConversationDetailTemplate({
         ) : null}
         {detail.hasMore && olderHref ? (
           <Link
-            className="inline-flex min-h-11 items-center rounded-lg border border-cacao/30 bg-white px-4 text-sm font-medium text-chocolate hover:bg-crema focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+            className="inline-flex min-h-11 items-center rounded-lg border border-cacao/30 bg-white px-4 text-sm font-medium text-chocolate hover:bg-crema focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
             href={olderHref}
           >
             Ver mensajes anteriores

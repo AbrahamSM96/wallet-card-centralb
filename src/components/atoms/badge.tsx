@@ -8,8 +8,8 @@ type BadgeProps = {
 
 const toneClasses = {
   amber: 'bg-caramelo/20 text-chocolate',
-  green: 'bg-emerald-100 text-emerald-900',
-  red: 'bg-red-100 text-red-900',
+  green: 'bg-exito-suave text-exito',
+  red: 'bg-error-suave text-error',
   stone: 'bg-borde-pendiente/30 text-chocolate',
 }
 

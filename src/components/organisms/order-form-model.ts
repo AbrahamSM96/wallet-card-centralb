@@ -63,6 +63,11 @@ export type OrderFormDraft = {
   fulfillment: OrderFulfillment
   lines: OrderDraftLine[]
   notes: string
+  /**
+   * Net amount already paid on a saved order. Read-only in the form; payments
+   * are managed on the order detail. Zero for a new order.
+   */
+  recordedPaidCents: number
   shipping: string
   shippingCost: string
   status: 'quote' | 'confirmed' | 'delivered'
@@ -214,6 +219,7 @@ export function draftFromOrder(detail: OrderDetail): OrderFormDraft {
     fulfillment: order.fulfillment,
     lines: order.items.map(draftLineFromSaved),
     notes: order.notes ?? '',
+    recordedPaidCents: detail.totals.paidCents,
     shipping: centsToPesosInput(order.shippingChargedCents),
     shippingCost: centsToPesosInput(order.shippingCostCents),
     status: 'quote',
@@ -241,6 +247,7 @@ export function emptyOrderDraft(today: string): OrderFormDraft {
     fulfillment: 'pickup',
     lines: [],
     notes: '',
+    recordedPaidCents: 0,
     shipping: '',
     shippingCost: '',
     status: 'quote',
@@ -309,10 +316,14 @@ export function totalsLineOf(line: OrderDraftLine): TotalsLine {
  */
 export function calculateDraftTotals(draft: OrderFormDraft): OrderTotals {
   const deposit = parsePesosInput(draft.depositAmount)
+  const payments = [
+    { amountCents: draft.recordedPaidCents },
+    ...(deposit ? [{ amountCents: deposit }] : []),
+  ]
   return calculateOrderTotals({
     discountCents: parsePesosInput(draft.discount) ?? 0,
     items: draft.lines.map(totalsLineOf),
-    payments: deposit ? [{ amountCents: deposit }] : [],
+    payments,
     shippingChargedCents: parsePesosInput(draft.shipping) ?? 0,
     shippingCostCents: parsePesosInput(draft.shippingCost) ?? 0,
   })

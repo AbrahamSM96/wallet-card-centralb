@@ -6,6 +6,7 @@ import { z } from 'zod'
 
 type OrderDetailPageProps = {
   params: Promise<{ id: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 /**
@@ -13,16 +14,26 @@ type OrderDetailPageProps = {
  *
  * @param props - Dynamic route properties.
  * @param props.params - Untrusted order route parameter.
+ * @param props.searchParams - `aviso=no-editable` when the edit page bounced here.
  */
 export default async function OrderDetailPage({
   params,
+  searchParams,
 }: OrderDetailPageProps): Promise<React.JSX.Element> {
   await requireAdmin()
   const parsed = z.uuid().safeParse((await params).id)
   if (!parsed.success) notFound()
 
-  const detail = await getOrderDetail(parsed.data)
+  const [detail, query] = await Promise.all([
+    getOrderDetail(parsed.data),
+    searchParams,
+  ])
   if (!detail) notFound()
 
-  return <OrderDetailTemplate detail={detail} />
+  return (
+    <OrderDetailTemplate
+      detail={detail}
+      showNotEditableNotice={query.aviso === 'no-editable' && !detail.editable}
+    />
+  )
 }

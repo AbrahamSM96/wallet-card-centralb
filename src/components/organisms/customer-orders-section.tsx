@@ -28,7 +28,7 @@ export function CustomerOrdersSection({
           {orders.map((order) => (
             <li key={order.id}>
               <Link
-                className="flex flex-wrap items-center justify-between gap-3 py-3 transition-colors hover:text-chocolate focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+                className="flex flex-wrap items-center justify-between gap-3 py-3 transition-colors hover:text-chocolate focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
                 href={`/admin/pedidos/${order.id}`}
               >
                 <span className="min-w-0">

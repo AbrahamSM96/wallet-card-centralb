@@ -50,7 +50,7 @@ export function NavLink({
     <Link
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none',
+        'shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none',
         isActive
           ? 'bg-noche font-semibold text-white shadow-sm'
           : 'text-chocolate hover:bg-crema hover:text-chocolate'

@@ -25,7 +25,7 @@ export function ProductResultRow({
 
   return (
     <Link
-      className="group grid gap-3 rounded-[20px] border border-cacao/20 bg-white p-4 transition-colors hover:border-caramelo/60 hover:bg-crema/40 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none md:grid-cols-[minmax(0,1fr)_90px_150px_110px_140px] md:items-center md:gap-4 md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-cacao/10 md:p-4 md:last:border-b-0"
+      className="group grid gap-3 rounded-[20px] border border-cacao/20 bg-white p-4 transition-colors hover:border-caramelo/60 hover:bg-crema/40 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none md:grid-cols-[minmax(0,1fr)_90px_150px_110px_140px] md:items-center md:gap-4 md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-cacao/10 md:p-4 md:last:border-b-0"
       href={`/admin/productos/${product.id}`}
     >
       <div className="flex min-w-0 items-start gap-3 md:items-center">

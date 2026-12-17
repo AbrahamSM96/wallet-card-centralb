@@ -19,6 +19,7 @@ import { OrderFormSection } from '@/components/organisms/order-form-section'
 import { OrderInitialSection } from '@/components/organisms/order-initial-section'
 import { OrderItemsSection } from '@/components/organisms/order-items-section'
 import { OrderMoneySection } from '@/components/organisms/order-money-section'
+import { OrderTotalsBar } from '@/components/organisms/order-totals-bar'
 import { OrderTotalsPanel } from '@/components/organisms/order-totals-panel'
 import type { OrderFormState } from '@/domain/orders/order'
 import {
@@ -26,7 +27,9 @@ import {
   ORDER_CHANNELS,
   type OrderChannel,
 } from '@/domain/orders/types'
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
+
+const SUMMARY_ID = 'order-summary'
 
 export type OrderFormAction = (
   previousState: OrderFormState,
@@ -71,7 +74,14 @@ export function OrderForm({
 }: OrderFormProps): React.JSX.Element {
   const [state, formAction] = useActionState(action, {})
   const [draft, setDraft] = useState(initialDraft)
+  const errorRef = useRef<HTMLDivElement>(null)
   const totals = calculateDraftTotals(draft)
+
+  // Each failed save returns a new state object: bring its message into view
+  // and announce it, even when Enter was pressed in a field far above.
+  useEffect(() => {
+    if (state.error) errorRef.current?.focus()
+  }, [state])
 
   /**
    * Merges a partial change into the draft.
@@ -105,13 +115,7 @@ export function OrderForm({
         value={serializeDraftLines(draft.lines)}
       />
 
-      <div className="self-start lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
-        <OrderTotalsPanel totals={totals} />
-      </div>
-
       <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
-        {state.error ? <Alert tone="error">{state.error}</Alert> : null}
-
         <OrderCustomerSection draft={draft} onChange={update} />
 
         <OrderFormSection title="Canal">
@@ -163,13 +167,37 @@ export function OrderForm({
           <OrderInitialSection draft={draft} onChange={update} />
         ) : null}
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <SubmitButton pendingLabel="Guardando pedido…">
-            {submitLabel}
-          </SubmitButton>
-          <ActionLink href={cancelHref} variant="secondary">
-            Cancelar
-          </ActionLink>
+        <OrderTotalsBar summaryId={SUMMARY_ID} totals={totals} />
+      </div>
+
+      {/* Narrow screens: full summary right before the actions. Wide screens:
+          a sticky side column spanning the sections and the actions. */}
+      <div
+        className="scroll-mt-6 self-start lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        id={SUMMARY_ID}
+      >
+        <OrderTotalsPanel totals={totals} />
+      </div>
+
+      <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+        <div className="space-y-3">
+          {state.error ? (
+            <div
+              className="scroll-mt-6 outline-none"
+              ref={errorRef}
+              tabIndex={-1}
+            >
+              <Alert tone="error">{state.error}</Alert>
+            </div>
+          ) : null}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <SubmitButton pendingLabel="Guardando pedido…">
+              {submitLabel}
+            </SubmitButton>
+            <ActionLink href={cancelHref} variant="secondary">
+              Cancelar
+            </ActionLink>
+          </div>
         </div>
       </div>
     </form>

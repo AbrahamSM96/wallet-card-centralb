@@ -18,7 +18,7 @@ export function QuickFilter({
 }: QuickFilterProps): React.JSX.Element {
   return (
     <button
-      className="min-h-11 rounded-lg px-2 text-sm font-semibold text-cacao underline decoration-caramelo/60 decoration-2 underline-offset-4 transition-colors hover:text-chocolate focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+      className="min-h-11 rounded-lg px-2 text-sm font-semibold text-cacao underline decoration-caramelo/60 decoration-2 underline-offset-4 transition-colors hover:text-chocolate focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
       onClick={onClick}
       type="button"
     >

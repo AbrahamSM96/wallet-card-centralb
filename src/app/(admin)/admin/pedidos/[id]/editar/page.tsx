@@ -29,7 +29,9 @@ export default async function EditOrderPage({
     loadOrderCatalogOptions(),
   ])
   if (!detail) notFound()
-  if (!detail.editable) redirect(`/admin/pedidos/${parsed.data}`)
+  if (!detail.editable) {
+    redirect(`/admin/pedidos/${parsed.data}?aviso=no-editable`)
+  }
 
   return (
     <OrderFormTemplate

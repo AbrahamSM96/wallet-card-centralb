@@ -12,6 +12,11 @@
   --color-caramelo-claro: #e0a566;
   --color-chocolate: #4a2c21;
   --color-crema: #f6ebdd;
+  /* Semantic states, warmed to sit with the cacao palette (AA on their tint). */
+  --color-error: #8b2c20;
+  --color-error-suave: #f7e0d8;
+  --color-exito: #2f5d3a;
+  --color-exito-suave: #e2eedb;
   --color-foreground: var(--foreground);
   --color-input: var(--input);
   --color-muted: var(--muted);
@@ -38,7 +43,7 @@
   --primary: #141110;
   --primary-foreground: #ffffff;
   --radius: 1.5rem;
-  --ring: #c8894b;
+  --ring: #6e4330;
   color-scheme: light;
 }
 

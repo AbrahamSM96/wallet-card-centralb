@@ -1,4 +1,5 @@
 import { Badge } from '@/components/atoms/badge'
+import { CardStateBadge } from '@/components/molecules/card-state-badge'
 import { StampProgress } from '@/components/molecules/stamp-progress'
 import type { CustomerDetail } from '@/infrastructure/db/admin-dashboard'
 import { formatMexicanPhone } from '@/lib/claim-delivery'
@@ -54,9 +55,10 @@ export function CustomerCardSummary({
           </p>
         </div>
         {customer.card ? (
-          <Badge tone={customer.card.status === 'flagged' ? 'red' : 'green'}>
-            {customer.card.publicCode}
-          </Badge>
+          <CardStateBadge
+            publicCode={customer.card.publicCode}
+            status={customer.card.status}
+          />
         ) : customer.isDraft ? (
           <Badge tone="amber">Borrador</Badge>
         ) : (

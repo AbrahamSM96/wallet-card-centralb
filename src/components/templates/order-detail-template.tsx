@@ -1,4 +1,5 @@
 import { ActionLink } from '@/components/atoms/action-link'
+import { Notice } from '@/components/molecules/notice'
 import { PageHeader } from '@/components/molecules/page-header'
 import { OrderFormSection } from '@/components/organisms/order-form-section'
 import { OrderLinesTable } from '@/components/organisms/order-lines-table'
@@ -8,10 +9,13 @@ import { OrderStampSection } from '@/components/organisms/order-stamp-section'
 import { OrderStatusActions } from '@/components/organisms/order-status-actions'
 import { OrderSummaryCard } from '@/components/organisms/order-summary-card'
 import { OrderTotalsPanel } from '@/components/organisms/order-totals-panel'
+import { ORDER_STATUS_LABELS } from '@/domain/orders/types'
 import type { OrderDetail } from '@/domain/orders/views'
 
 type OrderDetailTemplateProps = {
   detail: OrderDetail
+  /** Explains why "Editar" landed here instead of on the edit form. */
+  showNotEditableNotice?: boolean
 }
 
 /**
@@ -19,9 +23,11 @@ type OrderDetailTemplateProps = {
  *
  * @param props - Full order detail from the server.
  * @param props.detail - Order, totals, customer, and allowed actions.
+ * @param props.showNotEditableNotice - Whether to explain a bounced edit.
  */
 export function OrderDetailTemplate({
   detail,
+  showNotEditableNotice = false,
 }: OrderDetailTemplateProps): React.JSX.Element {
   const { order } = detail
   return (
@@ -41,6 +47,14 @@ export function OrderDetailTemplate({
         eyebrow="Pedidos"
         title={order.orderNumber}
       />
+
+      {showNotEditableNotice ? (
+        <Notice tone="warning">
+          Este pedido está {ORDER_STATUS_LABELS[order.status].toLowerCase()},
+          así que ya no se puede editar. Solo se editan cotizaciones y pedidos
+          confirmados.
+        </Notice>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">

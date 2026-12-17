@@ -38,7 +38,7 @@ export function OrderDeliverySection({
         <div className="grid gap-2 sm:grid-cols-2">
           {ORDER_FULFILLMENTS.map((fulfillment) => (
             <label
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-cacao/25 bg-white px-3 text-sm font-semibold has-[:checked]:border-noche has-[:checked]:bg-crema has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-caramelo/40"
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-cacao/25 bg-white px-3 text-sm font-semibold has-[:checked]:border-noche has-[:checked]:bg-crema has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cacao"
               key={fulfillment}
             >
               <input

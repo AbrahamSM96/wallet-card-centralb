@@ -96,7 +96,7 @@ export function InboxDraftCard({
           Crear pedido
         </ActionLink>
         <Link
-          className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-chocolate underline underline-offset-4 hover:bg-crema focus-visible:ring-3 focus-visible:ring-caramelo/40 focus-visible:outline-none"
+          className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-chocolate underline underline-offset-4 hover:bg-crema focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
           href={`/admin/bandeja/conversaciones/${conversation.id}`}
         >
           Ver conversación
