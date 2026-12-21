@@ -9,6 +9,8 @@ type NavLinkProps = {
   children: ReactNode
   exact?: boolean
   href: string
+  /** Accessible name and tooltip, for icon-only links. */
+  label?: string
 }
 
 /**
@@ -18,11 +20,13 @@ type NavLinkProps = {
  * @param props.children - Visible label.
  * @param props.exact - Only match the exact path (used by the dashboard link).
  * @param props.href - Internal destination.
+ * @param props.label - Accessible name and tooltip for icon-only links.
  */
 export function NavLink({
   children,
   exact = false,
   href,
+  label,
 }: NavLinkProps): React.JSX.Element {
   const pathname = usePathname()
   const linkRef = useRef<HTMLAnchorElement>(null)
@@ -49,6 +53,7 @@ export function NavLink({
   return (
     <Link
       aria-current={isActive ? 'page' : undefined}
+      aria-label={label}
       className={cn(
         'shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none',
         isActive
@@ -57,6 +62,7 @@ export function NavLink({
       )}
       href={href}
       ref={linkRef}
+      title={label}
     >
       {children}
     </Link>

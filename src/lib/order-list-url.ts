@@ -10,7 +10,7 @@ export type OrderListSearchPatch = {
 /**
  * Builds the orders list query string after applying a partial change.
  *
- * Null or blank values remove the param. `estado=pending` is the default view,
+ * Null or blank values remove the param. `estado=all` is the default view,
  * so it is dropped from the URL to keep it short.
  *
  * @param current - Current URL search params.
@@ -26,6 +26,6 @@ export function buildOrderListQuery(
     if (value === null || value === '') next.delete(key)
     else next.set(key, value)
   }
-  if (next.get('estado') === 'pending') next.delete('estado')
+  if (next.get('estado') === 'all') next.delete('estado')
   return next.toString()
 }

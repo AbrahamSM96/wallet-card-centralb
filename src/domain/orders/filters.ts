@@ -31,7 +31,7 @@ export const DEFAULT_ORDER_LIST_FILTERS: OrderListFilters = {
   deliveryTo: null,
   query: '',
   readyToStamp: false,
-  status: 'pending',
+  status: 'all',
 }
 
 const dateParam = z.string().refine(isIsoDate)

@@ -12,9 +12,9 @@ describe('buildOrderListQuery', () => {
     expect(buildOrderListQuery(current, { q: '' })).toBe('estado=quote')
   })
 
-  it('drops the default pending status from the URL', () => {
+  it('drops the default all status from the URL', () => {
     const current = new URLSearchParams('estado=quote')
-    expect(buildOrderListQuery(current, { estado: 'pending' })).toBe('')
+    expect(buildOrderListQuery(current, { estado: 'all' })).toBe('')
   })
 
   it('keeps params that the patch does not mention', () => {

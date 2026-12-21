@@ -356,7 +356,7 @@ describe('paymentFormSchema', () => {
 })
 
 describe('parseOrderListFilters', () => {
-  it('falls back to pending with no filters on invalid params', () => {
+  it('falls back to all with no filters on invalid params', () => {
     expect(
       parseOrderListFilters({ canal: 'x', desde: '2026-13-01', estado: 'zzz' })
     ).toEqual({
@@ -365,7 +365,7 @@ describe('parseOrderListFilters', () => {
       deliveryTo: null,
       query: '',
       readyToStamp: false,
-      status: 'pending',
+      status: 'all',
     })
   })
 

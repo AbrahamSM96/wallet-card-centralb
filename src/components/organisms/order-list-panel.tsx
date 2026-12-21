@@ -43,12 +43,12 @@ type OrderListPanelProps = {
 }
 
 const STATUS_OPTIONS = [
+  { label: 'Todos', value: 'all' },
   { label: 'Pendientes', value: 'pending' },
   { label: 'Cotizaciones', value: 'quote' },
   { label: 'Confirmados', value: 'confirmed' },
   { label: 'Entregados', value: 'delivered' },
   { label: 'Cancelados', value: 'cancelled' },
-  { label: 'Todos', value: 'all' },
 ] as const satisfies ReadonlyArray<{
   label: string
   value: OrderStatusFilter

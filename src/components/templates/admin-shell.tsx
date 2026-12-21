@@ -2,6 +2,7 @@ import { BrandMark } from '@/components/atoms/brand-mark'
 import { Button } from '@/components/atoms/button'
 import { NavLink } from '@/components/atoms/nav-link'
 import { NavGroup } from '@/components/molecules/nav-group'
+import { LogOut, Settings } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 type AdminShellProps = {
@@ -27,14 +28,18 @@ export function AdminShell({
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <BrandMark />
           <div className="flex items-center gap-1">
-            <NavLink href="/admin/configuracion">Configuración</NavLink>
+            <NavLink href="/admin/configuracion" label="Configuración">
+              <Settings aria-hidden="true" className="size-5" />
+            </NavLink>
             <form action="/api/auth/logout" method="post">
               <Button
-                className="text-cacao hover:text-chocolate"
+                aria-label="Cerrar sesión"
+                className="size-9 px-0 text-cacao hover:text-chocolate"
+                title="Cerrar sesión"
                 type="submit"
                 variant="ghost"
               >
-                Cerrar sesión
+                <LogOut aria-hidden="true" className="size-5" />
               </Button>
             </form>
           </div>
