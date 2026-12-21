@@ -4,6 +4,16 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.8.1](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.8.0...v0.8.1) (2026-12-21)
+
+### Correcciones
+
+* **calendar,orders:** Hoy link, upcoming-first phone list, cleaner labels ([4018af5](https://github.com/AbrahamSM96/wallet-card-centralb/commit/4018af53857295b7b7f040bbd402d0f6cc803805))
+* **calendar:** overdue from any month, readable chips, plain sync messages ([becd96b](https://github.com/AbrahamSM96/wallet-card-centralb/commit/becd96b3e4d5a3756c9117b8fddf597d23efff67))
+* **nav-link,admin-shell:** add accessible labels for icon-only links ([6293471](https://github.com/AbrahamSM96/wallet-card-centralb/commit/629347178b9f8ea01249c3131f98ab29da84064c))
+* **reports,calendar:** honest partial profit, overdue orders and chart hydration ([90eb816](https://github.com/AbrahamSM96/wallet-card-centralb/commit/90eb816798d4e33aacbeb2ebee1b2ba359b68332))
+* **reports,orders:** readable chart, costing path and accessible cost editor ([4214c85](https://github.com/AbrahamSM96/wallet-card-centralb/commit/4214c85d8cbbde1f387a90790ac1c4ea6fe3ced8))
+
 ## [0.8.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.7.0...v0.8.0) (2026-12-21)
 
 ### Nuevo
