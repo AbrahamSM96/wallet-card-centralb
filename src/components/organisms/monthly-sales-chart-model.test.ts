@@ -49,6 +49,8 @@ describe('buildChartModel', () => {
     expect(second?.profit.height).toBeGreaterThan(0)
     expect(second?.hasIncomplete).toBe(true)
     expect(first?.label).toBe('nov')
+    expect(first?.year).toBe('2026')
+    expect(second?.year).toBeNull()
   })
 
   it('handles an all-zero series without NaN', () => {

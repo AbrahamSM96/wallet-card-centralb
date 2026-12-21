@@ -7,7 +7,8 @@ import { SubmitButton } from '@/components/atoms/submit-button'
 import { FormField } from '@/components/molecules/form-field'
 import type { OrderFormState } from '@/domain/orders/order'
 import { formatPesos } from '@/lib/money'
-import { useActionState, useState } from 'react'
+import { cn } from '@/lib/utils'
+import { useActionState, useEffect, useRef, useState } from 'react'
 
 import { centsToPesosInput } from './order-form-model'
 
@@ -47,54 +48,102 @@ export function OrderItemCost({
     {}
   )
   const [editing, setEditing] = useState(false)
-  // Close the inline form once a save succeeds (state adjusted during render).
+  const [showResult, setShowResult] = useState(false)
+  const editButtonRef = useRef<HTMLButtonElement>(null)
+  // Focus follows the inline form: into the input when it opens, back to
+  // the edit button when it closes, so keyboard users never land on <body>.
+  // A fresh object per request, so asking for the same target twice still
+  // runs the effect.
+  const [focusRequest, setFocusRequest] = useState<{
+    target: 'button' | 'input'
+  } | null>(null)
+  const inputId = `item-cost-${itemId}`
+
+  // A new action result shows its message; a success also closes the form
+  // (state adjusted during render, not in an effect).
   const [seenState, setSeenState] = useState(state)
   if (state !== seenState) {
     setSeenState(state)
-    if (state.success) setEditing(false)
+    setShowResult(true)
+    if (state.success) {
+      setEditing(false)
+      setFocusRequest({ target: 'button' })
+    }
   }
+
+  useEffect(() => {
+    if (focusRequest?.target === 'input') {
+      document.getElementById(inputId)?.focus()
+    }
+    if (focusRequest?.target === 'button') editButtonRef.current?.focus()
+  }, [focusRequest, inputId])
+
+  /** Opens the inline form and clears the previous result. */
+  function startEditing(): void {
+    setEditing(true)
+    setShowResult(false)
+    setFocusRequest({ target: 'input' })
+  }
+
+  /** Closes the inline form without saving. */
+  function stopEditing(): void {
+    setEditing(false)
+    setShowResult(false)
+    setFocusRequest({ target: 'button' })
+  }
+
+  const hasOwnCost = unitCostCents !== null
   const canUseCurrent =
     currentProductCostCents !== null &&
     currentProductCostCents !== unitCostCents
+  const missing = !hasOwnCost && currentProductCostCents === null
 
   return (
     <div className="space-y-2 text-xs text-cacao">
-      <p>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {/* Same rule as the sales report: a line without its own cost is
             counted at today's catalog cost, shown here as an estimate. */}
-        {unitCostCents !== null
-          ? `Costo ${formatPesos(quantity * unitCostCents)} (${formatPesos(unitCostCents)} c/u)`
-          : currentProductCostCents !== null
-            ? `Costo de catálogo ${formatPesos(quantity * currentProductCostCents)} (${formatPesos(currentProductCostCents)} c/u, estimado)`
-            : 'Sin costo'}
-      </p>
-
-      {canEdit && !editing ? (
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            className="min-h-11"
-            onClick={() => setEditing(true)}
-            type="button"
-            variant="ghost"
-          >
-            Editar costo
-          </Button>
-          {canUseCurrent ? (
-            <form action={formAction}>
-              <input name="orderId" type="hidden" value={orderId} />
-              <input name="itemId" type="hidden" value={itemId} />
-              <input
-                name="cost"
-                type="hidden"
-                value={centsToPesosInput(currentProductCostCents)}
-              />
-              <SubmitButton pendingLabel="Guardando…" variant="outline">
-                Usar costo actual ({formatPesos(currentProductCostCents)})
-              </SubmitButton>
-            </form>
-          ) : null}
-        </div>
-      ) : null}
+        <p
+          className={cn(
+            'mr-auto',
+            missing &&
+              'rounded-full bg-caramelo/20 px-2 py-1 font-semibold text-chocolate'
+          )}
+        >
+          {hasOwnCost
+            ? `Costo ${formatPesos(quantity * unitCostCents)} (${formatPesos(unitCostCents)} c/u)`
+            : currentProductCostCents !== null
+              ? `Costo de catálogo ${formatPesos(quantity * currentProductCostCents)} (${formatPesos(currentProductCostCents)} c/u, estimado)`
+              : 'Sin costo · ganancia incompleta'}
+        </p>
+        {canEdit && !editing ? (
+          <>
+            <Button
+              className="min-h-11"
+              onClick={startEditing}
+              ref={editButtonRef}
+              type="button"
+              variant={missing ? 'outline' : 'ghost'}
+            >
+              {hasOwnCost ? 'Editar costo' : 'Agregar costo'}
+            </Button>
+            {canUseCurrent ? (
+              <form action={formAction}>
+                <input name="orderId" type="hidden" value={orderId} />
+                <input name="itemId" type="hidden" value={itemId} />
+                <input
+                  name="cost"
+                  type="hidden"
+                  value={centsToPesosInput(currentProductCostCents)}
+                />
+                <SubmitButton pendingLabel="Guardando…" variant="outline">
+                  Usar costo actual ({formatPesos(currentProductCostCents)})
+                </SubmitButton>
+              </form>
+            ) : null}
+          </>
+        ) : null}
+      </div>
 
       {canEdit && editing ? (
         <form
@@ -108,18 +157,22 @@ export function OrderItemCost({
             defaultValue={
               unitCostCents === null ? '' : centsToPesosInput(unitCostCents)
             }
-            id={`item-cost-${itemId}`}
+            id={inputId}
             inputMode="decimal"
             label="Costo unitario ($)"
             name="cost"
-            placeholder="Sin costo"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                stopEditing()
+              }
+            }}
+            placeholder="0.00"
           />
-          <SubmitButton pendingLabel="Guardando…" variant="outline">
-            Guardar
-          </SubmitButton>
+          <SubmitButton pendingLabel="Guardando…">Guardar</SubmitButton>
           <Button
             className="min-h-11"
-            onClick={() => setEditing(false)}
+            onClick={stopEditing}
             type="button"
             variant="ghost"
           >
@@ -128,8 +181,14 @@ export function OrderItemCost({
         </form>
       ) : null}
 
-      {state.error ? <Alert tone="error">{state.error}</Alert> : null}
-      {state.success ? <Alert tone="success">{state.success}</Alert> : null}
+      <div aria-live="polite">
+        {showResult && state.error ? (
+          <Alert tone="error">{state.error}</Alert>
+        ) : null}
+        {showResult && state.success ? (
+          <Alert tone="success">{state.success}</Alert>
+        ) : null}
+      </div>
     </div>
   )
 }

@@ -222,7 +222,9 @@ export function draftFromOrder(detail: OrderDetail): OrderFormDraft {
     recordedPaidCents: detail.totals.paidCents,
     shipping: centsToPesosInput(order.shippingChargedCents),
     shippingCost: centsToPesosInput(order.shippingCostCents),
-    status: 'quote',
+    // Not submitted in edit mode; it only tells the form whether the order
+    // already counts in the reports.
+    status: order.status === 'quote' ? 'quote' : 'confirmed',
     zone: order.zone ?? '',
   }
 }
@@ -319,7 +321,8 @@ export type MissingCostLines = {
 /**
  * Names the lines whose cost is unknown, so the form can warn before saving.
  *
- * Catalog lines need a resolved catalog cost; custom lines need a typed cost.
+ * Catalog lines need a resolved catalog cost; custom lines need a typed cost
+ * once they have a name and a price.
  *
  * @param lines - Draft lines.
  */
@@ -327,6 +330,13 @@ export function linesWithoutCost(lines: OrderDraftLine[]): MissingCostLines {
   const missing: MissingCostLines = { catalog: [], custom: [] }
   lines.forEach((line, index) => {
     if (totalsLineOf(line).unitCostCents !== null) return
+    // A custom line still being typed is not worth a warning yet.
+    if (
+      line.kind === 'custom' &&
+      (!line.name.trim() || parsePesosInput(line.price) === null)
+    ) {
+      return
+    }
     missing[line.kind].push(line.name.trim() || `Renglón ${index + 1}`)
   })
   return missing

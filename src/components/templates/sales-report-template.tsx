@@ -38,6 +38,7 @@ export function SalesReportTemplate({
       {/* The week is always the current one, so it sits above the month
           selector, which only drives the sections below it. */}
       <SalesSummaryGroup
+        emptyMessage="Aún no hay entregas confirmadas esta semana."
         summary={report.weekSummary}
         title={`Esta semana (${formatWeekRange(report.weekRange.from, report.weekRange.to)})`}
       />
@@ -48,22 +49,32 @@ export function SalesReportTemplate({
           previousMonth={addMonths(report.month, -1)}
         />
         <SalesSummaryGroup
+          emptyMessage={`Sin pedidos confirmados o entregados en ${monthLabel}.`}
+          incompleteHref="#por-costear"
           summary={report.monthSummary}
           title={`Resumen de ${monthLabel}`}
         />
+        {/* Right under the summary it explains: the action to complete it. */}
+        {report.incompleteOrders.length > 0 ? (
+          <section className="scroll-mt-6 space-y-3" id="por-costear">
+            <h2 className="text-lg font-semibold">
+              Pedidos con ganancia incompleta
+            </h2>
+            <IncompleteOrdersList orders={report.incompleteOrders} />
+          </section>
+        ) : null}
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Últimos 12 meses</h2>
-          <MonthlySalesChart series={report.monthlySeries} />
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Top 5 productos del mes</h2>
-          <TopProductsList products={report.topProducts} />
+          <h2 className="text-lg font-semibold">12 meses hasta {monthLabel}</h2>
+          <MonthlySalesChart
+            monthLabel={monthLabel}
+            series={report.monthlySeries}
+          />
         </section>
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">
-            Pedidos con ganancia incompleta
+            Top 5 productos del mes (por ingresos)
           </h2>
-          <IncompleteOrdersList orders={report.incompleteOrders} />
+          <TopProductsList products={report.topProducts} />
         </section>
       </div>
     </div>

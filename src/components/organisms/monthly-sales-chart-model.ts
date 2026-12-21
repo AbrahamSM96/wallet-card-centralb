@@ -1,13 +1,16 @@
 import type { MonthlySalesPoint } from '../../domain/reports/sales'
 import { formatMonthShort } from '../../lib/order-dates'
 
-export const CHART_WIDTH = 400
-export const CHART_HEIGHT = 220
+// Drawn for the md+ breakpoint, where 1 SVG unit is roughly 1 CSS px, so
+// fontSize 12 renders near 12px. Phones get an HTML list instead.
+export const CHART_WIDTH = 720
+export const CHART_HEIGHT = 260
 
-const PLOT_LEFT = 40
-const PLOT_RIGHT = CHART_WIDTH - 6
-const PLOT_TOP = 12
-const PLOT_BOTTOM = CHART_HEIGHT - 28
+const PLOT_LEFT = 56
+const PLOT_RIGHT = CHART_WIDTH - 8
+// Room above the bars for the selected month's value labels.
+const PLOT_TOP = 28
+const PLOT_BOTTOM = CHART_HEIGHT - 44
 const BAR_GAP = 2
 
 export type ChartBar = {
@@ -23,6 +26,8 @@ export type ChartGroup = {
   label: string
   labelX: number
   month: string
+  /** Year under the month label, on the first month and on each January. */
+  year: string | null
   profit: ChartBar
   revenue: ChartBar
 }
@@ -100,7 +105,7 @@ export function buildChartModel(series: MonthlySalesPoint[]): ChartModel {
     PLOT_TOP + ((domainMax - value) / span) * plotHeight
   const zeroY = toY(0)
   const groupWidth = (PLOT_RIGHT - PLOT_LEFT) / Math.max(series.length, 1)
-  const barWidth = (groupWidth - 8) / 2
+  const barWidth = (groupWidth - 16) / 2
 
   /**
    * Builds one bar rectangle from its value.
@@ -120,7 +125,7 @@ export function buildChartModel(series: MonthlySalesPoint[]): ChartModel {
   }
 
   const groups = series.map((point, index): ChartGroup => {
-    const start = PLOT_LEFT + index * groupWidth + 4
+    const start = PLOT_LEFT + index * groupWidth + 8
     return {
       hasIncomplete: point.hasIncomplete,
       label: formatMonthShort(point.month),
@@ -128,6 +133,10 @@ export function buildChartModel(series: MonthlySalesPoint[]): ChartModel {
       month: point.month,
       profit: bar(point.profitCents, start + barWidth + BAR_GAP / 2),
       revenue: bar(point.revenueCents, start - BAR_GAP / 2),
+      year:
+        index === 0 || point.month.endsWith('-01')
+          ? point.month.slice(0, 4)
+          : null,
     }
   })
 

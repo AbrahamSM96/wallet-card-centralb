@@ -85,17 +85,18 @@ describe('serializeDraftLines', () => {
 })
 
 describe('linesWithoutCost', () => {
-  it('names catalog lines without catalog cost and custom lines without typed cost', () => {
+  it('names catalog lines without cost and filled custom lines without cost', () => {
     const lines = [
       createCatalogLine(brownies),
       createCatalogLine({ ...brownies, costCents: null, name: 'Galletas' }),
-      { ...createCustomLine(), cost: '120', name: 'Pastel' },
-      { ...createCustomLine(), name: 'Galletas de 12cm' },
+      { ...createCustomLine(), cost: '120', name: 'Pastel', price: '300' },
+      { ...createCustomLine(), name: 'Galletas de 12cm', price: '25' },
+      { ...createCustomLine(), name: 'Sin precio aún' },
       createCustomLine(),
     ]
     expect(linesWithoutCost(lines)).toEqual({
       catalog: ['Galletas'],
-      custom: ['Galletas de 12cm', 'Renglón 5'],
+      custom: ['Galletas de 12cm'],
     })
   })
 })

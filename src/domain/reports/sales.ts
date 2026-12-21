@@ -147,10 +147,22 @@ export function groupByMonth(
 }
 
 /**
- * Ranks products by quantity sold, then by revenue.
+ * Normalizes a custom line name so "Pastel 3 leches" and "pastel  3 leches"
+ * land in the same group.
  *
- * Catalog lines group by product id under the current catalog name; custom
- * lines (no product id) share one "Personalizados" group.
+ * @param name - Line name as typed.
+ */
+function customKey(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es')
+}
+
+/**
+ * Ranks products by revenue, then by quantity.
+ *
+ * Revenue comes first because a custom cake and a single cookie are both
+ * "1 pieza". Catalog lines group by product id under the current catalog
+ * name; custom lines group by their normalized name, and unnamed ones share
+ * the "Personalizados" group.
  *
  * @param orders - Orders already filtered to the reporting window.
  * @param limit - Maximum rows to return.
@@ -159,7 +171,10 @@ export function topProducts(orders: ReportOrder[], limit = 5): TopProduct[] {
   const groups = new Map<string, TopProduct>()
   for (const order of orders) {
     for (const line of order.items) {
-      const key = line.productId ?? '\u0000custom'
+      const customName = line.name.trim().replace(/\s+/g, ' ')
+      const key = line.productId
+        ? `product:${line.productId}`
+        : `custom:${customKey(line.name)}`
       const existing = groups.get(key)
       const revenueCents = line.quantity * line.unitPriceCents
       if (existing) {
@@ -171,7 +186,7 @@ export function topProducts(orders: ReportOrder[], limit = 5): TopProduct[] {
       groups.set(key, {
         name: line.productId
           ? (line.currentProductName ?? line.name)
-          : CUSTOM_PRODUCTS_LABEL,
+          : customName || CUSTOM_PRODUCTS_LABEL,
         productId: line.productId,
         quantity: line.quantity,
         revenueCents,
@@ -181,8 +196,8 @@ export function topProducts(orders: ReportOrder[], limit = 5): TopProduct[] {
   return [...groups.values()]
     .sort(
       (a, b) =>
-        b.quantity - a.quantity ||
         b.revenueCents - a.revenueCents ||
+        b.quantity - a.quantity ||
         a.name.localeCompare(b.name, 'es')
     )
     .slice(0, limit)

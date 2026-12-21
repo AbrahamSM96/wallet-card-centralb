@@ -6,7 +6,7 @@ type TopProductsListProps = {
 }
 
 /**
- * Lists the best-selling products of the month, ranked by quantity.
+ * Lists the best-selling products of the month, ranked by revenue.
  *
  * @param props - Ranked products.
  * @param props.products - Top products, best first.
@@ -23,7 +23,7 @@ export function TopProductsList({
       {products.map((product, index) => (
         <li
           className="flex items-center gap-3 rounded-[20px] border border-cacao/20 bg-white p-3"
-          key={product.productId ?? 'custom'}
+          key={product.productId ?? `custom:${product.name}`}
         >
           <span
             aria-hidden="true"

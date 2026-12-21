@@ -228,37 +228,46 @@ describe('topProducts', () => {
     expect(result[0]?.name).toBe('Brownie Clásico')
   })
 
-  it('groups custom lines under Personalizados', () => {
+  it('groups custom lines by normalized name; unnamed ones as Personalizados', () => {
     const result = topProducts([
       order({
         items: [
-          line({ name: 'Caja especial', productId: null, quantity: 2 }),
-          line({ name: 'Otro', productId: null }),
+          line({ name: 'Pastel 3 leches', productId: null, quantity: 1 }),
+          line({ name: ' pastel  3 LECHES ', productId: null, quantity: 1 }),
+          line({ name: 'Galletas', productId: null }),
+          line({ name: '', productId: null }),
         ],
       }),
     ])
     expect(result).toEqual([
       {
+        name: 'Pastel 3 leches',
+        productId: null,
+        quantity: 2,
+        revenueCents: 6000,
+      },
+      { name: 'Galletas', productId: null, quantity: 1, revenueCents: 3000 },
+      {
         name: 'Personalizados',
         productId: null,
-        quantity: 3,
-        revenueCents: 9000,
+        quantity: 1,
+        revenueCents: 3000,
       },
     ])
   })
 
-  it('ranks by quantity, breaks ties by revenue and applies the limit', () => {
+  it('ranks by revenue, breaks ties by quantity and applies the limit', () => {
     const items = [
       line({ name: 'A', productId: 'a', quantity: 1, unitPriceCents: 5000 }),
       line({ name: 'B', productId: 'b', quantity: 3, unitPriceCents: 100 }),
       line({ name: 'C', productId: 'c', quantity: 1, unitPriceCents: 9000 }),
-      line({ name: 'D', productId: 'd', quantity: 2, unitPriceCents: 100 }),
+      line({ name: 'D', productId: 'd', quantity: 2, unitPriceCents: 150 }),
     ]
     expect(topProducts([order({ items })]).map((p) => p.name)).toEqual([
-      'B',
-      'D',
       'C',
       'A',
+      'B',
+      'D',
     ])
     expect(topProducts([order({ items })], 2)).toHaveLength(2)
   })

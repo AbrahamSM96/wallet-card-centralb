@@ -40,9 +40,12 @@ export function IncompleteOrdersList({
                 {formatDeliveryDate(order.deliveryDate)}
               </p>
             </div>
-            <p className="shrink-0 font-semibold">
-              {formatPesos(order.totalCents)}
-            </p>
+            <div className="shrink-0 text-right">
+              <p className="font-semibold">{formatPesos(order.totalCents)}</p>
+              <p className="text-sm text-chocolate underline underline-offset-2">
+                Agregar costo <span aria-hidden="true">→</span>
+              </p>
+            </div>
           </Link>
         </li>
       ))}

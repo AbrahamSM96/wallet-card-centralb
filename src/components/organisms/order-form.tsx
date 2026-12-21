@@ -194,8 +194,10 @@ export function OrderForm({
               <Alert tone="error">{state.error}</Alert>
             </div>
           ) : null}
-          {missingCostLines.custom.length > 0 ||
-          missingCostLines.catalog.length > 0 ? (
+          {/* Quotes never reach the reports, so they get no cost warning. */}
+          {draft.status !== 'quote' &&
+          (missingCostLines.custom.length > 0 ||
+            missingCostLines.catalog.length > 0) ? (
             <Notice tone="warning">
               <p>
                 La ganancia de este pedido quedará incompleta en los reportes.
