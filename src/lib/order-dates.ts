@@ -105,3 +105,127 @@ export function formatMexicoDate(date: Date): string {
     year: 'numeric',
   }).format(date)
 }
+
+const MONTH_KEY_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/
+
+/**
+ * Computes the Monday-to-Sunday week that contains a date.
+ *
+ * @param today - Calendar date in YYYY-MM-DD form.
+ */
+export function isoWeekRange(today: string): { from: string; to: string } {
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay()
+  const sinceMonday = (weekday + 6) % 7
+  const from = addIsoDays(today, -sinceMonday)
+  return { from, to: addIsoDays(from, 6) }
+}
+
+/**
+ * Computes the first and last calendar day of a month.
+ *
+ * @param month - Month key in YYYY-MM form.
+ */
+export function monthRange(month: string): { from: string; to: string } {
+  const from = `${month}-01`
+  const nextMonth = new Date(`${from}T00:00:00Z`)
+  nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1)
+  return { from, to: addIsoDays(nextMonth.toISOString().slice(0, 10), -1) }
+}
+
+/**
+ * Shifts a month key by whole months.
+ *
+ * @param month - Month key in YYYY-MM form.
+ * @param delta - Months to add; may be negative.
+ */
+export function addMonths(month: string, delta: number): string {
+  const date = new Date(`${month}-01T00:00:00Z`)
+  date.setUTCMonth(date.getUTCMonth() + delta)
+  return date.toISOString().slice(0, 7)
+}
+
+/**
+ * Lists the last N month keys, oldest first, ending at a given month.
+ *
+ * @param endMonth - Last month key (YYYY-MM) of the list.
+ * @param count - How many months to return.
+ */
+export function lastMonthKeys(endMonth: string, count: number): string[] {
+  return Array.from({ length: count }, (_, index) =>
+    addMonths(endMonth, index - (count - 1))
+  )
+}
+
+/**
+ * Validates a `?mes=YYYY-MM` value, falling back to the current month.
+ *
+ * Malformed values and months after the current one are rejected.
+ *
+ * @param value - Raw query value.
+ * @param today - Today's date in YYYY-MM-DD form.
+ */
+export function parseMonthParam(
+  value: string | null | undefined,
+  today: string
+): string {
+  const currentMonth = today.slice(0, 7)
+  if (!value || !MONTH_KEY_PATTERN.test(value)) return currentMonth
+  return value > currentMonth ? currentMonth : value
+}
+
+/**
+ * Formats a month key as a Spanish label, e.g. "diciembre 2026".
+ *
+ * @param month - Month key in YYYY-MM form.
+ */
+export function formatMonthLabel(month: string): string {
+  return new Intl.DateTimeFormat('es-MX', {
+    month: 'long',
+    timeZone: 'UTC',
+    year: 'numeric',
+  })
+    .format(new Date(`${month}-01T12:00:00Z`))
+    .replace(' de ', ' ')
+}
+
+/**
+ * Formats a Monday-to-Sunday range, e.g. "lun 15 – dom 21 dic".
+ *
+ * @param from - First day in YYYY-MM-DD form.
+ * @param to - Last day in YYYY-MM-DD form.
+ */
+export function formatWeekRange(from: string, to: string): string {
+  const day = new Intl.DateTimeFormat('es-MX', {
+    day: 'numeric',
+    timeZone: 'UTC',
+    weekday: 'short',
+  })
+  const end = new Intl.DateTimeFormat('es-MX', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+    weekday: 'short',
+  })
+  /**
+   * Strips abbreviation dots and the "de" connector from a formatted date.
+   *
+   * @param text - Formatted date text.
+   */
+  const clean = (text: string): string =>
+    text.replace(/\./g, '').replace(' de ', ' ')
+  return `${clean(day.format(new Date(`${from}T12:00:00Z`)))} – ${clean(end.format(new Date(`${to}T12:00:00Z`)))}`
+}
+
+/**
+ * Formats a month key as a short Spanish label, e.g. "dic".
+ *
+ * @param month - Month key in YYYY-MM form.
+ */
+export function formatMonthShort(month: string): string {
+  return new Intl.DateTimeFormat('es-MX', {
+    month: 'short',
+    timeZone: 'UTC',
+  })
+    .format(new Date(`${month}-01T12:00:00Z`))
+    .replace('.', '')
+}
