@@ -2,7 +2,10 @@ import { siteConfig } from '@/config/site'
 import { cardGoal } from '@/domain/loyalty/reward-plan'
 import type { WalletCard } from '@/domain/loyalty/wallet-provider'
 
-import { describeNextReward } from '../apple/apple-card-content'
+import {
+  birthdayBackText,
+  describeNextReward,
+} from '../apple/apple-card-content'
 
 import { googleWalletEnum } from './google-wallet-enums'
 
@@ -163,6 +166,18 @@ export class GoogleLoyaltyObjectBuilder {
         id: 'birthday_promotion',
       })
     }
+    textModulesData.push(
+      {
+        body: birthdayBackText,
+        header: 'Cumpleaños',
+        id: 'birthday_info',
+      },
+      {
+        body: `${siteConfig.contact.hours}\nWhatsApp: ${siteConfig.contact.whatsappDisplay}`,
+        header: 'Visítanos',
+        id: 'visit',
+      }
+    )
 
     return {
       accountId: this.#card.publicCode,
@@ -190,6 +205,11 @@ export class GoogleLoyaltyObjectBuilder {
             description: 'Invitar a un amigo',
             id: 'referral_link',
             uri: this.#card.referralUrl,
+          },
+          {
+            description: 'WhatsApp',
+            id: 'whatsapp_link',
+            uri: siteConfig.contact.whatsappUrl,
           },
         ],
       },

@@ -6,6 +6,8 @@ import {
 } from '@/domain/loyalty/reward-plan'
 import type { WalletCard } from '@/domain/loyalty/wallet-provider'
 
+export const birthdayBackText = `Registra tu fecha de cumpleaños para recibir una promo especial en tu semana. Si no la registraste, mándanos WhatsApp al ${siteConfig.contact.whatsappDisplay} para agregarla.`
+
 export type AppleCardField = {
   changeMessage?: string
   key: string
@@ -51,9 +53,24 @@ export function buildAppleCardContent(card: WalletCard): AppleCardContent {
   return {
     backFields: [
       {
+        key: 'how_it_works',
+        label: 'CÓMO FUNCIONA',
+        value: describeRewardPlan(card),
+      },
+      {
         key: 'referral',
         label: 'INVITA A UN AMIGO',
         value: card.referralUrl,
+      },
+      {
+        key: 'birthday',
+        label: 'CUMPLEAÑOS',
+        value: birthdayBackText,
+      },
+      {
+        key: 'visit',
+        label: 'VISÍTANOS',
+        value: `${siteConfig.contact.hours}\nWhatsApp: ${siteConfig.contact.whatsappDisplay}`,
       },
       {
         key: 'member',
@@ -75,6 +92,16 @@ export function buildAppleCardContent(card: WalletCard): AppleCardContent {
     organizationName: siteConfig.name,
     secondaryFields,
   }
+}
+
+/**
+ * Explains how stamps turn into both rewards.
+ *
+ * @param card - Trusted card presentation data.
+ */
+export function describeRewardPlan(card: WalletCard): string {
+  const perReward = card.stampsPerReward
+  return `Muestra tu código QR en cada compra para sumar un sello. Con ${perReward} sellos ganas ${card.firstRewardText}. Con otros ${perReward} sellos ganas ${card.rewardText}.`
 }
 
 /**

@@ -80,14 +80,25 @@ describe('WalletWalletPassBuilder', () => {
       { label: 'CLIENTE', value: 'Cliente Prueba' },
       { label: 'PREMIO EN 1', value: '15% de descuento' },
     ])
-    expect(body.backFields).toEqual([
-      {
-        label: 'INVITA A UN AMIGO',
-        value: 'https://example.com/r/CB-2345',
-      },
-      { label: 'CLIENTE', value: 'Cliente Prueba · CB-2345' },
-      { label: 'AVISO DE PRIVACIDAD', value: 'https://example.com/privacidad' },
+    expect(body.backFields.map((field) => field.label)).toEqual([
+      'CÓMO FUNCIONA',
+      'INVITA A UN AMIGO',
+      'CUMPLEAÑOS',
+      'VISÍTANOS',
+      'CLIENTE',
     ])
+    expect(body.backFields).toEqual(
+      expect.arrayContaining([
+        {
+          label: 'INVITA A UN AMIGO',
+          value: 'https://example.com/r/CB-2345',
+        },
+        { label: 'CLIENTE', value: 'Cliente Prueba · CB-2345' },
+      ])
+    )
+    expect(body.backFields[0]?.value).toContain('Con 4 sellos ganas')
+    expect(body.backFields[2]?.value).toContain('WhatsApp al 771 185 6371')
+    expect(body.backFields[3]?.value).toContain('10:00 a.m. a 6:00 p.m.')
   })
 
   it('builds branded Pro presentation without primary fields', () => {

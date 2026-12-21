@@ -102,6 +102,7 @@ type LoyaltyServiceDependencies = {
   claimTokens: ClaimTokenManager
   logger?: LoyaltyLogger
   publicCodes: PublicCodeGenerator
+  requireClaimPrivacy?: boolean
   scheduler?: PostCommitScheduler
   unitOfWork: LoyaltyUnitOfWork
   walletSync?: WalletSync
@@ -112,6 +113,7 @@ export class LoyaltyService {
   readonly #claimTokens: ClaimTokenManager
   readonly #logger: LoyaltyLogger | null
   readonly #publicCodes: PublicCodeGenerator
+  readonly #requireClaimPrivacy: boolean
   readonly #scheduler: PostCommitScheduler
   readonly #unitOfWork: LoyaltyUnitOfWork
   readonly #walletSync: WalletSync | null
@@ -123,6 +125,7 @@ export class LoyaltyService {
    * @param dependencies.claimTokens - Opaque token generator and hasher.
    * @param dependencies.logger - Optional non-throwing application logger.
    * @param dependencies.publicCodes - Short public-code generator.
+   * @param dependencies.requireClaimPrivacy - Whether claims ask for privacy consent (default true).
    * @param dependencies.scheduler - Post-commit task scheduler.
    * @param dependencies.unitOfWork - Transaction boundary and repositories.
    * @param dependencies.walletSync - Optional post-commit wallet synchronizer.
@@ -131,6 +134,7 @@ export class LoyaltyService {
     claimTokens,
     logger,
     publicCodes,
+    requireClaimPrivacy,
     scheduler,
     unitOfWork,
     walletSync,
@@ -138,6 +142,7 @@ export class LoyaltyService {
     this.#claimTokens = claimTokens
     this.#logger = logger ?? null
     this.#publicCodes = publicCodes
+    this.#requireClaimPrivacy = requireClaimPrivacy ?? true
     this.#scheduler = scheduler ?? runTaskImmediately
     this.#unitOfWork = unitOfWork
     this.#walletSync = walletSync ?? null
@@ -275,13 +280,17 @@ export class LoyaltyService {
       const card = await requireMutableCard(repositories, claimToken.cardId)
       const privacyAcceptedAt =
         await repositories.customers.getPrivacyAcceptedAt(card.customerId)
-      if (!privacyAcceptedAt && input.privacyAccepted !== true) {
+      if (
+        this.#requireClaimPrivacy &&
+        !privacyAcceptedAt &&
+        input.privacyAccepted !== true
+      ) {
         throw new LoyaltyError(
           'PRIVACY_ACCEPTANCE_REQUIRED',
           'Privacy notice acceptance is required before claim'
         )
       }
-      if (!privacyAcceptedAt) {
+      if (!privacyAcceptedAt && input.privacyAccepted === true) {
         await repositories.customers.acceptPrivacy(card.customerId, claimedAt)
       }
       await repositories.cards.markClaimed(
@@ -325,7 +334,8 @@ export class LoyaltyService {
       }
       return {
         cardId: claimToken.cardId,
-        privacyRequired: privacyAcceptedAt === null,
+        privacyRequired:
+          this.#requireClaimPrivacy && privacyAcceptedAt === null,
         stamps: card.stampCount,
         stampsPerReward: settings.stampsPerReward,
       }

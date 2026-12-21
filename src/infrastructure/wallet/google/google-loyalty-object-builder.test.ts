@@ -61,7 +61,10 @@ describe('GoogleLoyaltyObjectBuilder', () => {
       },
       id: 'issuer.card-id',
       linksModuleData: {
-        uris: [{ uri: card.referralUrl }],
+        uris: [
+          { uri: card.referralUrl },
+          { id: 'whatsapp_link', uri: 'https://wa.me/527711856371' },
+        ],
       },
       loyaltyPoints: { balance: { string: '3 de 8' }, label: 'Sellos' },
       merchantLocations: [
@@ -77,6 +80,12 @@ describe('GoogleLoyaltyObjectBuilder', () => {
       state: 'ACTIVE',
     })
     expect(loyaltyObject).not.toHaveProperty('locations')
+    expect(loyaltyObject.textModulesData.map((module) => module.id)).toEqual([
+      'reward_first',
+      'reward',
+      'birthday_info',
+      'visit',
+    ])
   })
 
   it('marks a voided card inactive', () => {

@@ -69,13 +69,7 @@ export class WalletWalletPassBuilder {
   build(): WalletWalletPassBody {
     const content = buildAppleCardContent(this.#card)
     const baseBody = {
-      backFields: [
-        ...content.backFields.map(toWalletWalletField),
-        {
-          label: 'AVISO DE PRIVACIDAD',
-          value: `${this.#appUrl}/privacidad`,
-        },
-      ],
+      backFields: content.backFields.map(toWalletWalletField),
       barcodeAltText: content.barcodeMessage,
       barcodeFormat: 'QR' as const,
       barcodeValue: content.barcodeMessage,

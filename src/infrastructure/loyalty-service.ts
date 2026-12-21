@@ -10,6 +10,8 @@ export const loyaltyService = new LoyaltyService({
   claimTokens: new ClaimTokenManager(),
   logger: new ServerLogger(),
   publicCodes: new PublicCodeGenerator(),
+  // Temporarily disabled: wallet claim links skip the privacy consent step.
+  requireClaimPrivacy: false,
   scheduler: scheduleAfterResponse,
   unitOfWork: new DrizzleLoyaltyUnitOfWork(),
   walletSync: new WalletSyncService(),
