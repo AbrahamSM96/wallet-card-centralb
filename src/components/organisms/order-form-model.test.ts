@@ -6,6 +6,7 @@ import {
   createCatalogLine,
   createCustomLine,
   emptyOrderDraft,
+  linesWithoutCost,
   type OrderCatalogOption,
   parsePesosInput,
   parseQuantityInput,
@@ -80,6 +81,23 @@ describe('serializeDraftLines', () => {
       price: '650',
       quantity: '1',
     })
+  })
+})
+
+describe('linesWithoutCost', () => {
+  it('names catalog lines without catalog cost and custom lines without typed cost', () => {
+    const lines = [
+      createCatalogLine(brownies),
+      createCatalogLine({ ...brownies, costCents: null, name: 'Galletas' }),
+      { ...createCustomLine(), cost: '120', name: 'Pastel' },
+      { ...createCustomLine(), name: 'Galletas de 12cm' },
+      createCustomLine(),
+    ]
+    expect(linesWithoutCost(lines)).toEqual([
+      'Galletas',
+      'Galletas de 12cm',
+      'Renglón 5',
+    ])
   })
 })
 

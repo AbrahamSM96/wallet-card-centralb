@@ -10,6 +10,7 @@ import { OrderCustomerSection } from '@/components/organisms/order-customer-sect
 import { OrderDeliverySection } from '@/components/organisms/order-delivery-section'
 import {
   calculateDraftTotals,
+  linesWithoutCost,
   type OrderCatalogOption,
   type OrderDraftLine,
   type OrderFormDraft,
@@ -76,6 +77,7 @@ export function OrderForm({
   const [draft, setDraft] = useState(initialDraft)
   const errorRef = useRef<HTMLDivElement>(null)
   const totals = calculateDraftTotals(draft)
+  const missingCostLines = linesWithoutCost(draft.lines)
 
   // Each failed save returns a new state object: bring its message into view
   // and announce it, even when Enter was pressed in a field far above.
@@ -189,6 +191,13 @@ export function OrderForm({
             >
               <Alert tone="error">{state.error}</Alert>
             </div>
+          ) : null}
+          {missingCostLines.length > 0 ? (
+            <p className="rounded-lg border border-caramelo bg-crema px-3 py-2 text-sm text-chocolate">
+              Sin costo: {missingCostLines.join(', ')}. La ganancia de este
+              pedido quedará incompleta en los reportes. Puedes capturar el
+              costo ahora o después en el detalle del pedido.
+            </p>
           ) : null}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <SubmitButton pendingLabel="Guardando pedido…">

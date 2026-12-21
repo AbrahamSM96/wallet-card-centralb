@@ -5,7 +5,6 @@ import { formatPesos } from '@/lib/money'
 
 import {
   type OrderDraftLine,
-  parsePesosInput,
   parseQuantityInput,
   totalsLineOf,
 } from './order-form-model'
@@ -259,7 +258,7 @@ export function OrderItemRow({
         <span className="font-semibold text-chocolate tabular-nums">
           {formatPesos(lineSubtotal)}
         </span>
-        {line.kind === 'custom' && parsePesosInput(line.cost) === null ? (
+        {totalsLineOf(line).unitCostCents === null ? (
           <span className="ml-2 text-xs">· sin costo</span>
         ) : null}
       </p>

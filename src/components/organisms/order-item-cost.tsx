@@ -47,6 +47,12 @@ export function OrderItemCost({
     {}
   )
   const [editing, setEditing] = useState(false)
+  // Close the inline form once a save succeeds (state adjusted during render).
+  const [seenState, setSeenState] = useState(state)
+  if (state !== seenState) {
+    setSeenState(state)
+    if (state.success) setEditing(false)
+  }
   const canUseCurrent =
     currentProductCostCents !== null &&
     currentProductCostCents !== unitCostCents

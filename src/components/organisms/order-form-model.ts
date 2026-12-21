@@ -309,6 +309,21 @@ export function totalsLineOf(line: OrderDraftLine): TotalsLine {
 }
 
 /**
+ * Names the lines whose cost is unknown, so the form can warn before saving.
+ *
+ * Catalog lines need a resolved catalog cost; custom lines need a typed cost.
+ *
+ * @param lines - Draft lines.
+ */
+export function linesWithoutCost(lines: OrderDraftLine[]): string[] {
+  return lines.flatMap((line, index) =>
+    totalsLineOf(line).unitCostCents === null
+      ? [line.name.trim() || `Renglón ${index + 1}`]
+      : []
+  )
+}
+
+/**
  * Computes the live totals panel from the draft, using the same domain rules
  * as the server. The server still validates everything on submit.
  *
