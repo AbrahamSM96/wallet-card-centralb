@@ -159,18 +159,36 @@ export function lastMonthKeys(endMonth: string, count: number): string[] {
 /**
  * Validates a `?mes=YYYY-MM` value, falling back to the current month.
  *
- * Malformed values and months after the current one are rejected.
+ * Malformed values are rejected; months after the current one are rejected
+ * too unless `allowFuture` is set (the calendar looks ahead, reports do not).
  *
  * @param value - Raw query value.
  * @param today - Today's date in YYYY-MM-DD form.
+ * @param options - Optional behaviour switches.
+ * @param options.allowFuture - Keep months after the current one.
  */
 export function parseMonthParam(
   value: string | null | undefined,
-  today: string
+  today: string,
+  options: { allowFuture?: boolean } = {}
 ): string {
   const currentMonth = today.slice(0, 7)
   if (!value || !MONTH_KEY_PATTERN.test(value)) return currentMonth
+  if (options.allowFuture) return value
   return value > currentMonth ? currentMonth : value
+}
+
+/**
+ * Computes the Monday-to-Sunday weeks that cover a whole month.
+ *
+ * @param month - Month key in YYYY-MM form.
+ */
+export function monthGridRange(month: string): { from: string; to: string } {
+  const range = monthRange(month)
+  return {
+    from: isoWeekRange(range.from).from,
+    to: isoWeekRange(range.to).to,
+  }
 }
 
 /**

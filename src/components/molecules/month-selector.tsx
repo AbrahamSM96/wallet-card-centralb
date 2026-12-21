@@ -2,10 +2,14 @@ import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
 type MonthSelectorProps = {
+  /** Page the links point to; defaults to the sales report. */
+  basePath?: string
   label: string
   /** Next month key, or null when the selected month is the current one. */
   nextMonth: string | null
   previousMonth: string
+  /** Accessible name of the navigation; defaults to the report wording. */
+  navLabel?: string
 }
 
 const LINK_CLASSES =
@@ -15,24 +19,28 @@ const LINK_CLASSES =
  * Renders previous/next links around the selected month label.
  *
  * @param props - Month label and neighbouring month keys.
+ * @param props.basePath - Page the links point to.
  * @param props.label - Selected month label, e.g. "diciembre 2026".
+ * @param props.navLabel - Accessible name of the navigation.
  * @param props.nextMonth - Next month key, or null at the current month.
  * @param props.previousMonth - Previous month key.
  */
 export function MonthSelector({
+  basePath = '/admin/reportes',
   label,
+  navLabel = 'Mes del reporte',
   nextMonth,
   previousMonth,
 }: MonthSelectorProps): React.JSX.Element {
   return (
     <nav
-      aria-label="Mes del reporte"
+      aria-label={navLabel}
       className="flex items-center justify-between gap-2 sm:justify-start"
     >
       <Link
         aria-label="Mes anterior"
         className={LINK_CLASSES}
-        href={`/admin/reportes?mes=${previousMonth}`}
+        href={`${basePath}?mes=${previousMonth}`}
       >
         <span aria-hidden="true">←</span>
       </Link>
@@ -46,7 +54,7 @@ export function MonthSelector({
         <Link
           aria-label="Mes siguiente"
           className={LINK_CLASSES}
-          href={`/admin/reportes?mes=${nextMonth}`}
+          href={`${basePath}?mes=${nextMonth}`}
         >
           <span aria-hidden="true">→</span>
         </Link>

@@ -11,6 +11,7 @@ import {
 } from '@/domain/orders/order'
 import { requireAdmin } from '@/infrastructure/auth/require-admin'
 import { inboxService } from '@/infrastructure/inbox-service'
+import { scheduleOrderCalendarSync } from '@/infrastructure/order-calendar-service'
 import { orderService } from '@/infrastructure/order-service'
 import { ServerLogger } from '@/infrastructure/server-logger'
 import { revalidatePath } from 'next/cache'
@@ -49,6 +50,7 @@ export async function createOrderAction(
   }
 
   await acceptDraftIfPresent(formData, result.id, admin.id)
+  scheduleOrderCalendarSync(result.id)
   revalidateOrderPaths(result.id, result.customerId)
   redirect(`/admin/pedidos/${result.id}`)
 }
@@ -76,6 +78,7 @@ export async function updateOrderAction(
     return { error: toSpanishOrderError(error) }
   }
 
+  scheduleOrderCalendarSync(result.id)
   revalidateOrderPaths(result.id, result.customerId)
   redirect(`/admin/pedidos/${result.id}`)
 }
@@ -99,6 +102,7 @@ export async function changeOrderStatusAction(
 
   try {
     const result = await orderService.changeStatus(orderId.data, status.data)
+    scheduleOrderCalendarSync(orderId.data)
     revalidateOrderPaths(orderId.data, result.customerId)
   } catch (error) {
     return { error: toSpanishOrderError(error) }
@@ -132,6 +136,8 @@ export async function addPaymentAction(
   } catch (error) {
     return { error: toSpanishOrderError(error) }
   }
+  // The event description shows the pending balance.
+  scheduleOrderCalendarSync(orderId.data)
   revalidateOrderPaths(orderId.data, null)
   return { success: 'Pago registrado.' }
 }
@@ -158,6 +164,7 @@ export async function deletePaymentAction(
   } catch (error) {
     return { error: toSpanishOrderError(error) }
   }
+  scheduleOrderCalendarSync(orderId.data)
   revalidateOrderPaths(orderId.data, null)
   return { success: 'Pago eliminado.' }
 }
@@ -183,6 +190,7 @@ export async function updateOrderNotesAction(
   } catch (error) {
     return { error: toSpanishOrderError(error) }
   }
+  scheduleOrderCalendarSync(orderId.data)
   revalidateOrderPaths(orderId.data, null)
   return { success: 'Notas guardadas.' }
 }

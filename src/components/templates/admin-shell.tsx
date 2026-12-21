@@ -55,6 +55,7 @@ export function AdminShell({
                 label: 'Bandeja',
               },
               { href: '/admin/pedidos', label: 'Pedidos' },
+              { href: '/admin/calendario', label: 'Calendario' },
               { href: '/admin/clientes', label: 'Clientes' },
               { href: '/admin/reportes', label: 'Reportes' },
             ]}

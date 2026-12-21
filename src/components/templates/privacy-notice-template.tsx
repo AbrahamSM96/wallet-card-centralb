@@ -65,6 +65,11 @@ export function PrivacyNoticeTemplate(): React.JSX.Element {
             términos aplicables. No vendemos sus datos personales.
           </p>
           <p>
+            Los datos de los pedidos confirmados (nombre, teléfono, productos y
+            domicilio de entrega) se copian al Google Calendar de Central
+            Brownies para organizar las entregas.
+          </p>
+          <p>
             Para Apple Wallet usamos WalletWallet (walletwallet.dev), que recibe
             el nombre y el código público de la tarjeta para firmar y actualizar
             el pase.{' '}

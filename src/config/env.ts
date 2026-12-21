@@ -16,6 +16,7 @@ const environmentSchema = z.object({
   APP_URL: z.url(),
   CRON_SECRET: z.string().min(32).optional(),
   DATABASE_URL: z.url().startsWith('postgres'),
+  GOOGLE_CALENDAR_ID: z.string().min(1).optional(),
   GOOGLE_WALLET_CLASS_SUFFIX: z.string().min(1).optional(),
   GOOGLE_WALLET_ISSUER_ID: z.string().min(1).optional(),
   GOOGLE_WALLET_LOGO_URL: z.url().optional(),
@@ -57,6 +58,7 @@ export const env = environmentSchema.parse({
   APP_URL: process.env.APP_URL,
   CRON_SECRET: process.env.CRON_SECRET || undefined,
   DATABASE_URL: process.env.DATABASE_URL,
+  GOOGLE_CALENDAR_ID: process.env.GOOGLE_CALENDAR_ID || undefined,
   GOOGLE_WALLET_CLASS_SUFFIX:
     process.env.GOOGLE_WALLET_CLASS_SUFFIX || undefined,
   GOOGLE_WALLET_ISSUER_ID: process.env.GOOGLE_WALLET_ISSUER_ID || undefined,

@@ -29,7 +29,7 @@ export type MessageKind = (typeof MESSAGE_KINDS)[number]
 export const DRAFT_STATUSES = ['pending', 'accepted', 'dismissed'] as const
 export type DraftStatus = (typeof DRAFT_STATUSES)[number]
 
-export const INTEGRATION_KEYS = ['whatsapp_sync'] as const
+export const INTEGRATION_KEYS = ['google_calendar', 'whatsapp_sync'] as const
 export type IntegrationKey = (typeof INTEGRATION_KEYS)[number]
 
 /** Longest message body kept; longer text is truncated on ingestion. */

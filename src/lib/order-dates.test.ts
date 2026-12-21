@@ -12,6 +12,7 @@ import {
   isoWeekRange,
   lastMonthKeys,
   mexicoCityToday,
+  monthGridRange,
   monthRange,
   parseMonthParam,
 } from './order-dates'
@@ -144,6 +145,32 @@ describe('parseMonthParam', () => {
     expect(parseMonthParam('2026-13', '2026-12-21')).toBe('2026-12')
     expect(parseMonthParam('abc', '2026-12-21')).toBe('2026-12')
     expect(parseMonthParam('2027-01', '2026-12-21')).toBe('2026-12')
+  })
+})
+
+describe('parseMonthParam with allowFuture', () => {
+  it('keeps future months but still rejects malformed values', () => {
+    const options = { allowFuture: true }
+    expect(parseMonthParam('2027-01', '2026-12-21', options)).toBe('2027-01')
+    expect(parseMonthParam('2027-13', '2026-12-21', options)).toBe('2026-12')
+  })
+})
+
+describe('monthGridRange', () => {
+  it('extends the month to whole Monday-to-Sunday weeks', () => {
+    // December 2026 starts on a Tuesday and ends on a Thursday.
+    expect(monthGridRange('2026-12')).toEqual({
+      from: '2026-11-30',
+      to: '2027-01-03',
+    })
+  })
+
+  it('does not extend a month that already fills whole weeks', () => {
+    // February 2027 runs Monday the 1st to Sunday the 28th.
+    expect(monthGridRange('2027-02')).toEqual({
+      from: '2027-02-01',
+      to: '2027-02-28',
+    })
   })
 })
 

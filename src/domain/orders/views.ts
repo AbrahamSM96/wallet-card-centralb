@@ -63,3 +63,26 @@ export type OrderCustomerOption = {
   name: string
   phone: string
 }
+
+/** One order shown on the calendar, on its delivery day. */
+export type CalendarOrder = {
+  contactName: string
+  deliveryDate: string
+  /** HH:MM, or null for an all-day entry. */
+  deliveryTime: string | null
+  id: string
+  /** e.g. "2× Brownie, 1× Pastel", cut to a short length. */
+  itemsSummary: string
+  orderNumber: string
+  status: 'confirmed' | 'delivered'
+}
+
+/** What the calendar page shows about the Google Calendar sync. */
+export type CalendarSyncStatus = {
+  enabled: boolean
+  lastError: string | null
+  lastSyncAt: Date | null
+  lastSyncCount: number
+  /** Orders whose event is out of date or missing. */
+  pendingCount: number
+}
