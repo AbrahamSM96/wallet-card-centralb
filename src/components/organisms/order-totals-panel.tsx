@@ -7,7 +7,7 @@ type OrderTotalsPanelProps = {
 }
 
 /**
- * Shows subtotal, total, cost, profit, and balance of an order. Profit stays
+ * Shows subtotal, shipping, discount, total, cost, profit, and balance of an order. Profit stays
  * "incomplete" whenever a line has no cost, never a made-up number.
  *
  * @param props - Totals in cents.
@@ -19,6 +19,12 @@ export function OrderTotalsPanel({
   const balanceLabel = totals.pendingCents < 0 ? 'Saldo a favor' : 'Por cobrar'
   const rows = [
     { label: 'Subtotal', value: formatPesos(totals.subtotalCents) },
+    ...(totals.shippingChargedCents > 0
+      ? [{ label: 'Envío', value: formatPesos(totals.shippingChargedCents) }]
+      : []),
+    ...(totals.discountCents > 0
+      ? [{ label: 'Descuento', value: `−${formatPesos(totals.discountCents)}` }]
+      : []),
     { label: 'Total', strong: true, value: formatPesos(totals.totalCents) },
     {
       label: 'Costo',

@@ -49,9 +49,11 @@ describe('calculateOrderTotals', () => {
 
     expect(totals).toEqual({
       costCents: 12_500,
+      discountCents: 1000,
       paidCents: 10_000,
       pendingCents: 27_000,
       profitCents: 24_500,
+      shippingChargedCents: 3000,
       subtotalCents: 35_000,
       totalCents: 37_000,
     })

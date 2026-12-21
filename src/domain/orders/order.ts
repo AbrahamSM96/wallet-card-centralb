@@ -449,9 +449,11 @@ export function calculateOrderTotals(input: TotalsInput): OrderTotals {
 
   return {
     costCents,
+    discountCents: input.discountCents,
     paidCents,
     pendingCents: totalCents - paidCents,
     profitCents: costCents === null ? null : totalCents - costCents,
+    shippingChargedCents: input.shippingChargedCents,
     subtotalCents,
     totalCents,
   }

@@ -132,9 +132,11 @@ export type OrderWithRelations = Order & {
 
 export type OrderTotals = {
   costCents: number | null
+  discountCents: number
   paidCents: number
   pendingCents: number
   profitCents: number | null
+  shippingChargedCents: number
   subtotalCents: number
   totalCents: number
 }
