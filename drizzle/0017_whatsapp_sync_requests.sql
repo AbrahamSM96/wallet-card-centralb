@@ -1,0 +1,2 @@
+ALTER TABLE "integration_status" ADD COLUMN "sync_requested_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "integration_status" ADD COLUMN "sync_started_at" timestamp with time zone;

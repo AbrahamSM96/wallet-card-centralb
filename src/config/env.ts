@@ -39,6 +39,8 @@ const environmentSchema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .transform((value) => value === 'true'),
+  WA_MAC_SECRET: z.string().min(32).optional(),
+  WA_MAC_URL: z.url().optional(),
 })
 
 export const env = environmentSchema.parse({
@@ -69,4 +71,6 @@ export const env = environmentSchema.parse({
   SESSION_SECRET: process.env.SESSION_SECRET,
   WALLETWALLET_API_KEY: process.env.WALLETWALLET_API_KEY || undefined,
   WALLETWALLET_PRO_FEATURES: process.env.WALLETWALLET_PRO_FEATURES || undefined,
+  WA_MAC_SECRET: process.env.WA_MAC_SECRET || undefined,
+  WA_MAC_URL: process.env.WA_MAC_URL || undefined,
 })

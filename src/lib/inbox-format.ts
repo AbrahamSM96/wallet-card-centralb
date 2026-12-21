@@ -12,9 +12,6 @@ const DAY_MS = 24 * 60 * MINUTE_MS
 /** Drafts below this confidence get the "Revisar con cuidado" badge. */
 export const LOW_CONFIDENCE_THRESHOLD = 0.75
 
-/** Minutes without a WhatsApp sync before the panel warns about the Mac. */
-export const SYNC_STALE_MINUTES = 60
-
 /**
  * Tells whether a draft's confidence is low enough to ask for extra care.
  *
@@ -99,7 +96,7 @@ export function formatRelativeTime(date: Date, now: Date): string {
 export type WhatsAppSyncNotice = {
   /** Second line with the last error or the last sync count. */
   detail: string | null
-  /** Headline: "WhatsApp sincronizado hace 3 min" or the warning. */
+  /** Headline: "Última sincronización hace 3 min". */
   title: string
   tone: 'ok' | 'warning'
 }
@@ -107,7 +104,8 @@ export type WhatsAppSyncNotice = {
 /**
  * Builds the sync headline for the inbox status strip.
  *
- * A sync older than `SYNC_STALE_MINUTES`, or none at all, is a warning.
+ * Syncs only run when someone presses the button, so an old sync is not a
+ * warning; only a reader error is.
  *
  * @param sync - Reader status from the database, or null when it never ran.
  * @param now - Current instant.
@@ -116,33 +114,29 @@ export function describeWhatsAppSync(
   sync: IntegrationStatusView['whatsappSync'],
   now: Date
 ): WhatsAppSyncNotice {
-  if (!sync || !sync.lastSyncAt) {
+  if (!sync?.lastSyncAt) {
     return {
-      detail: 'Todavía no se han recibido mensajes desde la Mac.',
-      title: 'La Mac no está sincronizando',
-      tone: 'warning',
+      detail: 'Pulsa "Sincronizar WhatsApp" con la Mac encendida.',
+      title: 'WhatsApp todavía no se ha sincronizado',
+      tone: 'ok',
     }
   }
 
-  const minutes = Math.floor(
-    (now.getTime() - sync.lastSyncAt.getTime()) / MINUTE_MS
-  )
-  const ago = minutes < 1 ? 'hace menos de 1 min' : `hace ${minutes} min`
-  const detail = sync.lastError
-    ? `Último error del lector: ${sync.lastError}`
-    : `Último lote: ${sync.lastSyncCount} mensajes nuevos.`
-
-  if (minutes > SYNC_STALE_MINUTES) {
+  const title = `Última sincronización ${formatRelativeTime(sync.lastSyncAt, now)}`
+  if (sync.lastError) {
     return {
-      detail: `Última sincronización ${ago}. ${detail}`,
-      title: 'La Mac no está sincronizando',
+      detail: `Último error del lector: ${sync.lastError}`,
+      title,
       tone: 'warning',
     }
   }
   return {
-    detail: sync.lastError ? detail : null,
-    title: `WhatsApp sincronizado ${ago}`,
-    tone: sync.lastError ? 'warning' : 'ok',
+    detail:
+      sync.lastSyncCount === 1
+        ? '1 mensaje nuevo.'
+        : `${sync.lastSyncCount} mensajes nuevos.`,
+    title,
+    tone: 'ok',
   }
 }
 

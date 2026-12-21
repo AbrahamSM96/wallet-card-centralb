@@ -284,6 +284,8 @@ export async function getIntegrationStatus(): Promise<IntegrationStatusView> {
           lastError: row.lastError,
           lastSyncAt: row.lastSyncAt,
           lastSyncCount: row.lastSyncCount,
+          requestedAt: row.syncRequestedAt,
+          startedAt: row.syncStartedAt,
         }
       : null,
   }

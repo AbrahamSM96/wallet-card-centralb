@@ -68,49 +68,40 @@ describe('formatRelativeTime', () => {
 })
 
 describe('describeWhatsAppSync', () => {
-  it('warns when the reader never ran', () => {
+  const sync = {
+    lastError: null,
+    lastSyncAt: new Date(NOW.getTime() - 3 * 60_000),
+    lastSyncCount: 12,
+    requestedAt: null,
+    startedAt: null,
+  }
+
+  it('invites a first sync when the reader never ran', () => {
     const notice = describeWhatsAppSync(null, NOW)
-    expect(notice.tone).toBe('warning')
-    expect(notice.title).toBe('La Mac no está sincronizando')
+    expect(notice.tone).toBe('ok')
+    expect(notice.title).toBe('WhatsApp todavía no se ha sincronizado')
   })
 
-  it('shows the age of a recent sync as ok', () => {
-    const notice = describeWhatsAppSync(
-      {
-        lastError: null,
-        lastSyncAt: new Date(NOW.getTime() - 3 * 60_000),
-        lastSyncCount: 12,
-      },
-      NOW
-    )
-    expect(notice).toEqual({
-      detail: null,
-      title: 'WhatsApp sincronizado hace 3 min',
+  it('shows the age and count of the last sync as ok', () => {
+    expect(describeWhatsAppSync(sync, NOW)).toEqual({
+      detail: '12 mensajes nuevos.',
+      title: 'Última sincronización hace 3 min',
       tone: 'ok',
     })
   })
 
-  it('warns when the last sync is older than an hour', () => {
+  it('does not warn about an old sync, since syncs are on demand', () => {
     const notice = describeWhatsAppSync(
-      {
-        lastError: null,
-        lastSyncAt: new Date(NOW.getTime() - 61 * 60_000),
-        lastSyncCount: 0,
-      },
+      { ...sync, lastSyncAt: new Date(NOW.getTime() - 5 * 3_600_000) },
       NOW
     )
-    expect(notice.tone).toBe('warning')
-    expect(notice.title).toBe('La Mac no está sincronizando')
-    expect(notice.detail).toContain('hace 61 min')
+    expect(notice.tone).toBe('ok')
+    expect(notice.title).toBe('Última sincronización hace 5 h')
   })
 
-  it('surfaces the last reader error even when the sync is fresh', () => {
+  it('surfaces the last reader error as a warning', () => {
     const notice = describeWhatsAppSync(
-      {
-        lastError: 'No pude leer ChatStorage.sqlite',
-        lastSyncAt: NOW,
-        lastSyncCount: 0,
-      },
+      { ...sync, lastError: 'No pude leer ChatStorage.sqlite' },
       NOW
     )
     expect(notice.tone).toBe('warning')

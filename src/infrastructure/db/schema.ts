@@ -823,6 +823,10 @@ export const integrationStatus = pgTable('integration_status', {
   lastError: text('last_error'),
   lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
   lastSyncCount: integer('last_sync_count').default(0).notNull(),
+  /** Set by the panel button; the Mac reader claims it and clears it. */
+  syncRequestedAt: timestamp('sync_requested_at', { withTimezone: true }),
+  /** Set when the Mac reader claims a request; cleared when it finishes. */
+  syncStartedAt: timestamp('sync_started_at', { withTimezone: true }),
 })
 
 /** Latest AI provider quota snapshot (single row, key 'default'). */

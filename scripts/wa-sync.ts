@@ -31,23 +31,46 @@ const MAX_ATTEMPTS = 3
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
+const ifRequested = args.includes('--if-requested')
 const sinceIndex = args.indexOf('--since')
 const since = sinceIndex === -1 ? undefined : args[sinceIndex + 1]
 const unknownFlag = args.find(
   (argument, index) =>
     argument.startsWith('--') &&
     argument !== '--dry-run' &&
+    argument !== '--if-requested' &&
     argument !== '--since' &&
     !(index === sinceIndex + 1)
 )
 
-let tempDir: string | undefined
+let claimed = false
+let newMessages = 0
+let failure: string | null = null
 try {
   if (unknownFlag) throw new Error(`Opción desconocida: ${unknownFlag}`)
   if (since !== undefined && !isIsoDate(since)) {
     throw new Error('Uso: --since YYYY-MM-DD')
   }
+  if (ifRequested && dryRun) {
+    throw new Error('--if-requested no se combina con --dry-run.')
+  }
+  // Without a request from the panel, exit quietly: launchd retries later.
+  if (ifRequested) claimed = await claimRequest()
+  if (!ifRequested || claimed) newMessages = await syncOnce()
+} catch (error) {
+  failure = error instanceof Error ? error.message : 'Error desconocido'
+  process.stderr.write(`${failure}\n`)
+  process.exitCode = 1
+} finally {
+  if (claimed) await reportFinish(newMessages, failure)
+}
 
+/**
+ * Reads WhatsApp since the cursor and sends it, or prints counts on a dry run.
+ *
+ * @returns Messages the server accepted as new (0 on a dry run).
+ */
+async function syncOnce(): Promise<number> {
   const cursor = await readCursor()
   if (!cursor && !since) {
     throw new Error(
@@ -59,22 +82,18 @@ try {
     : new Date(`${since}T00:00:00-06:00`)
 
   const dbDir = process.env.WA_DB_DIR || DEFAULT_DB_DIR
-  tempDir = await mkdtemp(join(tmpdir(), 'wa-sync-'))
-  const rows = await readRows(dbDir, tempDir, from)
-  const payload = buildPayload(rows.messages, rows.lidPhones)
-
-  if (dryRun) {
-    printSummary(payload, rows.messages.length)
-  } else {
-    await sendAll(payload)
+  const tempDir = await mkdtemp(join(tmpdir(), 'wa-sync-'))
+  try {
+    const rows = await readRows(dbDir, tempDir, from)
+    const payload = buildPayload(rows.messages, rows.lidPhones)
+    if (dryRun) {
+      printSummary(payload, rows.messages.length)
+      return 0
+    }
+    return await sendAll(payload)
+  } finally {
+    await rm(tempDir, { force: true, recursive: true })
   }
-} catch (error) {
-  process.stderr.write(
-    `${error instanceof Error ? error.message : 'Error desconocido'}\n`
-  )
-  process.exitCode = 1
-} finally {
-  if (tempDir) await rm(tempDir, { force: true, recursive: true })
 }
 
 /**
@@ -240,18 +259,75 @@ function printSummary(payload: IngestPayload, rawRows: number): void {
   process.stdout.write(`${lines.join('\n')}\n`)
 }
 
-/**
- * Sends the payload in order, advancing the cursor only after each 2xx.
- *
- * @param payload - Mapped payload ordered by date.
- */
-async function sendAll(payload: IngestPayload): Promise<void> {
+/** CRM base URL and secret, required for anything that talks to the server. */
+function serverConfig(): { secret: string; url: string } {
   const url = process.env.WA_SYNC_URL
   const secret = process.env.INGEST_SECRET
   if (!url || !secret) {
     throw new Error('Faltan WA_SYNC_URL o INGEST_SECRET en .env.local.')
   }
-  const endpoint = `${url.replace(/\/+$/, '')}/api/ingest/whatsapp`
+  return { secret, url: url.replace(/\/+$/, '') }
+}
+
+/** Claims a sync requested from the panel; false when none is pending. */
+async function claimRequest(): Promise<boolean> {
+  const { secret, url } = serverConfig()
+  const response = await fetch(`${url}/api/ingest/whatsapp/claim`, {
+    headers: { Authorization: `Bearer ${secret}` },
+    method: 'POST',
+  })
+  if (!response.ok) {
+    throw new Error(`El servidor respondió ${response.status} al reclamar.`)
+  }
+  const body = (await response.json()) as { claimed?: boolean }
+  return body.claimed === true
+}
+
+/**
+ * Tells the panel how the claimed sync ended. Failures are only logged: the
+ * panel marks a run as stuck after a while anyway.
+ *
+ * @param accepted - Messages the server accepted as new.
+ * @param error - Reader error, or null on success.
+ */
+async function reportFinish(
+  accepted: number,
+  error: string | null
+): Promise<void> {
+  try {
+    const { secret, url } = serverConfig()
+    const response = await fetch(`${url}/api/ingest/whatsapp/finish`, {
+      body: JSON.stringify({
+        accepted,
+        error: error?.slice(0, 500) ?? null,
+      }),
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        'Content-Type': 'application/json',
+      },
+      method: 'POST',
+    })
+    if (!response.ok) {
+      process.stderr.write(
+        `No pude reportar el fin de la sincronización (${response.status}).\n`
+      )
+    }
+  } catch (finishError) {
+    process.stderr.write(
+      `No pude reportar el fin de la sincronización: ${finishError instanceof Error ? finishError.message : 'Error desconocido'}\n`
+    )
+  }
+}
+
+/**
+ * Sends the payload in order, advancing the cursor only after each 2xx.
+ *
+ * @param payload - Mapped payload ordered by date.
+ * @returns Messages the server accepted as new.
+ */
+async function sendAll(payload: IngestPayload): Promise<number> {
+  const { secret, url } = serverConfig()
+  const endpoint = `${url}/api/ingest/whatsapp`
 
   let accepted = 0
   let duplicates = 0
@@ -268,6 +344,7 @@ async function sendAll(payload: IngestPayload): Promise<void> {
   process.stdout.write(
     `Enviados ${payload.messages.length} mensajes en ${chunks.length} lotes: ${accepted} nuevos, ${duplicates} duplicados.\n`
   )
+  return accepted
 }
 
 type IngestResponse = {
