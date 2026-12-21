@@ -5,7 +5,7 @@ import { CalendarDayList } from '@/components/organisms/calendar-day-list'
 import { CalendarMonthGrid } from '@/components/organisms/calendar-month-grid'
 import { CalendarSyncStatusPanel } from '@/components/organisms/calendar-sync-status'
 import type { CalendarDay } from '@/domain/orders/calendar-view'
-import type { CalendarSyncStatus } from '@/domain/orders/views'
+import type { CalendarOrder, CalendarSyncStatus } from '@/domain/orders/views'
 import {
   addMonths,
   formatDeliveryDate,
@@ -16,6 +16,8 @@ import Link from 'next/link'
 type CalendarTemplateProps = {
   busyDays: CalendarDay[]
   month: string
+  /** Confirmed orders past their delivery date, from any month. */
+  overdue: CalendarOrder[]
   syncStatus: CalendarSyncStatus
   weeks: CalendarDay[][]
 }
@@ -26,22 +28,17 @@ type CalendarTemplateProps = {
  * @param props - Calendar data for the selected month.
  * @param props.busyDays - Days with orders, for the small-screen list.
  * @param props.month - Selected month key (YYYY-MM).
+ * @param props.overdue - Overdue confirmed orders from any month.
  * @param props.syncStatus - Google Calendar sync state.
  * @param props.weeks - Monday-first weeks for the grid.
  */
 export function CalendarTemplate({
   busyDays,
   month,
+  overdue,
   syncStatus,
   weeks,
 }: CalendarTemplateProps): React.JSX.Element {
-  const overdue = weeks
-    .flat()
-    .filter((day) => day.isPast)
-    .flatMap((day) =>
-      day.orders.filter((order) => order.status === 'confirmed')
-    )
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -49,15 +46,9 @@ export function CalendarTemplate({
         eyebrow="Ventas"
         title="Calendario"
       />
-      <MonthSelector
-        basePath="/admin/calendario"
-        label={formatMonthLabel(month)}
-        navLabel="Mes del calendario"
-        nextMonth={addMonths(month, 1)}
-        previousMonth={addMonths(month, -1)}
-      />
+      {/* Overdue orders come from any month, so they sit above the selector. */}
       {overdue.length > 0 ? (
-        <Notice tone="warning">
+        <Notice tone="danger">
           <p className="font-semibold">
             {overdue.length === 1
               ? '1 pedido atrasado'
@@ -69,7 +60,7 @@ export function CalendarTemplate({
             {overdue.map((order) => (
               <li key={order.id}>
                 <Link
-                  className="font-semibold underline underline-offset-2 hover:text-cacao focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
+                  className="font-semibold underline underline-offset-2 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-error focus-visible:outline-none"
                   href={`/admin/pedidos/${order.id}`}
                 >
                   {order.orderNumber} · {order.contactName}
@@ -80,6 +71,13 @@ export function CalendarTemplate({
           </ul>
         </Notice>
       ) : null}
+      <MonthSelector
+        basePath="/admin/calendario"
+        label={formatMonthLabel(month)}
+        navLabel="Mes del calendario"
+        nextMonth={addMonths(month, 1)}
+        previousMonth={addMonths(month, -1)}
+      />
       <CalendarMonthGrid weeks={weeks} />
       <CalendarDayList days={busyDays} />
       <CalendarSyncStatusPanel status={syncStatus} />

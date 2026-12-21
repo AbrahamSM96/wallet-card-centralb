@@ -60,9 +60,13 @@ export function OrderItemCost({
   return (
     <div className="space-y-2 text-xs text-cacao">
       <p>
+        {/* Same rule as the sales report: a line without its own cost is
+            counted at today's catalog cost, shown here as an estimate. */}
         {unitCostCents !== null
           ? `Costo ${formatPesos(quantity * unitCostCents)} (${formatPesos(unitCostCents)} c/u)`
-          : 'Sin costo'}
+          : currentProductCostCents !== null
+            ? `Costo de catálogo ${formatPesos(quantity * currentProductCostCents)} (${formatPesos(currentProductCostCents)} c/u, estimado)`
+            : 'Sin costo'}
       </p>
 
       {canEdit && !editing ? (

@@ -5,6 +5,7 @@ import { requireAdmin } from '@/infrastructure/auth/require-admin'
 import {
   listCalendarOrders,
   listOrderIdsNeedingCalendarSync,
+  listOverdueOrders,
   readCalendarStatus,
 } from '@/infrastructure/db/order-calendar'
 import { orderCalendarSync } from '@/infrastructure/order-calendar-service'
@@ -35,8 +36,9 @@ export default async function CalendarPage({
   })
   const enabled = orderCalendarSync.enabled
 
-  const [orders, status, pending] = await Promise.all([
+  const [orders, overdue, status, pending] = await Promise.all([
     listCalendarOrders(monthGridRange(month)),
+    listOverdueOrders(today),
     readCalendarStatus(),
     enabled ? listOrderIdsNeedingCalendarSync(today, 201) : Promise.resolve([]),
   ])
@@ -52,6 +54,7 @@ export default async function CalendarPage({
     <CalendarTemplate
       busyDays={listBusyDays(month, orders, today)}
       month={month}
+      overdue={overdue}
       syncStatus={syncStatus}
       weeks={buildMonthGrid(month, orders, today)}
     />

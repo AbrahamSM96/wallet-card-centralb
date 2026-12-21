@@ -3,10 +3,11 @@ import type { ReactNode } from 'react'
 
 type NoticeProps = {
   children: ReactNode
-  tone: 'info' | 'warning'
+  tone: 'danger' | 'info' | 'warning'
 }
 
 const toneClasses = {
+  danger: 'border-error/40 bg-error-suave text-error',
   info: 'border-cacao/20 bg-white text-chocolate',
   warning: 'border-caramelo/50 bg-caramelo/15 text-chocolate',
 }
@@ -16,7 +17,7 @@ const toneClasses = {
  *
  * @param props - Notice content and tone.
  * @param props.children - Notice body.
- * @param props.tone - Neutral information or a warning to notice.
+ * @param props.tone - Neutral information, a warning, or something overdue.
  */
 export function Notice({ children, tone }: NoticeProps): React.JSX.Element {
   return (

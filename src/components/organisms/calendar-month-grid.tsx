@@ -44,7 +44,9 @@ export function CalendarMonthGrid({
               <p
                 className={cn(
                   'text-xs font-semibold',
-                  day.inMonth ? 'text-chocolate' : 'text-cacao/50',
+                  day.inMonth
+                    ? 'text-chocolate'
+                    : 'font-normal text-numero-pendiente',
                   day.isToday && 'text-chocolate'
                 )}
               >

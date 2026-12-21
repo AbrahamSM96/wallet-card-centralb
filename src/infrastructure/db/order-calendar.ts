@@ -99,6 +99,33 @@ export async function listCalendarOrders(range: {
 }
 
 /**
+ * Lists confirmed orders whose delivery date already passed, from any month,
+ * so the calendar can flag them wherever the user is looking.
+ *
+ * @param today - Today's date in YYYY-MM-DD form.
+ */
+export async function listOverdueOrders(
+  today: string
+): Promise<CalendarOrder[]> {
+  const rows = await db
+    .select({
+      contactName: orders.contactName,
+      deliveryDate: orders.deliveryDate,
+      deliveryTime: orders.deliveryTime,
+      id: orders.id,
+      orderNumber: orders.orderNumber,
+    })
+    .from(orders)
+    .where(and(eq(orders.status, 'confirmed'), lt(orders.deliveryDate, today)))
+    .orderBy(asc(orders.deliveryDate), asc(orders.orderNumber))
+  return rows.map((row) => ({
+    ...row,
+    itemsSummary: '',
+    status: 'confirmed' as const,
+  }))
+}
+
+/**
  * Loads an order with lines and payments for the event builder.
  *
  * @param orderId - Order identifier.
