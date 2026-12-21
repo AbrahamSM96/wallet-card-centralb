@@ -35,30 +35,37 @@ export function SalesReportTemplate({
         eyebrow="Ventas"
         title="Reportes"
       />
-      <MonthSelector
-        label={monthLabel}
-        nextMonth={nextMonth}
-        previousMonth={addMonths(report.month, -1)}
-      />
+      {/* The week is always the current one, so it sits above the month
+          selector, which only drives the sections below it. */}
       <SalesSummaryGroup
         summary={report.weekSummary}
         title={`Esta semana (${formatWeekRange(report.weekRange.from, report.weekRange.to)})`}
       />
-      <SalesSummaryGroup summary={report.monthSummary} title={monthLabel} />
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Últimos 12 meses</h2>
-        <MonthlySalesChart series={report.monthlySeries} />
-      </section>
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Top 5 productos del mes</h2>
-        <TopProductsList products={report.topProducts} />
-      </section>
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">
-          Pedidos con ganancia incompleta
-        </h2>
-        <IncompleteOrdersList orders={report.incompleteOrders} />
-      </section>
+      <div className="space-y-6 border-t border-cacao/20 pt-6">
+        <MonthSelector
+          label={monthLabel}
+          nextMonth={nextMonth}
+          previousMonth={addMonths(report.month, -1)}
+        />
+        <SalesSummaryGroup
+          summary={report.monthSummary}
+          title={`Resumen de ${monthLabel}`}
+        />
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Últimos 12 meses</h2>
+          <MonthlySalesChart series={report.monthlySeries} />
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Top 5 productos del mes</h2>
+          <TopProductsList products={report.topProducts} />
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">
+            Pedidos con ganancia incompleta
+          </h2>
+          <IncompleteOrdersList orders={report.incompleteOrders} />
+        </section>
+      </div>
     </div>
   )
 }

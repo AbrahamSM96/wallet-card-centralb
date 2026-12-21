@@ -93,11 +93,10 @@ describe('linesWithoutCost', () => {
       { ...createCustomLine(), name: 'Galletas de 12cm' },
       createCustomLine(),
     ]
-    expect(linesWithoutCost(lines)).toEqual([
-      'Galletas',
-      'Galletas de 12cm',
-      'Renglón 5',
-    ])
+    expect(linesWithoutCost(lines)).toEqual({
+      catalog: ['Galletas'],
+      custom: ['Galletas de 12cm', 'Renglón 5'],
+    })
   })
 })
 

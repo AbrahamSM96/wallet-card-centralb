@@ -16,7 +16,7 @@ export function CountBadge({
   label,
 }: CountBadgeProps): React.JSX.Element {
   return (
-    <span className="ml-1.5 inline-flex min-w-5 justify-center rounded-full bg-caramelo px-1.5 text-xs font-semibold text-chocolate tabular-nums">
+    <span className="ml-1.5 inline-flex min-w-5 justify-center rounded-full bg-caramelo px-1.5 text-xs font-semibold text-noche tabular-nums">
       {count}
       {label ? <span className="sr-only"> {label}</span> : null}
     </span>

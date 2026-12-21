@@ -39,7 +39,12 @@ export function CalendarDayList({
           </h2>
           <div className="space-y-2">
             {day.orders.map((order) => (
-              <CalendarOrderChip key={order.id} layout="full" order={order} />
+              <CalendarOrderChip
+                key={order.id}
+                layout="full"
+                order={order}
+                overdue={day.isPast && order.status === 'confirmed'}
+              />
             ))}
           </div>
         </section>

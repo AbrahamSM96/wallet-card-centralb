@@ -56,6 +56,7 @@ export function CalendarMonthGrid({
                   key={order.id}
                   layout="compact"
                   order={order}
+                  overdue={day.isPast && order.status === 'confirmed'}
                 />
               ))}
             </div>

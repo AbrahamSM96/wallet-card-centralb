@@ -8,6 +8,8 @@ export type CalendarDay = {
   dayOfMonth: number
   /** False for the leading and trailing days of neighbouring months. */
   inMonth: boolean
+  /** Before today: confirmed orders on such a day are overdue. */
+  isPast: boolean
   isToday: boolean
   orders: CalendarOrder[]
 }
@@ -60,6 +62,7 @@ export function buildMonthGrid(
           date,
           dayOfMonth: Number(date.slice(8, 10)),
           inMonth: date.startsWith(month),
+          isPast: date < today,
           isToday: date === today,
           orders: sortDayOrders(byDate.get(date) ?? []),
         }

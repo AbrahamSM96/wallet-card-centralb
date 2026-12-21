@@ -46,11 +46,9 @@ export function MonthlySalesChart({
         role="img"
         viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
       >
+        {/* SVG title/desc get one string child: split text nodes fail hydration. */}
         <title id="sales-chart-title">Ventas y ganancia por mes</title>
-        <desc id="sales-chart-desc">
-          Barras de ventas y ganancia {rangeLabel}. Los valores exactos están en
-          la tabla siguiente.
-        </desc>
+        <desc id="sales-chart-desc">{`Barras de ventas y ganancia ${rangeLabel}. Los valores exactos están en la tabla siguiente.`}</desc>
         {model.ticks.map((tick) => (
           <g key={tick.label + tick.y}>
             <line
@@ -90,10 +88,7 @@ export function MonthlySalesChart({
               x={group.revenue.x}
               y={group.revenue.y}
             >
-              <title>
-                {formatMonthLabel(group.month)}: ventas{' '}
-                {formatPesos(group.revenue.value)}
-              </title>
+              <title>{`${formatMonthLabel(group.month)}: ventas ${formatPesos(group.revenue.value)}`}</title>
             </rect>
             <rect
               className={cn(
@@ -107,11 +102,7 @@ export function MonthlySalesChart({
               x={group.profit.x}
               y={group.profit.y}
             >
-              <title>
-                {formatMonthLabel(group.month)}: ganancia{' '}
-                {formatPesos(group.profit.value)}
-                {group.hasIncomplete ? ' (parcial, hay pedidos sin costo)' : ''}
-              </title>
+              <title>{`${formatMonthLabel(group.month)}: ganancia ${formatPesos(group.profit.value)}${group.hasIncomplete ? ' (parcial, hay pedidos sin costo)' : ''}`}</title>
             </rect>
             <text
               className="fill-chocolate"

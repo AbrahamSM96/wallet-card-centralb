@@ -5,6 +5,7 @@ import { Alert } from '@/components/atoms/alert'
 import { Label } from '@/components/atoms/label'
 import { Select } from '@/components/atoms/select'
 import { SubmitButton } from '@/components/atoms/submit-button'
+import { Notice } from '@/components/molecules/notice'
 import { TextAreaField } from '@/components/molecules/text-area-field'
 import { OrderCustomerSection } from '@/components/organisms/order-customer-section'
 import { OrderDeliverySection } from '@/components/organisms/order-delivery-section'
@@ -28,6 +29,7 @@ import {
   ORDER_CHANNELS,
   type OrderChannel,
 } from '@/domain/orders/types'
+import Link from 'next/link'
 import { useActionState, useEffect, useRef, useState } from 'react'
 
 const SUMMARY_ID = 'order-summary'
@@ -192,12 +194,35 @@ export function OrderForm({
               <Alert tone="error">{state.error}</Alert>
             </div>
           ) : null}
-          {missingCostLines.length > 0 ? (
-            <p className="rounded-lg border border-caramelo bg-crema px-3 py-2 text-sm text-chocolate">
-              Sin costo: {missingCostLines.join(', ')}. La ganancia de este
-              pedido quedará incompleta en los reportes. Puedes capturar el
-              costo ahora o después en el detalle del pedido.
-            </p>
+          {missingCostLines.custom.length > 0 ||
+          missingCostLines.catalog.length > 0 ? (
+            <Notice tone="warning">
+              <p>
+                La ganancia de este pedido quedará incompleta en los reportes.
+              </p>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {missingCostLines.custom.length > 0 ? (
+                  <li>
+                    Sin costo: {missingCostLines.custom.join(', ')}. Captúralo
+                    en el renglón, ahora o después en el detalle del pedido.
+                  </li>
+                ) : null}
+                {missingCostLines.catalog.length > 0 ? (
+                  <li>
+                    Sin costo en el catálogo:{' '}
+                    {missingCostLines.catalog.join(', ')}.{' '}
+                    <Link
+                      className="font-semibold underline underline-offset-2 hover:text-cacao focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
+                      href="/admin/productos"
+                      target="_blank"
+                    >
+                      Configura su costo en Productos
+                    </Link>{' '}
+                    (se abre en otra pestaña).
+                  </li>
+                ) : null}
+              </ul>
+            </Notice>
           ) : null}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <SubmitButton pendingLabel="Guardando pedido…">

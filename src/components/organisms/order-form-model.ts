@@ -308,6 +308,14 @@ export function totalsLineOf(line: OrderDraftLine): TotalsLine {
   }
 }
 
+/** Lines with unknown cost, split by where the cost gets fixed. */
+export type MissingCostLines = {
+  /** Catalog products without cost: fixed in the catalog. */
+  catalog: string[]
+  /** Custom lines without a typed cost: fixed right in the form. */
+  custom: string[]
+}
+
 /**
  * Names the lines whose cost is unknown, so the form can warn before saving.
  *
@@ -315,12 +323,13 @@ export function totalsLineOf(line: OrderDraftLine): TotalsLine {
  *
  * @param lines - Draft lines.
  */
-export function linesWithoutCost(lines: OrderDraftLine[]): string[] {
-  return lines.flatMap((line, index) =>
-    totalsLineOf(line).unitCostCents === null
-      ? [line.name.trim() || `Renglón ${index + 1}`]
-      : []
-  )
+export function linesWithoutCost(lines: OrderDraftLine[]): MissingCostLines {
+  const missing: MissingCostLines = { catalog: [], custom: [] }
+  lines.forEach((line, index) => {
+    if (totalsLineOf(line).unitCostCents !== null) return
+    missing[line.kind].push(line.name.trim() || `Renglón ${index + 1}`)
+  })
+  return missing
 }
 
 /**
