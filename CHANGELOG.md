@@ -4,6 +4,19 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.8.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.7.0...v0.8.0) (2026-12-21)
+
+### Nuevo
+
+* automatic WhatsApp sync with countdown ([96616b2](https://github.com/AbrahamSM96/wallet-card-centralb/commit/96616b24f4b55a0dc480eea8fda428f4ef0607a6))
+* **calendar:** orders calendar view with Google Calendar sync ([c0882f1](https://github.com/AbrahamSM96/wallet-card-centralb/commit/c0882f1986bfb7bd722184ef451e5f71d94278b8))
+* changes Privacy policy ([775e608](https://github.com/AbrahamSM96/wallet-card-centralb/commit/775e6086714fd5c91a582e31b53e16ad692d00a4))
+* enhance order management and UI components ([5c77eb0](https://github.com/AbrahamSM96/wallet-card-centralb/commit/5c77eb09d8613350952a085dd6a74bae3613812a))
+* on-demand WhatsApp sync button ([c69669b](https://github.com/AbrahamSM96/wallet-card-centralb/commit/c69669bb3cfeb955e846437727f407be7687e9ed))
+* **orders:** delivery time as HH:MM and editable line cost ([0374b84](https://github.com/AbrahamSM96/wallet-card-centralb/commit/0374b843ce6725a03de88fb1786a46bd4f0019f8))
+* **orders:** warn about lines without cost and close cost editor on save ([cc6120e](https://github.com/AbrahamSM96/wallet-card-centralb/commit/cc6120e718aca5447b1c2edb109000a8455f662b))
+* **reports:** weekly and monthly sales report with profit and chart ([4375a10](https://github.com/AbrahamSM96/wallet-card-centralb/commit/4375a101b8bd88e4d72666875f1db8f6b18dd17b))
+
 ## [0.7.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.6.0...v0.7.0) (2026-12-17)
 
 ### Nuevo
