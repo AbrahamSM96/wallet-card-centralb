@@ -10,6 +10,7 @@ import {
   type CreateOrderInput,
   discountExceedsSubtotal,
   isEditable,
+  MAX_ORDER_AMOUNT_CENTS,
   type OrderItemInput,
   type OrderWriteInput,
   type PaymentInput,
@@ -45,6 +46,13 @@ export type UpdateOrderResult = {
   customerId: string | null
   id: string
   orderNumber: string
+}
+
+export type UpdateItemCostInput = {
+  adminId?: string
+  itemId: string
+  orderId: string
+  unitCostCents: number | null
 }
 
 export type ChangeStatusResult = {
@@ -115,6 +123,7 @@ export class OrderService {
         return repositories.orders.create(
           {
             address: input.address,
+            calendarSyncedAt: null,
             cancelledAt: null,
             channel: input.channel,
             confirmedAt: input.status === 'quote' ? null : now,
@@ -127,6 +136,7 @@ export class OrderService {
             deliveryTime: input.deliveryTime,
             discountCents: input.discountCents,
             fulfillment: input.fulfillment,
+            googleEventId: null,
             notes: input.notes,
             orderNumber,
             shippingChargedCents: input.shippingChargedCents,
@@ -330,6 +340,47 @@ export class OrderService {
     await this.#unitOfWork.runInTransaction(async (repositories) => {
       await requireOrder(repositories, orderId)
       await repositories.orders.update(orderId, { notes })
+    })
+  }
+
+  /**
+   * Corrects the saved unit cost of one line, in any status except cancelled.
+   *
+   * A cost is a snapshot that can be wrong, so it stays editable even after
+   * delivery. `null` clears it (the line counts as having no cost).
+   *
+   * @param input - Order, line and new unit cost.
+   * @param input.orderId - Order identifier.
+   * @param input.itemId - Line identifier.
+   * @param input.unitCostCents - New unit cost in cents, or null to clear it.
+   */
+  async updateItemCost(input: UpdateItemCostInput): Promise<void> {
+    const { itemId, orderId, unitCostCents } = input
+    if (
+      unitCostCents !== null &&
+      (!Number.isInteger(unitCostCents) ||
+        unitCostCents < 0 ||
+        unitCostCents > MAX_ORDER_AMOUNT_CENTS)
+    ) {
+      throw new RangeError('Unit cost is out of range')
+    }
+
+    await this.#unitOfWork.runInTransaction(async (repositories) => {
+      const order = await requireOrder(repositories, orderId)
+      if (order.status === 'cancelled') {
+        throw new OrderError(
+          'ORDER_CANCELLED',
+          'Cancelled orders take no cost changes'
+        )
+      }
+      const updated = await repositories.orders.updateItemCost(
+        orderId,
+        itemId,
+        unitCostCents
+      )
+      if (!updated) {
+        throw new OrderError('ITEM_NOT_FOUND', 'Order line does not exist')
+      }
     })
   }
 

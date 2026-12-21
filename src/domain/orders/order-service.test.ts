@@ -285,6 +285,73 @@ describe('OrderService.updateOrder', () => {
   })
 })
 
+describe('OrderService.updateItemCost', () => {
+  it('overwrites the saved cost, also on delivered orders', async () => {
+    const { service, state } = createScenario()
+    const { id } = await service.createOrder(
+      { ...createInput, status: 'delivered' },
+      'admin'
+    )
+    const itemId = state.orders.get(id)?.items[0]?.id ?? ''
+
+    await service.updateItemCost({
+      itemId,
+      orderId: id,
+      unitCostCents: 7250,
+    })
+
+    expect(state.orders.get(id)?.items[0]?.unitCostCents).toBe(7250)
+  })
+
+  it('clears the cost with null', async () => {
+    const { service, state } = createScenario()
+    const { id } = await service.createOrder(createInput, 'admin')
+    const itemId = state.orders.get(id)?.items[0]?.id ?? ''
+
+    await service.updateItemCost({ itemId, orderId: id, unitCostCents: null })
+
+    expect(state.orders.get(id)?.items[0]?.unitCostCents).toBeNull()
+  })
+
+  it('rejects cancelled orders, unknown orders and unknown lines', async () => {
+    const { service, state } = createScenario()
+    const { id } = await service.createOrder(createInput, 'admin')
+    const itemId = state.orders.get(id)?.items[0]?.id ?? ''
+
+    await expect(
+      service.updateItemCost({
+        itemId: 'missing',
+        orderId: id,
+        unitCostCents: 100,
+      })
+    ).rejects.toMatchObject({ code: 'ITEM_NOT_FOUND' })
+    await expect(
+      service.updateItemCost({
+        itemId,
+        orderId: 'missing',
+        unitCostCents: 100,
+      })
+    ).rejects.toMatchObject({ code: 'ORDER_NOT_FOUND' })
+
+    await service.changeStatus(id, 'cancelled')
+    await expect(
+      service.updateItemCost({ itemId, orderId: id, unitCostCents: 100 })
+    ).rejects.toMatchObject({ code: 'ORDER_CANCELLED' })
+    expect(state.orders.get(id)?.items[0]?.unitCostCents).toBe(5000)
+  })
+
+  it('keeps an edited cost when the order is saved again', async () => {
+    const { service, state } = createScenario()
+    const { id } = await service.createOrder(createInput, 'admin')
+    const itemId = state.orders.get(id)?.items[0]?.id ?? ''
+    await service.updateItemCost({ itemId, orderId: id, unitCostCents: 7250 })
+
+    await service.updateOrder(id, writeInput)
+
+    expect(state.orders.get(id)?.items[0]?.unitCostCents).toBe(7250)
+  })
+})
+
 describe('OrderService.changeStatus', () => {
   it('walks quote to confirmed to delivered without stamping', async () => {
     const { calls, service, state } = createScenario()
@@ -760,6 +827,13 @@ function createFakeUnitOfWork(
         const order = state.orders.get(orderId)
         if (order) Object.assign(order, patch)
         return Promise.resolve()
+      },
+      updateItemCost: (orderId, itemId, unitCostCents) => {
+        const item = state.orders
+          .get(orderId)
+          ?.items.find((candidate) => candidate.id === itemId)
+        if (item) item.unitCostCents = unitCostCents
+        return Promise.resolve(item !== undefined)
       },
     },
   }

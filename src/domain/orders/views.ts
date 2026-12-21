@@ -1,6 +1,7 @@
 import type {
   OrderChannel,
   OrderFulfillment,
+  OrderItem,
   OrderStampStatus,
   OrderStatus,
   OrderTotals,
@@ -40,11 +41,17 @@ export type OrderDetailCustomer = {
   stampCount: number | null
 }
 
+/** An order line plus the current catalog cost, for the "use current" action. */
+export type OrderDetailItem = OrderItem & {
+  /** `products.costCents` today; null for custom lines or unknown cost. */
+  currentProductCostCents: number | null
+}
+
 export type OrderDetail = {
   customer: OrderDetailCustomer | null
   editable: boolean
   nextStatuses: OrderStatus[]
-  order: OrderWithRelations
+  order: Omit<OrderWithRelations, 'items'> & { items: OrderDetailItem[] }
   readyToStamp: boolean
   stampStatus: OrderStampStatus
   totals: OrderTotals

@@ -22,6 +22,7 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  customType,
   date,
   doublePrecision,
   index,
@@ -36,6 +37,22 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
+
+/**
+ * Postgres `time` column that the app sees as 'HH:MM'.
+ *
+ * Postgres returns 'HH:MM:SS'; seconds are dropped on read.
+ */
+const timeOfDay = customType<{ data: string; driverData: string }>({
+  /** Postgres column type. */
+  dataType: (): string => 'time',
+  /**
+   * Trims 'HH:MM:SS' to 'HH:MM'.
+   *
+   * @param value - Raw driver value.
+   */
+  fromDriver: (value: string): string => value.slice(0, 5),
+})
 
 export const cardPlatform = pgEnum('card_platform', ['apple', 'google'])
 export const cardStatus = pgEnum('card_status', ['active', 'flagged', 'voided'])
@@ -559,6 +576,7 @@ export const orders = pgTable(
   'orders',
   {
     address: text('address'),
+    calendarSyncedAt: timestamp('calendar_synced_at', { withTimezone: true }),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     channel: text('channel').$type<OrderChannel>().notNull(),
     confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
@@ -571,9 +589,10 @@ export const orders = pgTable(
     customerId: uuid('customer_id').references(() => customers.id),
     deliveredAt: timestamp('delivered_at', { withTimezone: true }),
     deliveryDate: date('delivery_date', { mode: 'string' }).notNull(),
-    deliveryTime: text('delivery_time'),
+    deliveryTime: timeOfDay('delivery_time'),
     discountCents: integer('discount_cents').default(0).notNull(),
     fulfillment: text('fulfillment').$type<OrderFulfillment>().notNull(),
+    googleEventId: text('google_event_id'),
     id: uuid('id').defaultRandom().primaryKey(),
     notes: text('notes'),
     orderNumber: text('order_number').notNull().unique(),

@@ -72,12 +72,11 @@ export function OrderDeliverySection({
           className="h-11"
           id="deliveryTime"
           label="Hora (opcional)"
-          maxLength={40}
           name="deliveryTime"
           onChange={(event) =>
             onChange({ deliveryTime: event.currentTarget.value })
           }
-          placeholder="Ej. 4 pm, tarde"
+          type="time"
           value={draft.deliveryTime}
         />
       </div>

@@ -97,6 +97,7 @@ export type OrderPayment = {
 
 export type Order = {
   address: string | null
+  calendarSyncedAt: Date | null
   cancelledAt: Date | null
   channel: OrderChannel
   confirmedAt: Date | null
@@ -110,6 +111,7 @@ export type Order = {
   deliveryTime: string | null
   discountCents: number
   fulfillment: OrderFulfillment
+  googleEventId: string | null
   id: string
   notes: string | null
   orderNumber: string

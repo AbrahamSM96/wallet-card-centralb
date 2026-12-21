@@ -1,8 +1,14 @@
-import type { OrderItem, OrderItemAttributes } from '@/domain/orders/types'
+import type { OrderItemAttributes } from '@/domain/orders/types'
+import type { OrderDetailItem } from '@/domain/orders/views'
 import { formatPesos } from '@/lib/money'
 
+import { OrderItemCost } from './order-item-cost'
+
 type OrderLinesTableProps = {
-  items: OrderItem[]
+  /** Whether line costs can be corrected (order not cancelled). */
+  canEditCosts: boolean
+  items: OrderDetailItem[]
+  orderId: string
 }
 
 const ATTRIBUTE_LABELS: Record<keyof OrderItemAttributes, string> = {
@@ -18,10 +24,14 @@ const ATTRIBUTE_LABELS: Record<keyof OrderItemAttributes, string> = {
  * details of custom items.
  *
  * @param props - Saved order lines.
+ * @param props.canEditCosts - Whether the cost controls are shown.
  * @param props.items - Order lines in display order.
+ * @param props.orderId - Order identifier.
  */
 export function OrderLinesTable({
+  canEditCosts,
   items,
+  orderId,
 }: OrderLinesTableProps): React.JSX.Element {
   if (items.length === 0) {
     return <p className="text-sm text-cacao">Este pedido no tiene productos.</p>
@@ -59,13 +69,18 @@ export function OrderLinesTable({
                   {formatPesos(item.quantity * item.unitPriceCents)}
                 </p>
                 <p className="text-xs text-cacao">
-                  {formatPesos(item.unitPriceCents)} c/u · costo{' '}
-                  {item.unitCostCents === null
-                    ? 'sin costo'
-                    : formatPesos(item.quantity * item.unitCostCents)}
+                  {formatPesos(item.unitPriceCents)} c/u
                 </p>
               </div>
             </div>
+            <OrderItemCost
+              canEdit={canEditCosts}
+              currentProductCostCents={item.currentProductCostCents}
+              itemId={item.id}
+              orderId={orderId}
+              quantity={item.quantity}
+              unitCostCents={item.unitCostCents}
+            />
             {details.length > 0 ? (
               <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
                 {details.map((detail) => (

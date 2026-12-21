@@ -24,7 +24,7 @@ const baseForm = {
   contactPhone: '771 123 4567',
   customerId: '',
   deliveryDate: '2026-12-24',
-  deliveryTime: '4 pm',
+  deliveryTime: '16:30',
   discount: '',
   fulfillment: 'pickup',
   items: JSON.stringify([{ productId: 'mini-brownies-16', quantity: 2 }]),
@@ -305,6 +305,30 @@ describe('updateOrderFormSchema', () => {
     expect(parsed.customerId).toBeNull()
     expect('status' in parsed).toBe(false)
   })
+
+  it('accepts a 24-hour delivery time and turns blank into null', () => {
+    expect(updateOrderFormSchema.parse(baseForm).deliveryTime).toBe('16:30')
+    expect(
+      updateOrderFormSchema.parse({ ...baseForm, deliveryTime: '09:05' })
+        .deliveryTime
+    ).toBe('09:05')
+    expect(
+      updateOrderFormSchema.parse({ ...baseForm, deliveryTime: '' })
+        .deliveryTime
+    ).toBeNull()
+  })
+
+  it.each(['4 pm', '24:00', '7:30', '12:60', 'tarde'])(
+    'rejects the delivery time %s',
+    (deliveryTime) => {
+      const parsed = updateOrderFormSchema.safeParse({
+        ...baseForm,
+        deliveryTime,
+      })
+
+      expect(parsed.success).toBe(false)
+    }
+  )
 })
 
 describe('paymentFormSchema', () => {

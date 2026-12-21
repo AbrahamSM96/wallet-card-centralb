@@ -14,9 +14,11 @@ import type { Order, OrderItem, OrderPayment } from '@/domain/orders/types'
 import type {
   OrderCustomerOption,
   OrderDetail,
+  OrderDetailItem,
   OrderListRow,
 } from '@/domain/orders/views'
 import { db } from '@/infrastructure/db/client'
+import { drizzleProductSnapshotProvider } from '@/infrastructure/db/order-product-snapshots'
 import {
   cards,
   customers,
@@ -151,7 +153,7 @@ export async function getOrderDetail(
   const row = rows[0]
   if (!row) return null
 
-  const [items, payments, customerRows] = await Promise.all([
+  const [rawItems, payments, customerRows] = await Promise.all([
     db
       .select()
       .from(orderItems)
@@ -183,6 +185,18 @@ export async function getOrderDetail(
   ])
 
   const { order } = row
+  // The resolved cost (recipe or manual), same source as new-order snapshots.
+  const snapshots = await drizzleProductSnapshotProvider.getSnapshots([
+    ...new Set(
+      rawItems.flatMap((item) => (item.productId ? [item.productId] : []))
+    ),
+  ])
+  const items = rawItems.map((item): OrderDetailItem => ({
+    ...item,
+    currentProductCostCents: item.productId
+      ? (snapshots.get(item.productId)?.costCents ?? null)
+      : null,
+  }))
   return {
     customer: customerRows[0] ?? null,
     editable: isEditable(order.status),

@@ -3,6 +3,7 @@
 import {
   createOrderFormSchema,
   type OrderFormState,
+  orderItemCostSchema,
   orderNotesSchema,
   orderStatusSchema,
   paymentFormSchema,
@@ -184,6 +185,39 @@ export async function updateOrderNotesAction(
   }
   revalidateOrderPaths(orderId.data, null)
   return { success: 'Notas guardadas.' }
+}
+
+/**
+ * Corrects the saved unit cost of one order line.
+ *
+ * @param _previousState - Previous React action state.
+ * @param formData - `orderId`, `itemId` and `cost` in pesos (blank clears it).
+ */
+export async function updateOrderItemCostAction(
+  _previousState: OrderFormState,
+  formData: FormData
+): Promise<OrderFormState> {
+  const admin = await requireAdmin()
+  const orderId = idSchema.safeParse(formData.get('orderId'))
+  const itemId = idSchema.safeParse(formData.get('itemId'))
+  if (!orderId.success || !itemId.success) {
+    return { error: 'El producto no es válido.' }
+  }
+  const cost = orderItemCostSchema.safeParse(text(formData, 'cost'))
+  if (!cost.success) return { error: firstIssue(cost.error) }
+
+  try {
+    await orderService.updateItemCost({
+      adminId: admin.id,
+      itemId: itemId.data,
+      orderId: orderId.data,
+      unitCostCents: cost.data,
+    })
+  } catch (error) {
+    return { error: toSpanishOrderError(error) }
+  }
+  revalidateOrderPaths(orderId.data, null)
+  return { success: 'Costo guardado.' }
 }
 
 /**

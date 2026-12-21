@@ -5,9 +5,10 @@ const ORDER_ERROR_MESSAGES: Record<OrderErrorCode, string> = {
   CUSTOMER_NOT_FOUND: 'No encontramos al cliente.',
   DISCOUNT_EXCEEDS_SUBTOTAL: 'El descuento no puede ser mayor al subtotal.',
   INVALID_TRANSITION: 'Ese cambio de estado no está permitido.',
+  ITEM_NOT_FOUND: 'No encontramos el producto en el pedido.',
   NO_ACTIVE_CARD:
     'Este pedido no tiene un cliente con tarjeta activa, no se puede sellar.',
-  ORDER_CANCELLED: 'El pedido está cancelado y ya no admite pagos.',
+  ORDER_CANCELLED: 'El pedido está cancelado y ya no admite pagos ni costos.',
   ORDER_NOT_EDITABLE:
     'Solo se pueden editar cotizaciones y pedidos confirmados.',
   ORDER_NOT_FOUND: 'No encontramos el pedido.',

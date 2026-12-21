@@ -118,6 +118,21 @@ const optionalPesosSchema = z.preprocess(
     .transform((value) => (value === '' ? null : value))
 )
 
+const DELIVERY_TIME_MESSAGE = 'La hora de entrega no es válida.'
+
+/** Optional 24-hour 'HH:MM' delivery time where blank means null. */
+export const deliveryTimeSchema = z.preprocess(
+  (value) => (value === null || value === undefined ? '' : value),
+  z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(value),
+      DELIVERY_TIME_MESSAGE
+    )
+    .transform((value) => (value === '' ? null : value))
+) as z.ZodType<string | null>
+
 /**
  * Builds a trimmed optional text field where blank means null.
  *
@@ -249,7 +264,7 @@ const orderBaseShape = {
     z.uuid('El cliente no es válido.').optional()
   ),
   deliveryDate: dateSchema,
-  deliveryTime: optionalText(40),
+  deliveryTime: deliveryTimeSchema,
   discount: optionalPesosSchema,
   fulfillment: z.enum(ORDER_FULFILLMENTS, 'Elige el tipo de entrega.'),
   items: itemsJsonSchema,
@@ -400,6 +415,9 @@ export const paymentFormSchema = z
 export const orderStatusSchema = z.enum(ORDER_STATUSES)
 
 export const orderNotesSchema = optionalText(2000)
+
+/** Unit cost typed in pesos; blank means null (no cost). */
+export const orderItemCostSchema = optionalPesosSchema
 
 /**
  * Computes subtotal, total, cost, profit and balance of an order.

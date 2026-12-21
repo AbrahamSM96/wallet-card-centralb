@@ -62,7 +62,11 @@ export function OrderDetailTemplate({
             <OrderSummaryCard customer={detail.customer} order={order} />
           </OrderFormSection>
           <OrderFormSection title="Productos">
-            <OrderLinesTable items={order.items} />
+            <OrderLinesTable
+              canEditCosts={order.status !== 'cancelled'}
+              items={order.items}
+              orderId={order.id}
+            />
           </OrderFormSection>
           <OrderFormSection title="Pagos">
             <OrderPaymentsSection

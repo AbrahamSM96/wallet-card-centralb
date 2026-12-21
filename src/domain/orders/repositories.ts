@@ -51,6 +51,12 @@ export interface OrderRepository {
   nextOrderNumber(): Promise<string>
   replaceItems(orderId: string, items: NewOrderItem[]): Promise<void>
   update(orderId: string, patch: OrderPatch): Promise<void>
+  /** Returns false when the line does not belong to the order. */
+  updateItemCost(
+    orderId: string,
+    itemId: string,
+    unitCostCents: number | null
+  ): Promise<boolean>
 }
 
 export type NewDraftCustomer = {

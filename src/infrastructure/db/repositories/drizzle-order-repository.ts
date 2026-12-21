@@ -158,6 +158,27 @@ export class DrizzleOrderRepository implements OrderRepository {
   }
 
   /**
+   * Sets the saved unit cost of one line.
+   *
+   * @param orderId - Order identifier.
+   * @param itemId - Line identifier.
+   * @param unitCostCents - New unit cost, or null to clear it.
+   * @returns False when the line does not belong to the order.
+   */
+  async updateItemCost(
+    orderId: string,
+    itemId: string,
+    unitCostCents: number | null
+  ): Promise<boolean> {
+    const rows = await this.#database
+      .update(orderItems)
+      .set({ unitCostCents })
+      .where(and(eq(orderItems.id, itemId), eq(orderItems.orderId, orderId)))
+      .returning({ id: orderItems.id })
+    return rows.length > 0
+  }
+
+  /**
    * Updates order columns.
    *
    * @param orderId - Order identifier.
