@@ -53,6 +53,7 @@ export default async function CalendarPage({
   return (
     <CalendarTemplate
       busyDays={listBusyDays(month, orders, today)}
+      currentMonth={today.slice(0, 7)}
       month={month}
       overdue={overdue}
       syncStatus={syncStatus}

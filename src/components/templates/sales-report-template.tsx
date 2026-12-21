@@ -45,8 +45,10 @@ export function SalesReportTemplate({
       <div className="space-y-6 border-t border-cacao/20 pt-6">
         <MonthSelector
           label={monthLabel}
+          month={report.month}
           nextMonth={nextMonth}
           previousMonth={addMonths(report.month, -1)}
+          todayMonth={currentMonth}
         />
         <SalesSummaryGroup
           emptyMessage={`Sin pedidos confirmados o entregados en ${monthLabel}.`}

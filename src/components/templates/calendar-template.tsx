@@ -15,6 +15,8 @@ import Link from 'next/link'
 
 type CalendarTemplateProps = {
   busyDays: CalendarDay[]
+  /** Current month key (YYYY-MM), for the "Hoy" link. */
+  currentMonth: string
   month: string
   /** Confirmed orders past their delivery date, from any month. */
   overdue: CalendarOrder[]
@@ -27,6 +29,7 @@ type CalendarTemplateProps = {
  *
  * @param props - Calendar data for the selected month.
  * @param props.busyDays - Days with orders, for the small-screen list.
+ * @param props.currentMonth - Current month key (YYYY-MM).
  * @param props.month - Selected month key (YYYY-MM).
  * @param props.overdue - Overdue confirmed orders from any month.
  * @param props.syncStatus - Google Calendar sync state.
@@ -34,6 +37,7 @@ type CalendarTemplateProps = {
  */
 export function CalendarTemplate({
   busyDays,
+  currentMonth,
   month,
   overdue,
   syncStatus,
@@ -74,9 +78,11 @@ export function CalendarTemplate({
       <MonthSelector
         basePath="/admin/calendario"
         label={formatMonthLabel(month)}
+        month={month}
         navLabel="Mes del calendario"
         nextMonth={addMonths(month, 1)}
         previousMonth={addMonths(month, -1)}
+        todayMonth={currentMonth}
       />
       <CalendarMonthGrid weeks={weeks} />
       <CalendarDayList days={busyDays} />

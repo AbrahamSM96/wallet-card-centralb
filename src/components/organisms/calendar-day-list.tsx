@@ -1,7 +1,5 @@
-import { CalendarOrderChip } from '@/components/molecules/calendar-order-chip'
+import { CalendarDaySection } from '@/components/molecules/calendar-day-section'
 import type { CalendarDay } from '@/domain/orders/calendar-view'
-import { formatDeliveryDate } from '@/lib/order-dates'
-import { cn } from '@/lib/utils'
 
 type CalendarDayListProps = {
   days: CalendarDay[]
@@ -9,6 +7,9 @@ type CalendarDayListProps = {
 
 /**
  * Lists the days of the month that have orders, for small screens.
+ *
+ * Today and the coming days come first; past days fold into a disclosure
+ * so the owner does not scroll through finished deliveries to find today's.
  *
  * @param props - Days with at least one order.
  * @param props.days - Busy days in date order.
@@ -19,36 +20,40 @@ export function CalendarDayList({
   if (days.length === 0) {
     return (
       <p className="rounded-[20px] border border-cacao/20 bg-white p-4 text-sm text-cacao md:hidden">
-        No hay pedidos confirmados este mes.
+        No hay entregas este mes.
       </p>
     )
   }
+
+  const upcoming = days.filter((day) => !day.isPast)
+  const past = days.filter((day) => day.isPast)
+
   return (
     <div className="space-y-4 md:hidden">
-      {days.map((day) => (
-        <section
-          className={cn(
-            'space-y-2 rounded-[20px] border border-cacao/20 bg-white p-3',
-            day.isToday && 'border-caramelo ring-2 ring-caramelo'
-          )}
-          key={day.date}
-        >
-          <h2 className="text-sm font-semibold capitalize">
-            {formatDeliveryDate(day.date)}
-            {day.isToday ? ' · hoy' : ''}
-          </h2>
-          <div className="space-y-2">
-            {day.orders.map((order) => (
-              <CalendarOrderChip
-                key={order.id}
-                layout="full"
-                order={order}
-                overdue={day.isPast && order.status === 'confirmed'}
-              />
+      {upcoming.length > 0 ? (
+        <div className="space-y-3">
+          <h2 className="text-base font-semibold">Próximas entregas</h2>
+          {upcoming.map((day) => (
+            <CalendarDaySection day={day} key={day.date} />
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-[20px] border border-cacao/20 bg-white p-4 text-sm text-cacao">
+          No hay más entregas este mes.
+        </p>
+      )}
+      {past.length > 0 ? (
+        <details className="space-y-3" open={upcoming.length === 0}>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-base font-semibold">
+            Días anteriores ({past.length})
+          </summary>
+          <div className="mt-3 space-y-3">
+            {past.map((day) => (
+              <CalendarDaySection day={day} key={day.date} />
             ))}
           </div>
-        </section>
-      ))}
+        </details>
+      ) : null}
     </div>
   )
 }

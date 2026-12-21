@@ -337,7 +337,9 @@ export function linesWithoutCost(lines: OrderDraftLine[]): MissingCostLines {
     ) {
       return
     }
-    missing[line.kind].push(line.name.trim() || `Renglón ${index + 1}`)
+    missing[line.kind].push(
+      line.name.trim() || `Producto ${index + 1} (sin nombre)`
+    )
   })
   return missing
 }

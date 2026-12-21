@@ -8,6 +8,10 @@ type MonthSelectorProps = {
   /** Next month key, or null when the selected month is the current one. */
   nextMonth: string | null
   previousMonth: string
+  /** Current month key; a "Hoy" link shows while another month is open. */
+  todayMonth?: string
+  /** Selected month key, compared with `todayMonth`. */
+  month?: string
   /** Accessible name of the navigation; defaults to the report wording. */
   navLabel?: string
 }
@@ -24,13 +28,17 @@ const LINK_CLASSES =
  * @param props.navLabel - Accessible name of the navigation.
  * @param props.nextMonth - Next month key, or null at the current month.
  * @param props.previousMonth - Previous month key.
+ * @param props.todayMonth - Current month key, for the "Hoy" link.
+ * @param props.month - Selected month key.
  */
 export function MonthSelector({
   basePath = '/admin/reportes',
   label,
+  month,
   navLabel = 'Mes del reporte',
   nextMonth,
   previousMonth,
+  todayMonth,
 }: MonthSelectorProps): React.JSX.Element {
   return (
     <nav
@@ -67,6 +75,11 @@ export function MonthSelector({
           <span aria-hidden="true">→</span>
         </span>
       )}
+      {todayMonth && month && month !== todayMonth ? (
+        <Link className={LINK_CLASSES} href={`${basePath}?mes=${todayMonth}`}>
+          Hoy
+        </Link>
+      ) : null}
     </nav>
   )
 }

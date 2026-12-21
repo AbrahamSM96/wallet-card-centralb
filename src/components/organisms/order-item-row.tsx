@@ -153,7 +153,7 @@ export function OrderItemRow({
             onChange={(event) =>
               onChange({ ...line, cost: event.currentTarget.value })
             }
-            placeholder="Sin costo: la ganancia quedará incompleta"
+            placeholder="0.00"
             step="0.01"
             type="number"
             value={line.cost}

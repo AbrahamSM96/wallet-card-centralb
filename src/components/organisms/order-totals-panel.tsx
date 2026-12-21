@@ -57,7 +57,7 @@ export function OrderTotalsPanel({
           <dt className="text-cacao">Ganancia</dt>
           <dd className="text-right">
             {totals.profitCents === null ? (
-              <Badge tone="amber">Ganancia incompleta</Badge>
+              <Badge tone="amber">Incompleta: falta costo</Badge>
             ) : (
               <span className="text-lg font-semibold tabular-nums">
                 {formatPesos(totals.profitCents)}

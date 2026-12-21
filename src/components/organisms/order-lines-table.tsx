@@ -59,9 +59,7 @@ export function OrderLinesTable({
                   {item.quantity}× {item.name}
                 </p>
                 <p className="text-xs text-cacao">
-                  {item.productId
-                    ? `Catálogo · ${item.productId}`
-                    : 'Personalizado'}
+                  {item.productId ? 'Del catálogo' : 'Personalizado'}
                 </p>
               </div>
               <div className="text-right text-sm tabular-nums">
