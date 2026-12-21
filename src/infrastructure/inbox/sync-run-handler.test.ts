@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { handleSyncClaim, handleSyncFinish } from './sync-request-handler'
+import { handleSyncFinish } from './sync-run-handler'
 
 const SECRET = 's'.repeat(32)
 
@@ -11,36 +11,29 @@ const post = (body: unknown, secret = SECRET): Request =>
     method: 'POST',
   })
 
-describe('handleSyncClaim', () => {
-  it('rejects a wrong secret without claiming', async () => {
-    let claims = 0
-    const response = await handleSyncClaim(post({}, 'x'.repeat(32)), {
-      claim: () => {
-        claims += 1
-        return Promise.resolve(true)
-      },
-      secret: SECRET,
-    })
-    expect(response.status).toBe(401)
-    expect(claims).toBe(0)
-  })
-
-  it('reports whether a request was claimed', async () => {
-    const response = await handleSyncClaim(post({}), {
-      claim: () => Promise.resolve(false),
-      secret: SECRET,
-    })
-    expect(await response.json()).toEqual({ claimed: false })
-  })
-})
-
 describe('handleSyncFinish', () => {
-  it('stores a valid outcome', async () => {
+  it('rejects a wrong secret without recording', async () => {
+    let records = 0
+    const response = await handleSyncFinish(
+      post({ accepted: 1, error: null }, 'x'.repeat(32)),
+      {
+        record: () => {
+          records += 1
+          return Promise.resolve()
+        },
+        secret: SECRET,
+      }
+    )
+    expect(response.status).toBe(401)
+    expect(records).toBe(0)
+  })
+
+  it('records a valid outcome', async () => {
     const outcomes: unknown[] = []
     const response = await handleSyncFinish(
       post({ accepted: 2, error: null }),
       {
-        finish: (_at, outcome) => {
+        record: (_at, outcome) => {
           outcomes.push(outcome)
           return Promise.resolve()
         },
@@ -52,14 +45,14 @@ describe('handleSyncFinish', () => {
   })
 
   it('rejects malformed bodies', async () => {
-    const finish = (): Promise<void> => Promise.resolve()
+    const record = (): Promise<void> => Promise.resolve()
     expect(
-      (await handleSyncFinish(post('{'), { finish, secret: SECRET })).status
+      (await handleSyncFinish(post('{'), { record, secret: SECRET })).status
     ).toBe(400)
     expect(
       (
         await handleSyncFinish(post({ accepted: -1, error: null }), {
-          finish,
+          record,
           secret: SECRET,
         })
       ).status

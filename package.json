@@ -22,7 +22,6 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "bun scripts/seed.ts",
-    "wa:serve": "bun scripts/wa-sync-server.ts",
     "wa:sync": "bun scripts/wa-sync.ts",
     "catalog:import": "bun scripts/catalog-import.ts",
     "orders:link-customers": "bun scripts/orders-link-customers.ts",

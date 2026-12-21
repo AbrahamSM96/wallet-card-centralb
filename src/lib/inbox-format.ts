@@ -2,6 +2,10 @@ import {
   type AiQuotaStatus,
   DAILY_LIMIT_SECONDS,
 } from '@/domain/inbox/ai-quota'
+import {
+  isWhatsAppSyncOverdue,
+  nextWhatsAppSyncAt,
+} from '@/domain/inbox/sync-run'
 import type { IntegrationStatusView } from '@/domain/inbox/views'
 import { formatMexicoDate } from '@/lib/order-dates'
 
@@ -96,7 +100,9 @@ export function formatRelativeTime(date: Date, now: Date): string {
 export type WhatsAppSyncNotice = {
   /** Second line with the last error or the last sync count. */
   detail: string | null
-  /** Headline: "Última sincronización hace 3 min". */
+  /** Expected next automatic run; null when overdue or never synced. */
+  nextSyncAt: Date | null
+  /** Headline: "Última sincronización hace 3 min" or the warning. */
   title: string
   tone: 'ok' | 'warning'
 }
@@ -104,8 +110,8 @@ export type WhatsAppSyncNotice = {
 /**
  * Builds the sync headline for the inbox status strip.
  *
- * Syncs only run when someone presses the button, so an old sync is not a
- * warning; only a reader error is.
+ * The Mac syncs every `WHATSAPP_SYNC_INTERVAL_MINUTES`; a run later than
+ * that plus the grace period, a reader error, or no run at all is a warning.
  *
  * @param sync - Reader status from the database, or null when it never ran.
  * @param now - Current instant.
@@ -116,16 +122,29 @@ export function describeWhatsAppSync(
 ): WhatsAppSyncNotice {
   if (!sync?.lastSyncAt) {
     return {
-      detail: 'Pulsa "Sincronizar WhatsApp" con la Mac encendida.',
-      title: 'WhatsApp todavía no se ha sincronizado',
-      tone: 'ok',
+      detail: 'Todavía no se han recibido mensajes desde la Mac.',
+      nextSyncAt: null,
+      title: 'La Mac no está sincronizando',
+      tone: 'warning',
     }
   }
 
-  const title = `Última sincronización ${formatRelativeTime(sync.lastSyncAt, now)}`
+  const ago = formatRelativeTime(sync.lastSyncAt, now)
+  const nextSyncAt = nextWhatsAppSyncAt(sync.lastSyncAt)
+  if (isWhatsAppSyncOverdue(nextSyncAt, now)) {
+    return {
+      detail: `Última sincronización ${ago}. Revisa que la Mac esté encendida y despierta.`,
+      nextSyncAt: null,
+      title: 'La sincronización automática está atrasada',
+      tone: 'warning',
+    }
+  }
+
+  const title = `Última sincronización ${ago}`
   if (sync.lastError) {
     return {
       detail: `Último error del lector: ${sync.lastError}`,
+      nextSyncAt,
       title,
       tone: 'warning',
     }
@@ -135,9 +154,22 @@ export function describeWhatsAppSync(
       sync.lastSyncCount === 1
         ? '1 mensaje nuevo.'
         : `${sync.lastSyncCount} mensajes nuevos.`,
+    nextSyncAt,
     title,
     tone: 'ok',
   }
+}
+
+/**
+ * Countdown line for the next automatic sync.
+ *
+ * @param nextSyncAt - Expected next run.
+ * @param now - Current instant.
+ */
+export function formatSyncCountdown(nextSyncAt: Date, now: Date): string {
+  const remaining = nextSyncAt.getTime() - now.getTime()
+  if (remaining <= 0) return 'La Mac sincronizará en cualquier momento.'
+  return `Próxima sincronización automática en ${formatWaitDuration(remaining)}.`
 }
 
 /** Remaining AI analyses at or below this count raise a warning. */

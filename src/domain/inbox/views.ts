@@ -84,10 +84,6 @@ export type IntegrationStatusView = {
     lastError: string | null
     lastSyncAt: Date | null
     lastSyncCount: number
-    /** Pending panel request not yet claimed by the Mac. */
-    requestedAt: Date | null
-    /** Sync claimed by the Mac and still running. */
-    startedAt: Date | null
   } | null
 }
 

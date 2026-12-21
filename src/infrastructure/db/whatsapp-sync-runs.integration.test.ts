@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const integrationTest = process.env.DATABASE_URL ? it : it.skip
 
-describe('whatsapp sync requests integration', () => {
+describe('whatsapp sync runs integration', () => {
   // The status row is a singleton shared with local dev: restore it after.
   let saved: Record<string, unknown> | undefined
 
@@ -32,33 +32,30 @@ describe('whatsapp sync requests integration', () => {
     }
   })
 
-  integrationTest('requests, claims once and finishes a sync', async () => {
-    const { claimWhatsAppSync, finishWhatsAppSync, requestWhatsAppSync } =
-      await import('./whatsapp-sync-requests')
+  integrationTest('records every run, even without the row', async () => {
+    const { db } = await import('./client')
+    const { integrationStatus } = await import('./schema')
+    const { recordWhatsAppSyncRun } = await import('./whatsapp-sync-runs')
     const { getIntegrationStatus } = await import('./inbox')
 
-    const requestedAt = new Date('2026-12-15T18:00:00.000Z')
-    await requestWhatsAppSync(requestedAt)
-    let status = (await getIntegrationStatus()).whatsappSync
-    expect(status?.requestedAt).toEqual(requestedAt)
-    expect(status?.startedAt).toBeNull()
+    await db
+      .delete(integrationStatus)
+      .where(eq(integrationStatus.key, 'whatsapp_sync'))
 
-    const startedAt = new Date('2026-12-15T18:01:00.000Z')
-    expect(await claimWhatsAppSync(startedAt)).toBe(true)
-    expect(await claimWhatsAppSync(startedAt)).toBe(false)
-    status = (await getIntegrationStatus()).whatsappSync
-    expect(status?.requestedAt).toBeNull()
-    expect(status?.startedAt).toEqual(startedAt)
-
-    const finishedAt = new Date('2026-12-15T18:02:00.000Z')
-    await finishWhatsAppSync(finishedAt, { accepted: 4, error: null })
-    status = (await getIntegrationStatus()).whatsappSync
-    expect(status).toMatchObject({
+    const first = new Date('2026-12-15T18:00:00.000Z')
+    await recordWhatsAppSyncRun(first, { accepted: 4, error: null })
+    expect((await getIntegrationStatus()).whatsappSync).toEqual({
       lastError: null,
-      lastSyncAt: finishedAt,
+      lastSyncAt: first,
       lastSyncCount: 4,
-      requestedAt: null,
-      startedAt: null,
+    })
+
+    const second = new Date('2026-12-15T22:00:00.000Z')
+    await recordWhatsAppSyncRun(second, { accepted: 0, error: 'Sin acceso' })
+    expect((await getIntegrationStatus()).whatsappSync).toEqual({
+      lastError: 'Sin acceso',
+      lastSyncAt: second,
+      lastSyncCount: 0,
     })
   })
 })

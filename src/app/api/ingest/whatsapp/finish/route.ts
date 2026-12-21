@@ -1,17 +1,17 @@
 import { env } from '@/config/env'
-import { finishWhatsAppSync } from '@/infrastructure/db/whatsapp-sync-requests'
-import { handleSyncFinish } from '@/infrastructure/inbox/sync-request-handler'
+import { recordWhatsAppSyncRun } from '@/infrastructure/db/whatsapp-sync-runs'
+import { handleSyncFinish } from '@/infrastructure/inbox/sync-run-handler'
 
 export const runtime = 'nodejs'
 
 /**
- * Lets the Mac reader report how a requested sync ended.
+ * Lets the Mac reader report how each run ended.
  *
  * @param request - Authenticated request carrying the outcome.
  */
 export async function POST(request: Request): Promise<Response> {
   return handleSyncFinish(request, {
-    finish: finishWhatsAppSync,
+    record: recordWhatsAppSyncRun,
     secret: env.INGEST_SECRET,
   })
 }

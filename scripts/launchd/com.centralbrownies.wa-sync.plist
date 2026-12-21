@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  WhatsApp for Mac reader, on demand. Keeps `bun run wa:serve` listening on
-  127.0.0.1:4789; the CRM calls it through the tunnel when someone presses
-  "Sincronizar WhatsApp". It never polls.
+  WhatsApp for Mac reader, every 4 hours.
   Before installing, replace __BUN_PATH__ (output of `which bun`),
   __PROJECT_DIR__ (repo path), __HOME__ (your home folder), __WA_SYNC_URL__
-  (production URL), __INGEST_SECRET__ and __WA_MAC_SECRET__ (the ones set
-  in Vercel).
+  (production URL) and __INGEST_SECRET__ (the one set in Vercel).
   See docs/handoff/phase-18a.md.
 -->
 <plist version="1.0">
@@ -18,7 +15,7 @@
     <array>
       <string>__BUN_PATH__</string>
       <string>run</string>
-      <string>wa:serve</string>
+      <string>wa:sync</string>
     </array>
     <!--
       Production target. Bun never overrides variables that already exist,
@@ -30,15 +27,12 @@
       <string>__WA_SYNC_URL__</string>
       <key>INGEST_SECRET</key>
       <string>__INGEST_SECRET__</string>
-      <key>WA_MAC_SECRET</key>
-      <string>__WA_MAC_SECRET__</string>
     </dict>
     <key>WorkingDirectory</key>
     <string>__PROJECT_DIR__</string>
+    <key>StartInterval</key>
+    <integer>14400</integer>
     <key>RunAtLoad</key>
-    <true/>
-    <!-- Restart the listener if it crashes. -->
-    <key>KeepAlive</key>
     <true/>
     <key>StandardOutPath</key>
     <string>__HOME__/Library/Logs/central-brownies-wa-sync.log</string>

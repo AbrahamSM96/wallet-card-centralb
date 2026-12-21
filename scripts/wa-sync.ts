@@ -31,19 +31,16 @@ const MAX_ATTEMPTS = 3
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
-const ifRequested = args.includes('--if-requested')
 const sinceIndex = args.indexOf('--since')
 const since = sinceIndex === -1 ? undefined : args[sinceIndex + 1]
 const unknownFlag = args.find(
   (argument, index) =>
     argument.startsWith('--') &&
     argument !== '--dry-run' &&
-    argument !== '--if-requested' &&
     argument !== '--since' &&
     !(index === sinceIndex + 1)
 )
 
-let claimed = false
 let newMessages = 0
 let failure: string | null = null
 try {
@@ -51,18 +48,15 @@ try {
   if (since !== undefined && !isIsoDate(since)) {
     throw new Error('Uso: --since YYYY-MM-DD')
   }
-  if (ifRequested && dryRun) {
-    throw new Error('--if-requested no se combina con --dry-run.')
-  }
-  // Without a request from the panel, exit quietly: launchd retries later.
-  if (ifRequested) claimed = await claimRequest()
-  if (!ifRequested || claimed) newMessages = await syncOnce()
+  newMessages = await syncOnce()
 } catch (error) {
   failure = error instanceof Error ? error.message : 'Error desconocido'
   process.stderr.write(`${failure}\n`)
   process.exitCode = 1
 } finally {
-  if (claimed) await reportFinish(newMessages, failure)
+  // Every real run is reported, even without new messages, so the panel
+  // countdown to the next automatic sync starts from this run.
+  if (!dryRun) await reportFinish(newMessages, failure)
 }
 
 /**
@@ -269,23 +263,9 @@ function serverConfig(): { secret: string; url: string } {
   return { secret, url: url.replace(/\/+$/, '') }
 }
 
-/** Claims a sync requested from the panel; false when none is pending. */
-async function claimRequest(): Promise<boolean> {
-  const { secret, url } = serverConfig()
-  const response = await fetch(`${url}/api/ingest/whatsapp/claim`, {
-    headers: { Authorization: `Bearer ${secret}` },
-    method: 'POST',
-  })
-  if (!response.ok) {
-    throw new Error(`El servidor respondió ${response.status} al reclamar.`)
-  }
-  const body = (await response.json()) as { claimed?: boolean }
-  return body.claimed === true
-}
-
 /**
- * Tells the panel how the claimed sync ended. Failures are only logged: the
- * panel marks a run as stuck after a while anyway.
+ * Tells the panel how this run ended. Failures are only logged: the panel
+ * flags an overdue sync on its own.
  *
  * @param accepted - Messages the server accepted as new.
  * @param error - Reader error, or null on success.

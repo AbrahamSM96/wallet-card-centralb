@@ -1,16 +1,9 @@
 'use server'
 
 import type { AnalysisOutcome } from '@/domain/inbox/inbox-service'
-import { isSyncInFlight, syncRequestState } from '@/domain/inbox/sync-request'
 import type { InboxFormState } from '@/domain/inbox/views'
 import { requireAdmin } from '@/infrastructure/auth/require-admin'
-import { getIntegrationStatus } from '@/infrastructure/db/inbox'
-import {
-  cancelWhatsAppSyncRequest,
-  requestWhatsAppSync,
-} from '@/infrastructure/db/whatsapp-sync-requests'
 import { inboxService, isAiConfigured } from '@/infrastructure/inbox-service'
-import { triggerMacSync } from '@/infrastructure/inbox/mac-sync-trigger'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
@@ -73,37 +66,4 @@ export async function dismissDraftAction(
   }
   revalidatePath('/admin/bandeja')
   return { success: 'Borrador descartado.' }
-}
-
-/**
- * Asks the Mac to sync WhatsApp right now. The request is stored first so
- * the Mac's run can claim it; if the Mac does not answer, it is dropped.
- *
- * @param _previousState - Previous React action state.
- */
-export async function requestWhatsAppSyncAction(
-  _previousState: InboxFormState
-): Promise<InboxFormState> {
-  await requireAdmin()
-  const now = new Date()
-  const { whatsappSync } = await getIntegrationStatus()
-  if (isSyncInFlight(syncRequestState(whatsappSync, now))) {
-    return { error: 'Ya hay una sincronización en curso.' }
-  }
-  await requestWhatsAppSync(now)
-  const trigger = await triggerMacSync()
-  if (trigger === 'unavailable') {
-    await cancelWhatsAppSyncRequest()
-    return {
-      error:
-        'La Mac no respondió. Revisa que esté encendida, despierta y con wa:serve corriendo.',
-    }
-  }
-  if (trigger === 'busy') {
-    await cancelWhatsAppSyncRequest()
-    return { error: 'La Mac ya está sincronizando. Espera a que termine.' }
-  }
-  revalidatePath('/admin/bandeja')
-  // The refreshed status shows the progress, so no success message here.
-  return {}
 }

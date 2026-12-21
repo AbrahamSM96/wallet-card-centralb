@@ -8,6 +8,7 @@ import {
   formatMexicoDayLabel,
   formatMexicoTime,
   formatRelativeTime,
+  formatSyncCountdown,
   formatWaitDuration,
   isLowConfidence,
 } from './inbox-format'
@@ -72,31 +73,41 @@ describe('describeWhatsAppSync', () => {
     lastError: null,
     lastSyncAt: new Date(NOW.getTime() - 3 * 60_000),
     lastSyncCount: 12,
-    requestedAt: null,
-    startedAt: null,
   }
 
-  it('invites a first sync when the reader never ran', () => {
+  it('warns when the reader never ran', () => {
     const notice = describeWhatsAppSync(null, NOW)
-    expect(notice.tone).toBe('ok')
-    expect(notice.title).toBe('WhatsApp todavía no se ha sincronizado')
+    expect(notice.tone).toBe('warning')
+    expect(notice.title).toBe('La Mac no está sincronizando')
+    expect(notice.nextSyncAt).toBeNull()
   })
 
-  it('shows the age and count of the last sync as ok', () => {
+  it('shows the last sync and when the next one is due', () => {
     expect(describeWhatsAppSync(sync, NOW)).toEqual({
       detail: '12 mensajes nuevos.',
+      nextSyncAt: new Date(sync.lastSyncAt.getTime() + 240 * 60_000),
       title: 'Última sincronización hace 3 min',
       tone: 'ok',
     })
   })
 
-  it('does not warn about an old sync, since syncs are on demand', () => {
+  it('stays ok within the grace period after the expected run', () => {
+    const notice = describeWhatsAppSync(
+      { ...sync, lastSyncAt: new Date(NOW.getTime() - 250 * 60_000) },
+      NOW
+    )
+    expect(notice.tone).toBe('ok')
+  })
+
+  it('warns when the automatic sync is overdue', () => {
     const notice = describeWhatsAppSync(
       { ...sync, lastSyncAt: new Date(NOW.getTime() - 5 * 3_600_000) },
       NOW
     )
-    expect(notice.tone).toBe('ok')
-    expect(notice.title).toBe('Última sincronización hace 5 h')
+    expect(notice.tone).toBe('warning')
+    expect(notice.title).toBe('La sincronización automática está atrasada')
+    expect(notice.detail).toContain('hace 5 h')
+    expect(notice.nextSyncAt).toBeNull()
   })
 
   it('surfaces the last reader error as a warning', () => {
@@ -106,6 +117,18 @@ describe('describeWhatsAppSync', () => {
     )
     expect(notice.tone).toBe('warning')
     expect(notice.detail).toContain('No pude leer ChatStorage.sqlite')
+  })
+})
+
+describe('formatSyncCountdown', () => {
+  it('counts down to the next run, then says it is imminent', () => {
+    const next = new Date(NOW.getTime() + (2 * 60 + 13) * 60_000)
+    expect(formatSyncCountdown(next, NOW)).toBe(
+      'Próxima sincronización automática en 2 h 13 min.'
+    )
+    expect(formatSyncCountdown(NOW, NOW)).toBe(
+      'La Mac sincronizará en cualquier momento.'
+    )
   })
 })
 
