@@ -4,6 +4,12 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.10.1](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.10.0...v0.10.1) (2026-12-22)
+
+### Correcciones
+
+* update mock for linkOrphanOrders and adjust registration response structure ([af7cb5d](https://github.com/AbrahamSM96/wallet-card-centralb/commit/af7cb5d08124014c39221ba6cce796f12a66f3ad))
+
 ## [0.10.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.9.1...v0.10.0) (2026-12-22)
 
 ### Nuevo
