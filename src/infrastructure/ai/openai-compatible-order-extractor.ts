@@ -16,8 +16,11 @@ import type { LoyaltyLogger } from '@/domain/loyalty/wallet-provider'
 import { z } from 'zod'
 
 const TIMEOUT_MS = 30_000
-/** Output cap: the JSON answer is short, and it counts toward TPM limits. */
-const MAX_OUTPUT_TOKENS = 1200
+/**
+ * Output cap: the JSON answer is short, and it counts toward TPM and OTPM
+ * limits (Groq rejects any request whose max_tokens exceeds the 1000 OTPM).
+ */
+const MAX_OUTPUT_TOKENS = 900
 
 const completionSchema = z.object({
   choices: z

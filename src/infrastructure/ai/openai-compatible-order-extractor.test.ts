@@ -66,7 +66,7 @@ describe('OpenAiCompatibleOrderExtractor', () => {
       unknown
     >
     expect(body).toMatchObject({
-      max_tokens: 1200,
+      max_tokens: 900,
       model: 'm',
       response_format: { type: 'json_object' },
       temperature: 0,

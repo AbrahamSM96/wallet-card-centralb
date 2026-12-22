@@ -65,7 +65,7 @@ export const ANALYSIS_BACKOFF_MINUTES = 15
 
 /**
  * Input tokens per request (system prompt, catalog, draft and transcript).
- * With the 1200 output tokens it stays under a 6000 tokens-per-minute plan;
+ * With the 900 output tokens it stays under a 6000 tokens-per-minute plan;
  * larger requests are rejected by the provider with a 413.
  */
 export const ANALYSIS_INPUT_TOKEN_BUDGET = 4500
