@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  WhatsApp for Mac reader, every 4 hours.
+  WhatsApp for Mac reader at 0, 4, 8, 12, 16 and 20 h local time.
+  StartCalendarInterval (not StartInterval) so a run missed while the Mac
+  sleeps fires on wake; StartInterval stops counting during sleep.
   Before installing, replace __BUN_PATH__ (output of `which bun`),
   __PROJECT_DIR__ (repo path), __HOME__ (your home folder), __WA_SYNC_URL__
   (production URL) and __INGEST_SECRET__ (the one set in Vercel).
@@ -30,8 +32,45 @@
     </dict>
     <key>WorkingDirectory</key>
     <string>__PROJECT_DIR__</string>
-    <key>StartInterval</key>
-    <integer>14400</integer>
+    <key>StartCalendarInterval</key>
+    <array>
+      <dict>
+        <key>Hour</key>
+        <integer>0</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+      </dict>
+      <dict>
+        <key>Hour</key>
+        <integer>4</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+      </dict>
+      <dict>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+      </dict>
+      <dict>
+        <key>Hour</key>
+        <integer>12</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+      </dict>
+      <dict>
+        <key>Hour</key>
+        <integer>16</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+      </dict>
+      <dict>
+        <key>Hour</key>
+        <integer>20</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+      </dict>
+    </array>
     <key>RunAtLoad</key>
     <true/>
     <key>StandardOutPath</key>

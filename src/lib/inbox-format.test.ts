@@ -85,7 +85,8 @@ describe('describeWhatsAppSync', () => {
   it('shows the last sync and when the next one is due', () => {
     expect(describeWhatsAppSync(sync, NOW)).toEqual({
       detail: '12 mensajes nuevos.',
-      nextSyncAt: new Date(sync.lastSyncAt.getTime() + 240 * 60_000),
+      // 11:57 in Mexico City -> next scheduled run at 12:00
+      nextSyncAt: NOW,
       title: 'Última sincronización hace 3 min',
       tone: 'ok',
     })
@@ -93,8 +94,8 @@ describe('describeWhatsAppSync', () => {
 
   it('stays ok within the grace period after the expected run', () => {
     const notice = describeWhatsAppSync(
-      { ...sync, lastSyncAt: new Date(NOW.getTime() - 250 * 60_000) },
-      NOW
+      { ...sync, lastSyncAt: new Date(NOW.getTime() - 230 * 60_000) },
+      new Date(NOW.getTime() + 10 * 60_000)
     )
     expect(notice.tone).toBe('ok')
   })

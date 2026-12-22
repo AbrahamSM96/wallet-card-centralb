@@ -110,8 +110,8 @@ export type WhatsAppSyncNotice = {
 /**
  * Builds the sync headline for the inbox status strip.
  *
- * The Mac syncs every `WHATSAPP_SYNC_INTERVAL_MINUTES`; a run later than
- * that plus the grace period, a reader error, or no run at all is a warning.
+ * The Mac syncs at fixed clock hours (`nextWhatsAppSyncAt`); a run later than
+ * the next one plus the grace period, a reader error, or no run at all is a warning.
  *
  * @param sync - Reader status from the database, or null when it never ran.
  * @param now - Current instant.

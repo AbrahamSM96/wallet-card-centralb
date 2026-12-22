@@ -12,8 +12,19 @@ const minutesFrom = (base: Date, minutes: number): Date =>
   new Date(base.getTime() + minutes * 60_000)
 
 describe('nextWhatsAppSyncAt', () => {
-  it('expects the next run four hours after the last one', () => {
-    expect(nextWhatsAppSyncAt(NOW)).toEqual(minutesFrom(NOW, 240))
+  it('expects the next scheduled clock hour in Mexico City', () => {
+    // 12:00 in Mexico City -> 16:00
+    expect(nextWhatsAppSyncAt(NOW)).toEqual(
+      new Date('2026-12-15T22:00:00.000Z')
+    )
+    // 22:26 in Mexico City -> 00:00 the next day
+    expect(nextWhatsAppSyncAt(new Date('2026-12-22T04:26:13.500Z'))).toEqual(
+      new Date('2026-12-22T06:00:00.000Z')
+    )
+    // 09:59 in Mexico City -> 12:00
+    expect(nextWhatsAppSyncAt(new Date('2026-12-22T15:59:00.000Z'))).toEqual(
+      new Date('2026-12-22T18:00:00.000Z')
+    )
   })
 })
 
