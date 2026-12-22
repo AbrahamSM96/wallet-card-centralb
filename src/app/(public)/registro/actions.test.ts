@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   getSettings: vi.fn(),
   hasReachedLimit: vi.fn(),
   headers: vi.fn(),
+  linkOrphanOrders: vi.fn(),
   redirect: vi.fn(),
   registerCustomer: vi.fn(),
 }))
@@ -15,6 +16,9 @@ vi.mock('next/headers', () => ({ headers: mocks.headers }))
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }))
 vi.mock('@/infrastructure/auth/login-rate-limiter', () => ({
   publicFormRateLimiter: { consume: mocks.consume },
+}))
+vi.mock('@/infrastructure/db/orders', () => ({
+  linkOrphanOrdersByPhone: mocks.linkOrphanOrders,
 }))
 vi.mock('@/infrastructure/db/public-referrals', () => ({
   getPublicRegistrationSettings: mocks.getSettings,
@@ -46,10 +50,14 @@ beforeEach(() => {
     stampsGoal: 10,
   })
   mocks.hasReachedLimit.mockResolvedValue(false)
+  mocks.linkOrphanOrders.mockResolvedValue(0)
   mocks.headers.mockResolvedValue(
     new Headers({ 'x-forwarded-for': '203.0.113.4, 10.0.0.1' })
   )
-  mocks.registerCustomer.mockResolvedValue({ claimToken: 'claim-secret' })
+  mocks.registerCustomer.mockResolvedValue({
+    card: { customerId: 'customer-1' },
+    claimToken: 'claim-secret',
+  })
 })
 
 describe('registerPublicCustomerAction', () => {
@@ -108,6 +116,10 @@ describe('registerPublicCustomerAction', () => {
         phone: '+527711234567',
         source: 'public',
       })
+    )
+    expect(mocks.linkOrphanOrders).toHaveBeenCalledWith(
+      'customer-1',
+      '+527711234567'
     )
     expect(mocks.redirect).toHaveBeenCalledWith('/c/claim-secret')
   })
