@@ -33,6 +33,16 @@ describe('buildExtractionUserMessage', () => {
     expect(text).not.toContain('NO los repitas')
   })
 
+  it('tells the model to register the newest order when none is resolved', () => {
+    const text = buildExtractionUserMessage({
+      ...base,
+      messages: [message('Hola', '2026-12-15T17:00:00Z')],
+    })
+    expect(text).toContain(
+      'Este chat no tiene pedidos registrados ni descartados: registra el pedido más reciente aunque ya se haya entregado.\n\nConversación:'
+    )
+  })
+
   it('renders resolved drafts, previous and new messages', () => {
     const text = buildExtractionUserMessage({
       ...base,

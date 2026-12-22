@@ -158,7 +158,9 @@ export function buildExtractionUserMessage(input: ExtractionInput): string {
             ? `Mensajes anteriores (ya procesados, solo contexto):\n${formatTranscript(previous)}\n\n`
             : ''
         }Mensajes nuevos:\n${formatTranscript(input.messages)}`
-      : `Conversación:\n${formatTranscript(input.messages)}`
+      : // Without this, the model mistakes an older order in the same chat
+        // for one already registered and skips the newest one.
+        `Este chat no tiene pedidos registrados ni descartados: registra el pedido más reciente aunque ya se haya entregado.\n\nConversación:\n${formatTranscript(input.messages)}`
 
   return `Hoy es ${mexicoCityDate(input.now)} (America/Mexico_City).
 
