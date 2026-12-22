@@ -4,6 +4,12 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.9.1](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.9.0...v0.9.1) (2026-12-22)
+
+### Correcciones
+
+* update token limits to comply with provider restrictions ([51a5bc3](https://github.com/AbrahamSM96/wallet-card-centralb/commit/51a5bc3b38e39f45e746e363af68c6ac4cdc92eb))
+
 ## [0.9.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.8.2...v0.9.0) (2026-12-22)
 
 ### Nuevo
