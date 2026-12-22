@@ -4,6 +4,16 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.9.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.8.2...v0.9.0) (2026-12-22)
+
+### Nuevo
+
+* enhance analysis window handling and error reporting ([b19325e](https://github.com/AbrahamSM96/wallet-card-centralb/commit/b19325e0c02046acf8fe23167ca5156383d9ab04))
+
+### Correcciones
+
+* **sync:** update sync schedule to run at specific clock hours in Mexico City ([57c96f4](https://github.com/AbrahamSM96/wallet-card-centralb/commit/57c96f43f1b2c7cbd34ba3ac0877c2e0cb59a562))
+
 ## [0.8.2](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.8.1...v0.8.2) (2026-12-21)
 
 ### Correcciones
