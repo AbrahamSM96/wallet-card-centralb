@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { OpenAiCompatibleOrderExtractor } from './openai-compatible-order-extractor'
 
 const input = {
-  catalog: [{ id: 'caja', name: 'Caja', priceCents: 10_000 }],
+  catalog: [{ id: 'caja', name: 'Caja' }],
   messages: [
     {
       body: 'hola',
@@ -100,6 +100,36 @@ describe('OpenAiCompatibleOrderExtractor', () => {
     await expect(
       make(() => Promise.reject(new Error('offline'))).extract(input)
     ).rejects.toMatchObject({ code: 'EXTRACTION_FAILED' })
+    await expect(
+      make(() =>
+        Promise.resolve({
+          json: () =>
+            Promise.resolve({
+              error: {
+                message:
+                  'Request too large for model `m` on tokens per minute (TPM): Limit 6000, Requested 7712, please reduce your message size and try again.',
+              },
+            }),
+          ok: false,
+          status: 413,
+        })
+      ).extract(input)
+    ).rejects.toMatchObject({
+      code: 'AI_REQUEST_TOO_LARGE',
+      message: 'AI request too large: requested 7712 of 6000 tokens',
+    })
+    await expect(
+      make(() =>
+        Promise.resolve({
+          json: () => Promise.reject(new Error('not json')),
+          ok: false,
+          status: 413,
+        })
+      ).extract(input)
+    ).rejects.toMatchObject({
+      code: 'AI_REQUEST_TOO_LARGE',
+      message: 'AI request too large: token limit exceeded',
+    })
     await expect(
       make(() =>
         Promise.resolve({

@@ -63,8 +63,16 @@ export const ANALYSIS_MAX_FAILURES = 3
 /** Base backoff in minutes; doubles with every consecutive failure. */
 export const ANALYSIS_BACKOFF_MINUTES = 15
 
-/** Characters of rendered transcript lines shown to the model per analysis. */
-export const ANALYSIS_CHAR_BUDGET = 9000
+/**
+ * Input tokens per request (system prompt, catalog, draft and transcript).
+ * With the 1200 output tokens it stays under a 6000 tokens-per-minute plan;
+ * larger requests are rejected by the provider with a 413.
+ */
+export const ANALYSIS_INPUT_TOKEN_BUDGET = 4500
+/** Characters per token used to estimate prompt size without a tokenizer. */
+export const CHARS_PER_TOKEN = 3
+/** Transcript characters always allowed, whatever the fixed parts cost. */
+export const ANALYSIS_MIN_TRANSCRIPT_CHARS = 1500
 /** Hard cap of messages shown to the model (and fetched from the store). */
 export const ANALYSIS_MAX_MESSAGES = 150
 /** Already processed messages kept as context before the first new one. */
@@ -107,7 +115,6 @@ export type OrderExtraction = {
 export type CatalogEntry = {
   id: string
   name: string
-  priceCents: number
 }
 
 export type InboxMessage = {

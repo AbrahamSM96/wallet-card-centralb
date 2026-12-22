@@ -1,3 +1,4 @@
+import type { InboxErrorCode } from './errors'
 import type { ExtractionInput } from './prompt'
 import type {
   CatalogEntry,
@@ -114,8 +115,12 @@ export interface InboxStore {
   ): Promise<string[]>
   /** Releases claims without touching the watermark or failure state. */
   releaseClaims(ids: string[]): Promise<void>
-  /** Counts a failure, stamps its time and clears the claim. */
-  recordAnalysisFailure(conversationId: string, now: Date): Promise<void>
+  /** Counts a failure, stamps its time and cause, and clears the claim. */
+  recordAnalysisFailure(
+    conversationId: string,
+    now: Date,
+    code: InboxErrorCode
+  ): Promise<void>
   /** Clears claim, request flag and failures; stores the watermark. */
   completeAnalysis(conversationId: string, through: Date): Promise<void>
   /** Returns false when the draft is not pending. */

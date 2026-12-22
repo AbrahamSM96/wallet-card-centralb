@@ -134,6 +134,7 @@ export async function getDraft(id: string): Promise<DraftDetail | null> {
 }
 
 const conversationColumns = {
+  analysisErrorCode: conversations.analysisErrorCode,
   analysisFailures: conversations.analysisFailures,
   analysisRequestedAt: conversations.analysisRequestedAt,
   analyzedThroughAt: conversations.analyzedThroughAt,

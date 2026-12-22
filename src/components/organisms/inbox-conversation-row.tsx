@@ -52,7 +52,11 @@ export function InboxConversationRow({
             <Badge tone="amber">Borrador listo</Badge>
           ) : null}
           {row.analysisFailures > 0 ? (
-            <Badge tone="red">La IA falló al analizar</Badge>
+            <Badge tone="red">
+              {row.analysisErrorCode === 'AI_REQUEST_TOO_LARGE'
+                ? 'Chat muy grande para la IA'
+                : 'La IA falló al analizar'}
+            </Badge>
           ) : null}
         </div>
       ) : null}

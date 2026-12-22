@@ -1,6 +1,7 @@
 import type { AuthEventKind } from '@/domain/auth/login-policy'
 import type { ProductCategory } from '@/domain/catalog/product'
 import type { BaseUnit, PurchaseUnit, SupplyKind } from '@/domain/costing/types'
+import type { InboxErrorCode } from '@/domain/inbox/errors'
 import type {
   ConversationChannel,
   DraftStatus,
@@ -712,6 +713,7 @@ export const conversations = pgTable(
     analysisClaimedUntil: timestamp('analysis_claimed_until', {
       withTimezone: true,
     }),
+    analysisErrorCode: text('analysis_error_code').$type<InboxErrorCode>(),
     analysisFailedAt: timestamp('analysis_failed_at', { withTimezone: true }),
     analysisFailures: integer('analysis_failures').default(0).notNull(),
     analysisRequestedAt: timestamp('analysis_requested_at', {

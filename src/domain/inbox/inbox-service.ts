@@ -3,9 +3,9 @@ import { phoneMatchKey } from '@/domain/orders/phone'
 
 import { selectDueConversations } from './analysis-policy'
 import { selectAnalysisWindow } from './analysis-window'
-import { InboxError } from './errors'
+import { InboxError, type InboxErrorCode } from './errors'
 import type { IngestRequest, IngestResult } from './ingest'
-import { mexicoCityDateTime } from './prompt'
+import { mexicoCityDateTime, transcriptCharBudget } from './prompt'
 import type {
   CatalogLister,
   ConversationUpsert,
@@ -238,7 +238,11 @@ export class InboxService {
         }
         summary.failed += 1
         this.#logger.error('Inbox analysis failed', error)
-        await this.#store.recordAnalysisFailure(conversation.id, now)
+        await this.#store.recordAnalysisFailure(
+          conversation.id,
+          now,
+          failureCode(error)
+        )
       }
     }
     return summary
@@ -286,7 +290,11 @@ export class InboxService {
         throw error
       }
       this.#logger.error('Inbox analysis failed', error)
-      await this.#store.recordAnalysisFailure(conversationId, now)
+      await this.#store.recordAnalysisFailure(
+        conversationId,
+        now,
+        failureCode(error)
+      )
       throw error instanceof InboxError
         ? error
         : new InboxError('EXTRACTION_FAILED', 'Analysis failed')
@@ -386,7 +394,16 @@ export class InboxService {
         !max || draft.messagesThrough > max ? draft.messagesThrough : max,
       null
     )
-    const { fresh, previous } = selectAnalysisWindow(messages, cutoff)
+    const pendingDraft = await this.#store.findPendingExtraction(conversationId)
+    // The transcript gets whatever the token budget leaves after the fixed
+    // parts, so long chats never exceed the provider's per-request limit.
+    const budget = transcriptCharBudget({
+      catalog,
+      now,
+      pendingDraft,
+      resolvedDrafts,
+    })
+    const { fresh, previous } = selectAnalysisWindow(messages, cutoff, budget)
     const firstFresh = fresh[0]
     // Nothing new since the last resolved order: the model has nothing to add.
     if (cutoff && !firstFresh) {
@@ -394,7 +411,6 @@ export class InboxService {
       return 'no_order'
     }
 
-    const pendingDraft = await this.#store.findPendingExtraction(conversationId)
     const extraction = await extractor.extract({
       catalog,
       messages: fresh,
@@ -442,6 +458,15 @@ export class InboxService {
  */
 function isRateLimited(error: unknown): boolean {
   return error instanceof InboxError && error.code === 'AI_RATE_LIMITED'
+}
+
+/**
+ * Code stored as the cause of a failed analysis.
+ *
+ * @param error - Failure thrown while analyzing.
+ */
+function failureCode(error: unknown): InboxErrorCode {
+  return error instanceof InboxError ? error.code : 'EXTRACTION_FAILED'
 }
 
 /**

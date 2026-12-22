@@ -17,7 +17,7 @@ const bodies = (messages: readonly InboxMessage[]): string[] =>
 describe('selectAnalysisWindow', () => {
   it('keeps everything that fits, in chronological order', () => {
     const all = [msg(0, 'a'), msg(1, 'b'), msg(2, 'c')]
-    const window = selectAnalysisWindow(all, null)
+    const window = selectAnalysisWindow(all, null, 9000)
     expect(bodies(window.fresh)).toEqual(['a', 'b', 'c'])
     expect(window.previous).toEqual([])
   })
@@ -29,14 +29,17 @@ describe('selectAnalysisWindow', () => {
     expect(bodies(window.fresh)).toEqual(['c', 'd'])
   })
 
-  it('always keeps the newest message even if it exceeds the budget', () => {
+  it('keeps the newest message even if it exceeds the budget, cut to fit', () => {
+    const budget = formatMessageLine(msg(1, '')).length + 1 + 100
     const window = selectAnalysisWindow(
-      [msg(0, 'a'), msg(1, 'b'.repeat(50))],
+      [msg(0, 'a'), msg(1, 'b'.repeat(500))],
       null,
-      10
+      budget
     )
     expect(window.fresh).toHaveLength(1)
-    expect(window.fresh[0]?.body).toBe('b'.repeat(50))
+    const kept = window.fresh[0] as InboxMessage
+    expect(kept.body).toBe(`${'b'.repeat(99)}…`)
+    expect(formatMessageLine(kept).length + 1).toBe(budget)
   })
 
   it('caps the number of messages', () => {
@@ -68,7 +71,8 @@ describe('selectAnalysisWindow', () => {
     const old = Array.from({ length: 20 }, (_, i) => msg(i, `o${i}`))
     const window = selectAnalysisWindow(
       [...old, msg(30, 'new')],
-      new Date(Date.UTC(2026, 11, 15, 12, 25))
+      new Date(Date.UTC(2026, 11, 15, 12, 25)),
+      9000
     )
     expect(window.previous).toHaveLength(10)
     expect(window.previous.at(-1)?.body).toBe('o19')

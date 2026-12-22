@@ -1,4 +1,5 @@
 import type { AiQuotaStatus } from './ai-quota'
+import type { InboxErrorCode } from './errors'
 import type {
   ConversationChannel,
   DraftStatus,
@@ -40,6 +41,8 @@ export type DraftDetail = DraftRow & {
 }
 
 export type ConversationRow = {
+  /** Cause of the latest failed analysis; null when it never failed. */
+  analysisErrorCode: InboxErrorCode | null
   /** Consecutive AI failures; show "La IA falló al analizar este chat" when > 0. */
   analysisFailures: number
   analyzedThroughAt: Date | null

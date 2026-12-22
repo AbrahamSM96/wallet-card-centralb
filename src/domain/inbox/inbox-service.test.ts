@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { InboxError } from './errors'
+import { InboxError, type InboxErrorCode } from './errors'
 import { buildSourceText, InboxService } from './inbox-service'
 import type { IngestRequest } from './ingest'
 import type { ExtractionInput } from './prompt'
@@ -28,6 +28,7 @@ const at = (minutesAgo: number): Date =>
 
 type FakeConversation = {
   analysisClaimedUntil: Date | null
+  analysisErrorCode: InboxErrorCode | null
   analysisFailedAt: Date | null
   analysisFailures: number
   analysisRequestedAt: Date | null
@@ -117,6 +118,7 @@ class FakeWorld implements InboxIngestRepository, InboxStore, InboxUnitOfWork {
       const existing = this.conversations.get(row.externalId)
       const conversation = existing ?? {
         analysisClaimedUntil: null,
+        analysisErrorCode: null,
         analysisFailedAt: null,
         analysisFailures: 0,
         analysisRequestedAt: null,
@@ -184,9 +186,14 @@ class FakeWorld implements InboxIngestRepository, InboxStore, InboxUnitOfWork {
     return Promise.resolve()
   }
 
-  recordAnalysisFailure(conversationId: string, now: Date): Promise<void> {
+  recordAnalysisFailure(
+    conversationId: string,
+    now: Date,
+    code: InboxErrorCode
+  ): Promise<void> {
     const conversation = this.byId(conversationId)
     conversation.analysisClaimedUntil = null
+    conversation.analysisErrorCode = code
     conversation.analysisFailedAt = now
     conversation.analysisFailures += 1
     return Promise.resolve()
@@ -195,6 +202,7 @@ class FakeWorld implements InboxIngestRepository, InboxStore, InboxUnitOfWork {
   completeAnalysis(conversationId: string, through: Date): Promise<void> {
     const conversation = this.byId(conversationId)
     conversation.analysisClaimedUntil = null
+    conversation.analysisErrorCode = null
     conversation.analysisFailures = 0
     conversation.analysisFailedAt = null
     conversation.analysisRequestedAt = null
@@ -291,6 +299,7 @@ class FakeWorld implements InboxIngestRepository, InboxStore, InboxUnitOfWork {
     )
     if (!found) return Promise.resolve(false)
     found.analysisRequestedAt = now
+    found.analysisErrorCode = null
     found.analysisFailures = 0
     found.analysisFailedAt = null
     return Promise.resolve(true)
@@ -371,8 +380,7 @@ function setup(withAi = true): {
   const errors: unknown[] = []
   const service = new InboxService({
     catalog: {
-      listActive: () =>
-        Promise.resolve([{ id: 'caja', name: 'Caja', priceCents: 10_000 }]),
+      listActive: () => Promise.resolve([{ id: 'caja', name: 'Caja' }]),
     },
     extractor: withAi ? extractor : null,
     logger: { error: (_message, error) => errors.push(error) },
@@ -753,8 +761,24 @@ describe('InboxService.analyzeNow', () => {
     })
     expect(world.byId('conv-1')).toMatchObject({
       analysisClaimedUntil: null,
+      analysisErrorCode: 'EXTRACTION_FAILED',
       analysisFailures: 1,
     })
+  })
+
+  it('stores and rethrows a too-large request as its own cause', async () => {
+    const { extractor, service, world } = setup()
+    await service.ingest(batch())
+    extractor.failWith = new InboxError('AI_REQUEST_TOO_LARGE', 'too big')
+    await expect(service.analyzeNow('conv-1')).rejects.toMatchObject({
+      code: 'AI_REQUEST_TOO_LARGE',
+    })
+    expect(world.byId('conv-1')).toMatchObject({
+      analysisErrorCode: 'AI_REQUEST_TOO_LARGE',
+      analysisFailures: 1,
+    })
+    await service.requestAnalysis('conv-1')
+    expect(world.byId('conv-1').analysisErrorCode).toBeNull()
   })
 
   it('releases the claim on a rate limit without recording a failure', async () => {

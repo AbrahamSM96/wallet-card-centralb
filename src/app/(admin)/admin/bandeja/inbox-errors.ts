@@ -6,6 +6,8 @@ const INBOX_ERROR_MESSAGES: Record<InboxErrorCode, string> = {
   AI_NOT_CONFIGURED: 'La IA no está configurada.',
   AI_RATE_LIMITED:
     'La IA llegó a su límite por minuto. Intenta de nuevo en un minuto.',
+  AI_REQUEST_TOO_LARGE:
+    'Esta conversación es muy grande para la IA: pide más tokens de los que permite el plan. Crea el pedido a mano.',
   ANALYSIS_IN_PROGRESS:
     'Esta conversación ya se está analizando. Espera unos segundos y recarga.',
   CONVERSATION_NOT_FOUND: 'No encontramos la conversación.',

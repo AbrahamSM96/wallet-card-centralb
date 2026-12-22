@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   buildExtractionUserMessage,
+  estimateTokens,
   EXTRACTION_SYSTEM_PROMPT,
   formatCatalogLine,
+  transcriptCharBudget,
 } from './prompt'
-import type { InboxMessage } from './types'
+import { ANALYSIS_MIN_TRANSCRIPT_CHARS, type InboxMessage } from './types'
 
 const message = (body: string, sentAt: string): InboxMessage => ({
   body,
@@ -69,13 +71,33 @@ describe('buildExtractionUserMessage', () => {
 })
 
 describe('formatCatalogLine', () => {
-  it('drops decimals for whole pesos and keeps them otherwise', () => {
-    expect(
-      formatCatalogLine({ id: 'a', name: 'Caja', priceCents: 18_000 })
-    ).toBe('a | Caja | $180')
-    expect(formatCatalogLine({ id: 'b', name: 'Mini', priceCents: 4550 })).toBe(
-      'b | Mini | $45.50'
+  it('renders id and name only, without the price', () => {
+    expect(formatCatalogLine({ id: 'brownies-4', name: 'Caja Brownies' })).toBe(
+      'brownies-4 | Caja Brownies'
     )
+  })
+})
+
+describe('transcriptCharBudget', () => {
+  it('leaves the transcript what the fixed parts do not use', () => {
+    const fixed =
+      estimateTokens(EXTRACTION_SYSTEM_PROMPT) +
+      estimateTokens(buildExtractionUserMessage({ ...base, messages: [] }))
+    expect(transcriptCharBudget(base, fixed + 1000)).toBe(3000)
+  })
+
+  it('shrinks as the catalog grows', () => {
+    const catalog = Array.from({ length: 80 }, (_, i) => ({
+      id: `producto-${i}`,
+      name: `Caja de producto ${i}`,
+    }))
+    expect(transcriptCharBudget({ ...base, catalog }, 6000)).toBeLessThan(
+      transcriptCharBudget(base, 6000)
+    )
+  })
+
+  it('never goes below the minimum', () => {
+    expect(transcriptCharBudget(base, 0)).toBe(ANALYSIS_MIN_TRANSCRIPT_CHARS)
   })
 })
 
@@ -83,7 +105,7 @@ describe('EXTRACTION_SYSTEM_PROMPT goals', () => {
   it('registers already delivered orders and handles follow-up chats', () => {
     expect(EXTRACTION_SYSTEM_PROMPT).toContain('AUNQUE ya se haya entregado')
     expect(EXTRACTION_SYSTEM_PROMPT).toContain('Pastel personalizado')
-    expect(EXTRACTION_SYSTEM_PROMPT).toContain('Ejemplo 4')
+    expect(EXTRACTION_SYSTEM_PROMPT).toContain('seguimiento, pero sí es pedido')
   })
 })
 

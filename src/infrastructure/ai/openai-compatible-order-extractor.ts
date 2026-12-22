@@ -47,6 +47,29 @@ type ExtractorConfig = {
   quotaRecorder?: AiQuotaRecorder
 }
 
+const tooLargeSchema = z.object({ error: z.object({ message: z.string() }) })
+
+/**
+ * Reads "Limit N, Requested M" from a 413 body (Groq's wording) for the logs.
+ *
+ * @param response - Provider response with status 413.
+ */
+async function describeTooLarge(
+  response: Pick<Response, 'json'>
+): Promise<string> {
+  try {
+    const body = tooLargeSchema.safeParse(await response.json())
+    const match = body.success
+      ? /Limit (\d+), Requested (\d+)/.exec(body.data.error.message)
+      : null
+    return match
+      ? `requested ${match[2]} of ${match[1]} tokens`
+      : 'token limit exceeded'
+  } catch {
+    return 'token limit exceeded'
+  }
+}
+
 /** Calls any OpenAI-compatible `/chat/completions` endpoint (Groq, etc.). */
 export class OpenAiCompatibleOrderExtractor implements OrderExtractor {
   readonly model: string
@@ -156,6 +179,12 @@ export class OpenAiCompatibleOrderExtractor implements OrderExtractor {
         'AI_RATE_LIMITED',
         'AI request was rate limited',
         retryAfter
+      )
+    }
+    if (response.status === 413) {
+      throw new InboxError(
+        'AI_REQUEST_TOO_LARGE',
+        `AI request too large: ${await describeTooLarge(response)}`
       )
     }
     if (!response.ok) {

@@ -4,9 +4,7 @@ import { InboxError } from './errors'
 import { parseExtraction, stripThinking } from './extraction'
 import type { CatalogEntry } from './types'
 
-const catalog: CatalogEntry[] = [
-  { id: 'caja-mini', name: 'Caja Mini', priceCents: 18_000 },
-]
+const catalog: CatalogEntry[] = [{ id: 'caja-mini', name: 'Caja Mini' }]
 
 const valid = {
   address: null,

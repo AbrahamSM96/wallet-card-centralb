@@ -1,5 +1,6 @@
 export type InboxErrorCode =
   | 'AI_RATE_LIMITED'
+  | 'AI_REQUEST_TOO_LARGE'
   | 'AI_NOT_CONFIGURED'
   | 'ANALYSIS_IN_PROGRESS'
   | 'CONVERSATION_NOT_FOUND'

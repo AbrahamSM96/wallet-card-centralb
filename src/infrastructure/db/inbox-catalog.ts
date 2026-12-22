@@ -9,7 +9,6 @@ export async function listActiveCatalogEntries(): Promise<CatalogEntry[]> {
     .select({
       id: products.id,
       name: products.name,
-      priceCents: products.priceCents,
     })
     .from(products)
     .where(eq(products.active, true))

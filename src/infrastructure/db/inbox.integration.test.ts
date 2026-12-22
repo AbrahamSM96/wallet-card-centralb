@@ -121,14 +121,21 @@ describe('inbox integration', () => {
         await store.claimForAnalysis([conversationId], now, lease)
       ).toEqual([])
       await store.releaseClaims([conversationId])
-      await store.recordAnalysisFailure(conversationId, now)
+      await store.recordAnalysisFailure(
+        conversationId,
+        now,
+        'AI_REQUEST_TOO_LARGE'
+      )
       expect(
-        (await getConversation(conversationId))?.conversation.analysisFailures
-      ).toBe(1)
+        (await getConversation(conversationId))?.conversation
+      ).toMatchObject({
+        analysisErrorCode: 'AI_REQUEST_TOO_LARGE',
+        analysisFailures: 1,
+      })
       await store.requestAnalysis(conversationId, now)
       expect(
-        (await getConversation(conversationId))?.conversation.analysisFailures
-      ).toBe(0)
+        (await getConversation(conversationId))?.conversation
+      ).toMatchObject({ analysisErrorCode: null, analysisFailures: 0 })
 
       // analyzeNow only touches this test's conversation; analyzePending
       // would also draft every real conversation in a shared dev database.

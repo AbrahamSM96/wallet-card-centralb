@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   describeAiQuota,
+  describeAnalysisFailure,
   describeRateLimitError,
   describeWhatsAppSync,
   formatMexicoDayLabel,
@@ -239,6 +240,23 @@ describe('describeRateLimitError', () => {
   it('falls back to a generic message without retry-after', () => {
     expect(describeRateLimitError(null, NOW)).toBe(
       'La IA llegó a su límite por minuto. Intenta de nuevo en un minuto.'
+    )
+  })
+})
+
+describe('describeAnalysisFailure', () => {
+  it('names a too-large chat and asks to create the order by hand', () => {
+    expect(describeAnalysisFailure(1, 'AI_REQUEST_TOO_LARGE')).toBe(
+      'Este chat es muy grande para la IA (1 intento). Crea el pedido a mano.'
+    )
+  })
+
+  it('keeps the generic notice for other causes', () => {
+    expect(describeAnalysisFailure(2, 'EXTRACTION_FAILED')).toBe(
+      'La IA falló al analizar este chat (2 intentos).'
+    )
+    expect(describeAnalysisFailure(1, null)).toBe(
+      'La IA falló al analizar este chat (1 intento).'
     )
   })
 })

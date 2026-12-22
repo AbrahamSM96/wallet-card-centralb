@@ -1,3 +1,4 @@
+import type { InboxErrorCode } from '@/domain/inbox/errors'
 import type {
   AnalysisCandidate,
   ConversationTouch,
@@ -319,15 +320,18 @@ export class DrizzleInboxStore implements InboxStore {
    *
    * @param conversationId - Conversation identifier.
    * @param now - Failure time.
+   * @param code - Cause of the failure, shown in the conversation.
    */
   async recordAnalysisFailure(
     conversationId: string,
-    now: Date
+    now: Date,
+    code: InboxErrorCode
   ): Promise<void> {
     await this.#database
       .update(conversations)
       .set({
         analysisClaimedUntil: null,
+        analysisErrorCode: code,
         analysisFailedAt: now,
         analysisFailures: sql`${conversations.analysisFailures} + 1`,
       })
@@ -345,6 +349,7 @@ export class DrizzleInboxStore implements InboxStore {
       .update(conversations)
       .set({
         analysisClaimedUntil: null,
+        analysisErrorCode: null,
         analysisFailedAt: null,
         analysisFailures: 0,
         analysisRequestedAt: null,
@@ -525,6 +530,7 @@ export class DrizzleInboxStore implements InboxStore {
     const rows = await this.#database
       .update(conversations)
       .set({
+        analysisErrorCode: null,
         analysisFailedAt: null,
         analysisFailures: 0,
         analysisRequestedAt: now,

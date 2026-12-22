@@ -2,6 +2,7 @@ import {
   type AiQuotaStatus,
   DAILY_LIMIT_SECONDS,
 } from '@/domain/inbox/ai-quota'
+import type { InboxErrorCode } from '@/domain/inbox/errors'
 import {
   isWhatsAppSyncOverdue,
   nextWhatsAppSyncAt,
@@ -285,4 +286,21 @@ export function describeRateLimitError(
   return retryAfterSeconds > DAILY_LIMIT_SECONDS
     ? describeDayLimit(until, now)
     : describeMinuteLimit(until, now)
+}
+
+/**
+ * Builds the conversation notice for failed analyses, naming the cause when
+ * the chat is too large for the model.
+ *
+ * @param failures - Consecutive failed analyses (greater than zero).
+ * @param code - Cause of the latest failure, if stored.
+ */
+export function describeAnalysisFailure(
+  failures: number,
+  code: InboxErrorCode | null
+): string {
+  const attempts = `${failures} ${failures === 1 ? 'intento' : 'intentos'}`
+  return code === 'AI_REQUEST_TOO_LARGE'
+    ? `Este chat es muy grande para la IA (${attempts}). Crea el pedido a mano.`
+    : `La IA falló al analizar este chat (${attempts}).`
 }

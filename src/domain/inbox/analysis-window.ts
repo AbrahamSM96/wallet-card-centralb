@@ -1,6 +1,5 @@
 import { formatMessageLine } from './prompt'
 import {
-  ANALYSIS_CHAR_BUDGET,
   ANALYSIS_MAX_MESSAGES,
   type InboxMessage,
   PREVIOUS_MESSAGES_LIMIT,
@@ -22,12 +21,26 @@ function lineCost(message: InboxMessage): number {
 }
 
 /**
+ * Shortens a message body so its rendered line fits the budget.
+ *
+ * @param message - Message that alone exceeds the budget.
+ * @param budget - Characters available for its line.
+ */
+function truncateToBudget(message: InboxMessage, budget: number): InboxMessage {
+  const overflow = lineCost(message) - budget
+  if (overflow <= 0) return message
+  const keep = Math.max(0, message.body.length - overflow - 1)
+  return { ...message, body: `${message.body.slice(0, keep)}…` }
+}
+
+/**
  * Picks the newest messages that fit the character and count budgets.
  *
  * @param candidates - Messages, oldest first.
  * @param maxMessages - Maximum messages taken.
  * @param budget - Characters still available.
- * @param forceOne - Take the newest message even if it exceeds the budget.
+ * @param forceOne - Take the newest message even if it exceeds the budget,
+ *   cutting its body to fit.
  */
 function takeNewest(
   candidates: readonly InboxMessage[],
@@ -41,7 +54,13 @@ function takeNewest(
     if (taken.length >= maxMessages) break
     const cost = lineCost(message)
     const mustKeep = forceOne && taken.length === 0
-    if (!mustKeep && chars + cost > budget) break
+    if (chars + cost > budget) {
+      if (!mustKeep) break
+      const cut = truncateToBudget(message, budget)
+      taken.push(cut)
+      chars += lineCost(cut)
+      break
+    }
     taken.push(message)
     chars += cost
   }
@@ -63,7 +82,7 @@ function takeNewest(
 export function selectAnalysisWindow(
   messages: readonly InboxMessage[],
   cutoff: Date | null,
-  budget: number = ANALYSIS_CHAR_BUDGET,
+  budget: number,
   maxMessages: number = ANALYSIS_MAX_MESSAGES
 ): AnalysisWindow {
   const fresh = cutoff ? messages.filter((m) => m.sentAt > cutoff) : messages

@@ -7,7 +7,11 @@ import { RequestAnalysisForm } from '@/components/organisms/request-analysis-for
 import type { AiQuotaStatus } from '@/domain/inbox/ai-quota'
 import type { ConversationDetail } from '@/domain/inbox/views'
 import { ORDER_CHANNEL_LABELS } from '@/domain/orders/types'
-import { describeAiQuota, formatRelativeTime } from '@/lib/inbox-format'
+import {
+  describeAiQuota,
+  describeAnalysisFailure,
+  formatRelativeTime,
+} from '@/lib/inbox-format'
 import { formatMexicoDate } from '@/lib/order-dates'
 import Link from 'next/link'
 
@@ -97,8 +101,10 @@ export function ConversationDetailTemplate({
         {quota ? <Notice tone={quota.tone}>{quota.message}</Notice> : null}
         {conversation.analysisFailures > 0 ? (
           <Notice tone="warning">
-            La IA falló al analizar este chat ({conversation.analysisFailures}{' '}
-            {conversation.analysisFailures === 1 ? 'intento' : 'intentos'}).
+            {describeAnalysisFailure(
+              conversation.analysisFailures,
+              conversation.analysisErrorCode
+            )}
           </Notice>
         ) : null}
         <p className="text-sm text-cacao">
