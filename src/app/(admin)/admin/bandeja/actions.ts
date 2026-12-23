@@ -37,11 +37,10 @@ export async function requestAnalysisAction(
   try {
     outcome = await inboxService.analyzeNow(conversationId.data)
   } catch (error) {
-    revalidatePath(`/admin/bandeja/conversaciones/${conversationId.data}`)
+    revalidatePath('/admin/bandeja')
     return { error: toSpanishInboxError(error) }
   }
   revalidatePath('/admin/bandeja')
-  revalidatePath(`/admin/bandeja/conversaciones/${conversationId.data}`)
   return { success: ANALYSIS_MESSAGES[outcome] }
 }
 

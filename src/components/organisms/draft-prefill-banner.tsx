@@ -1,4 +1,5 @@
 import { Notice } from '@/components/molecules/notice'
+import { conversationHref } from '@/lib/inbox-url'
 import Link from 'next/link'
 
 type DraftPrefillBannerProps = {
@@ -25,7 +26,7 @@ export function DraftPrefillBanner({
       <p className="mt-1">{summary}</p>
       <Link
         className="mt-2 inline-flex min-h-10 items-center font-semibold text-chocolate underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
-        href={`/admin/bandeja/conversaciones/${conversationId}`}
+        href={conversationHref(conversationId)}
       >
         Ver la conversación
       </Link>

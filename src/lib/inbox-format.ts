@@ -78,6 +78,36 @@ export function formatMexicoDayLabel(date: Date, now: Date): string {
 }
 
 /**
+ * Labels a chat's last message in the conversation list, like a messaging
+ * app: the time today, "Ayer", the weekday within a week, then the date.
+ *
+ * @param date - Last message instant.
+ * @param now - Current instant.
+ */
+export function formatChatListTime(date: Date, now: Date): string {
+  const dayKey = mexicoCityDayKey(date)
+  if (dayKey === mexicoCityDayKey(now)) return formatMexicoTime(date)
+  if (dayKey === mexicoCityDayKey(new Date(now.getTime() - DAY_MS))) {
+    return 'Ayer'
+  }
+  const days = Math.round(
+    (Date.parse(mexicoCityDayKey(now)) - Date.parse(dayKey)) / DAY_MS
+  )
+  if (days > 0 && days < 7) {
+    return new Intl.DateTimeFormat('es-MX', {
+      timeZone: MEXICO_CITY_TIME_ZONE,
+      weekday: 'long',
+    }).format(date)
+  }
+  return new Intl.DateTimeFormat('es-MX', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: MEXICO_CITY_TIME_ZONE,
+    year: '2-digit',
+  }).format(date)
+}
+
+/**
  * Describes how long ago an instant was, in Spanish.
  *
  * Within a week it reads "hace 12 min", "hace 3 h" or "hace 2 d"; older

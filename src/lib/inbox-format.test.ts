@@ -6,6 +6,7 @@ import {
   describeAnalysisFailure,
   describeRateLimitError,
   describeWhatsAppSync,
+  formatChatListTime,
   formatMexicoDayLabel,
   formatMexicoTime,
   formatRelativeTime,
@@ -29,6 +30,34 @@ describe('formatMexicoTime', () => {
     // 00:05 in Mexico City (UTC-6, no DST since 2022).
     expect(formatMexicoTime(new Date('2026-12-16T06:05:00.000Z'))).toBe('00:05')
     expect(formatMexicoTime(new Date('2026-12-15T20:30:00.000Z'))).toBe('14:30')
+  })
+})
+
+describe('formatChatListTime', () => {
+  // NOW is Tuesday 15 Dec 2026, 12:00 in Mexico City.
+  it('shows the time today and Ayer for yesterday', () => {
+    expect(formatChatListTime(new Date('2026-12-15T15:05:00.000Z'), NOW)).toBe(
+      '09:05'
+    )
+    expect(formatChatListTime(new Date('2026-12-14T23:00:00.000Z'), NOW)).toBe(
+      'Ayer'
+    )
+  })
+
+  it('uses Mexico City days, not UTC days', () => {
+    // 23:30 on 14 Dec in Mexico City is already 15 Dec in UTC.
+    expect(formatChatListTime(new Date('2026-12-15T05:30:00.000Z'), NOW)).toBe(
+      'Ayer'
+    )
+  })
+
+  it('shows the weekday within a week, then the short date', () => {
+    expect(formatChatListTime(new Date('2026-12-10T18:00:00.000Z'), NOW)).toBe(
+      'jueves'
+    )
+    expect(formatChatListTime(new Date('2026-12-08T18:00:00.000Z'), NOW)).toBe(
+      '08/12/26'
+    )
   })
 })
 

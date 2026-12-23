@@ -11,6 +11,7 @@ import {
   formatRelativeTime,
   isLowConfidence,
 } from '@/lib/inbox-format'
+import { conversationHref } from '@/lib/inbox-url'
 import { formatDeliveryDate } from '@/lib/order-dates'
 import Link from 'next/link'
 
@@ -97,7 +98,7 @@ export function InboxDraftCard({
         </ActionLink>
         <Link
           className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-chocolate underline underline-offset-4 hover:bg-crema focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
-          href={`/admin/bandeja/conversaciones/${conversation.id}`}
+          href={conversationHref(conversation.id)}
         >
           Ver conversación
         </Link>

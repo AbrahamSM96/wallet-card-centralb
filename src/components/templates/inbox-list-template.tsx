@@ -2,15 +2,19 @@ import { ActionLink } from '@/components/atoms/action-link'
 import { Notice } from '@/components/molecules/notice'
 import { PageHeader } from '@/components/molecules/page-header'
 import { TabLink } from '@/components/molecules/tab-link'
+import { ConversationPane } from '@/components/organisms/conversation-pane'
 import { ConversationSearch } from '@/components/organisms/conversation-search'
 import { InboxConversationRow } from '@/components/organisms/inbox-conversation-row'
 import { InboxDraftCard } from '@/components/organisms/inbox-draft-card'
 import { InboxStatusStrip } from '@/components/organisms/inbox-status-strip'
 import type {
+  ConversationDetail,
   ConversationRow,
   DraftRow,
   IntegrationStatusView,
 } from '@/domain/inbox/views'
+import { cn } from '@/lib/utils'
+import { MessagesSquare } from 'lucide-react'
 
 export type InboxTab = 'borradores' | 'conversaciones'
 
@@ -18,20 +22,27 @@ type InboxListTemplateProps = {
   conversations: ConversationRow[]
   drafts: DraftRow[]
   now: Date
+  /** Upper bound of an older message page in the open chat, or null. */
+  olderThan: Date | null
   query: string
+  /** Conversation open in the chat pane, or null for the list alone. */
+  selected: ConversationDetail | null
   status: IntegrationStatusView
   tab: InboxTab
 }
 
 /**
  * Composes the inbox: reader status, pending drafts, and the conversations
- * search. The tab and the query live in the URL.
+ * split view (list next to the open chat). The tab, the query and the open
+ * chat live in the URL.
  *
  * @param props - Lists, status, current tab and search text.
  * @param props.conversations - Conversations for the current search.
  * @param props.drafts - Pending drafts, newest first.
  * @param props.now - Current instant.
+ * @param props.olderThan - Older message page bound of the open chat.
  * @param props.query - Conversation search text.
+ * @param props.selected - Conversation open in the chat pane.
  * @param props.status - Reader and AI status.
  * @param props.tab - Visible tab.
  */
@@ -39,7 +50,9 @@ export function InboxListTemplate({
   conversations,
   drafts,
   now,
+  olderThan,
   query,
+  selected,
   status,
   tab,
 }: InboxListTemplateProps): React.JSX.Element {
@@ -69,23 +82,70 @@ export function InboxListTemplate({
       </nav>
 
       {tab === 'conversaciones' ? (
-        <section aria-label="Conversaciones" className="space-y-4">
-          <ConversationSearch query={query} />
-          {conversations.length === 0 ? (
-            <Notice tone="info">
-              {query
-                ? 'No encontramos conversaciones con ese nombre o teléfono.'
-                : 'Todavía no hay conversaciones. Aparecerán cuando la Mac sincronice WhatsApp.'}
-            </Notice>
-          ) : (
-            <ul className="grid gap-3">
-              {conversations.map((row) => (
-                <li key={row.id}>
-                  <InboxConversationRow now={now} row={row} />
-                </li>
-              ))}
-            </ul>
-          )}
+        <section
+          aria-label="Conversaciones"
+          className="grid h-[calc(100dvh-7rem)] min-h-[520px] overflow-hidden rounded-[24px] border border-cacao/15 bg-white lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]"
+        >
+          <div
+            className={cn(
+              'min-h-0 flex-col border-cacao/15 lg:flex lg:border-r',
+              selected ? 'hidden' : 'flex'
+            )}
+          >
+            <div className="shrink-0 border-b border-cacao/15 p-3">
+              <ConversationSearch query={query} />
+            </div>
+            {conversations.length === 0 ? (
+              <div className="p-3">
+                <Notice tone="info">
+                  {query
+                    ? 'No encontramos conversaciones con ese nombre o teléfono.'
+                    : 'Todavía no hay conversaciones. Aparecerán cuando la Mac sincronice WhatsApp.'}
+                </Notice>
+              </div>
+            ) : (
+              <ul
+                aria-label="Lista de conversaciones"
+                className="relative min-h-0 flex-1 divide-y divide-cacao/10 overflow-y-auto"
+              >
+                {conversations.map((row) => (
+                  <li key={row.id}>
+                    <InboxConversationRow
+                      now={now}
+                      query={query}
+                      row={row}
+                      selected={row.id === selected?.conversation.id}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div
+            className={cn('min-h-0 lg:block', selected ? 'block' : 'hidden')}
+          >
+            {selected ? (
+              <ConversationPane
+                aiConfigured={status.aiConfigured}
+                detail={selected}
+                key={selected.conversation.id}
+                now={now}
+                olderThan={olderThan}
+                query={query}
+              />
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center gap-3 bg-crema/60 p-8 text-center">
+                <MessagesSquare
+                  aria-hidden="true"
+                  className="size-10 text-caramelo"
+                />
+                <p className="font-semibold">Elige una conversación</p>
+                <p className="max-w-xs text-sm text-cacao">
+                  Ábrela aquí para leer el pedido sin salir de la lista.
+                </p>
+              </div>
+            )}
+          </div>
         </section>
       ) : (
         <section aria-label="Borradores pendientes" className="space-y-4">
