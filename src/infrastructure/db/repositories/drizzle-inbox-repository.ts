@@ -334,6 +334,7 @@ export class DrizzleInboxStore implements InboxStore {
         analysisErrorCode: code,
         analysisFailedAt: now,
         analysisFailures: sql`${conversations.analysisFailures} + 1`,
+        analysisRequestedAt: null,
       })
       .where(eq(conversations.id, conversationId))
   }
@@ -538,6 +539,27 @@ export class DrizzleInboxStore implements InboxStore {
       .where(eq(conversations.id, conversationId))
       .returning({ id: conversations.id })
     return rows.length > 0
+  }
+
+  /**
+   * Flags many conversations for analysis and resets their failure state.
+   *
+   * @param ids - Conversation identifiers.
+   * @param now - Request time.
+   */
+  async requestAnalysisMany(ids: string[], now: Date): Promise<number> {
+    if (ids.length === 0) return 0
+    const rows = await this.#database
+      .update(conversations)
+      .set({
+        analysisErrorCode: null,
+        analysisFailedAt: null,
+        analysisFailures: 0,
+        analysisRequestedAt: now,
+      })
+      .where(inArray(conversations.id, ids))
+      .returning({ id: conversations.id })
+    return rows.length
   }
 
   /**

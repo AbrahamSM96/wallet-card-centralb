@@ -196,6 +196,7 @@ class FakeWorld implements InboxIngestRepository, InboxStore, InboxUnitOfWork {
     conversation.analysisErrorCode = code
     conversation.analysisFailedAt = now
     conversation.analysisFailures += 1
+    conversation.analysisRequestedAt = null
     return Promise.resolve()
   }
 
@@ -303,6 +304,19 @@ class FakeWorld implements InboxIngestRepository, InboxStore, InboxUnitOfWork {
     found.analysisFailures = 0
     found.analysisFailedAt = null
     return Promise.resolve(true)
+  }
+
+  requestAnalysisMany(ids: string[], now: Date): Promise<number> {
+    let flagged = 0
+    for (const found of this.conversations.values()) {
+      if (!ids.includes(found.id)) continue
+      found.analysisRequestedAt = now
+      found.analysisErrorCode = null
+      found.analysisFailures = 0
+      found.analysisFailedAt = null
+      flagged += 1
+    }
+    return Promise.resolve(flagged)
   }
 
   upsertPendingDraft(draft: PendingDraftUpsert): Promise<void> {
@@ -727,6 +741,65 @@ describe('InboxService.analyzePending', () => {
     expect(await service.analyzePending()).toMatchObject({
       analyzed: 1,
       drafted: 1,
+    })
+  })
+})
+
+describe('InboxService.queuePendingAnalysis', () => {
+  const activeChat = (sentAt: Date): Parameters<typeof batch>[0] => ({
+    messages: [
+      {
+        body: 'Quiero una caja',
+        conversationExternalId: 'c1@lid',
+        direction: 'in',
+        externalId: 'm1',
+        kind: 'text',
+        sentAt,
+      },
+    ],
+  })
+
+  it('queues chats with unseen messages even if they are still active', async () => {
+    const { service, world } = setup()
+    await service.ingest(batch(activeChat(at(2))))
+    expect(await service.countPendingAnalysis()).toEqual({
+      pending: 1,
+      queued: 0,
+    })
+    expect(await service.queuePendingAnalysis()).toBe(1)
+    expect(world.byId('conv-1').analysisRequestedAt).toEqual(NOW)
+    expect(await service.countPendingAnalysis()).toEqual({
+      pending: 0,
+      queued: 1,
+    })
+    expect(await service.analyzePending()).toMatchObject({ analyzed: 1 })
+    expect(await service.countPendingAnalysis()).toEqual({
+      pending: 0,
+      queued: 0,
+    })
+  })
+
+  it('leaves out analyzed and too old chats', async () => {
+    const { service } = setup()
+    await service.ingest(batch(activeChat(at(15 * 24 * 60))))
+    expect(await service.queuePendingAnalysis()).toBe(0)
+  })
+
+  it('drops a failed chat from the queue so the backoff applies', async () => {
+    const { extractor, service, world } = setup()
+    await service.ingest(batch())
+    await service.queuePendingAnalysis()
+    extractor.failWith = new Error('network down')
+    expect(await service.analyzePending()).toMatchObject({ failed: 1 })
+    expect(world.byId('conv-1').analysisRequestedAt).toBeNull()
+    expect(await service.analyzePending()).toMatchObject({ failed: 0 })
+    expect(extractor.calls).toHaveLength(1)
+  })
+
+  it('needs a configured AI', async () => {
+    const { service } = setup(false)
+    await expect(service.queuePendingAnalysis()).rejects.toMatchObject({
+      code: 'AI_NOT_CONFIGURED',
     })
   })
 })

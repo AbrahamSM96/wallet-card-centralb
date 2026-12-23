@@ -115,7 +115,10 @@ export interface InboxStore {
   ): Promise<string[]>
   /** Releases claims without touching the watermark or failure state. */
   releaseClaims(ids: string[]): Promise<void>
-  /** Counts a failure, stamps its time and cause, and clears the claim. */
+  /**
+   * Counts a failure, stamps its time and cause, and clears the claim and the
+   * request flag (so the failure backoff applies).
+   */
   recordAnalysisFailure(
     conversationId: string,
     now: Date,
@@ -144,6 +147,8 @@ export interface InboxStore {
   ): Promise<ResolvedDraftSummary[]>
   /** Sets `analysisRequestedAt`, resets failures; false when the conversation is missing. */
   requestAnalysis(conversationId: string, now: Date): Promise<boolean>
+  /** Bulk `requestAnalysis`; returns how many conversations were flagged. */
+  requestAnalysisMany(ids: string[], now: Date): Promise<number>
   /** Inserts or updates the single pending draft of a conversation. */
   upsertPendingDraft(draft: PendingDraftUpsert): Promise<void>
 }

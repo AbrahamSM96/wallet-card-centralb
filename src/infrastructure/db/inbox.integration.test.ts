@@ -136,6 +136,20 @@ describe('inbox integration', () => {
       expect(
         (await getConversation(conversationId))?.conversation
       ).toMatchObject({ analysisErrorCode: null, analysisFailures: 0 })
+      await store.recordAnalysisFailure(
+        conversationId,
+        now,
+        'EXTRACTION_FAILED'
+      )
+      expect(
+        await store.requestAnalysisMany(
+          [conversationId, crypto.randomUUID()],
+          now
+        )
+      ).toBe(1)
+      expect(
+        (await getConversation(conversationId))?.conversation
+      ).toMatchObject({ analysisErrorCode: null, analysisFailures: 0 })
 
       // analyzeNow only touches this test's conversation; analyzePending
       // would also draft every real conversation in a shared dev database.

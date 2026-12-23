@@ -1,7 +1,10 @@
 import type { LoyaltyLogger } from '@/domain/loyalty/wallet-provider'
 import { phoneMatchKey } from '@/domain/orders/phone'
 
-import { selectDueConversations } from './analysis-policy'
+import {
+  selectDueConversations,
+  selectPendingForQueue,
+} from './analysis-policy'
 import { selectAnalysisWindow } from './analysis-window'
 import { InboxError, type InboxErrorCode } from './errors'
 import type { IngestRequest, IngestResult } from './ingest'
@@ -313,6 +316,39 @@ export class InboxService {
         'CONVERSATION_NOT_FOUND',
         `Conversation ${conversationId} not found`
       )
+    }
+  }
+
+  /**
+   * Flags every conversation with unseen messages (calm rule ignored) so the
+   * next `analyzePending` runs drain them, and returns how many were flagged.
+   */
+  async queuePendingAnalysis(): Promise<number> {
+    if (!this.#extractor) {
+      throw new InboxError('AI_NOT_CONFIGURED', 'No extractor configured')
+    }
+    const now = this.#now()
+    const pending = selectPendingForQueue(
+      await this.#store.listAnalysisCandidates(),
+      now
+    )
+    if (pending.length === 0) return 0
+    return this.#store.requestAnalysisMany(
+      pending.map((candidate) => candidate.id),
+      now
+    )
+  }
+
+  /**
+   * Conversations waiting for analysis: already queued plus those the
+   * "Analizar pendientes" button would queue.
+   */
+  async countPendingAnalysis(): Promise<{ pending: number; queued: number }> {
+    const candidates = await this.#store.listAnalysisCandidates()
+    return {
+      pending: selectPendingForQueue(candidates, this.#now()).length,
+      queued: candidates.filter((candidate) => candidate.analysisRequestedAt)
+        .length,
     }
   }
 

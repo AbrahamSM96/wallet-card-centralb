@@ -3,6 +3,7 @@
 import type { AnalysisOutcome } from '@/domain/inbox/inbox-service'
 import type { InboxFormState } from '@/domain/inbox/views'
 import { requireAdmin } from '@/infrastructure/auth/require-admin'
+import { getAiQuotaStatus } from '@/infrastructure/db/inbox'
 import { inboxService, isAiConfigured } from '@/infrastructure/inbox-service'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
@@ -42,6 +43,66 @@ export async function requestAnalysisAction(
   }
   revalidatePath('/admin/bandeja')
   return { success: ANALYSIS_MESSAGES[outcome] }
+}
+
+export type AnalysisDrainState =
+  | { error: string }
+  | {
+      analyzed: number
+      drafted: number
+      failed: number
+      /** ISO time the provider allows requests again, when rate limited. */
+      retryAt: string | null
+      /** Conversations still queued after this run. */
+      remaining: number
+    }
+
+/**
+ * Flags every conversation with unseen messages for analysis (the
+ * "Analizar pendientes" button) and returns the size of the queue.
+ */
+export async function queuePendingAnalysisAction(): Promise<
+  { error: string } | { queued: number }
+> {
+  await requireAdmin()
+  if (!isAiConfigured) return { error: 'La IA no está configurada.' }
+  try {
+    await inboxService.queuePendingAnalysis()
+    const { queued } = await inboxService.countPendingAnalysis()
+    return { queued }
+  } catch (error) {
+    return { error: toSpanishInboxError(error) }
+  }
+}
+
+/**
+ * Analyzes one small batch of the queue. The client calls it repeatedly,
+ * waiting out rate limits, until nothing remains.
+ */
+export async function drainAnalysisAction(): Promise<AnalysisDrainState> {
+  await requireAdmin()
+  if (!isAiConfigured) return { error: 'La IA no está configurada.' }
+  try {
+    const summary = await inboxService.analyzePending()
+    const [{ queued }, quota] = await Promise.all([
+      inboxService.countPendingAnalysis(),
+      summary.rateLimited ? getAiQuotaStatus() : Promise.resolve(null),
+    ])
+    revalidatePath('/admin/bandeja')
+    return {
+      analyzed: summary.analyzed,
+      drafted: summary.drafted,
+      failed: summary.failed,
+      remaining: queued,
+      retryAt: summary.rateLimited
+        ? (
+            quota?.rateLimitedUntil ?? new Date(Date.now() + 60_000)
+          ).toISOString()
+        : null,
+    }
+  } catch (error) {
+    return { error: toSpanishInboxError(error) }
+  }
 }
 
 /**

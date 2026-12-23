@@ -2,6 +2,7 @@ import { ActionLink } from '@/components/atoms/action-link'
 import { Notice } from '@/components/molecules/notice'
 import { PageHeader } from '@/components/molecules/page-header'
 import { TabLink } from '@/components/molecules/tab-link'
+import { AnalyzePendingPanel } from '@/components/organisms/analyze-pending-panel'
 import { ConversationPane } from '@/components/organisms/conversation-pane'
 import { ConversationSearch } from '@/components/organisms/conversation-search'
 import { InboxConversationRow } from '@/components/organisms/inbox-conversation-row'
@@ -19,6 +20,8 @@ import { MessagesSquare } from 'lucide-react'
 export type InboxTab = 'borradores' | 'conversaciones'
 
 type InboxListTemplateProps = {
+  /** Chats with unseen messages or queued for analysis. */
+  analysisPending: number
   conversations: ConversationRow[]
   drafts: DraftRow[]
   now: Date
@@ -37,6 +40,7 @@ type InboxListTemplateProps = {
  * chat live in the URL.
  *
  * @param props - Lists, status, current tab and search text.
+ * @param props.analysisPending - Chats waiting for AI analysis.
  * @param props.conversations - Conversations for the current search.
  * @param props.drafts - Pending drafts, newest first.
  * @param props.now - Current instant.
@@ -47,6 +51,7 @@ type InboxListTemplateProps = {
  * @param props.tab - Visible tab.
  */
 export function InboxListTemplate({
+  analysisPending,
   conversations,
   drafts,
   now,
@@ -65,6 +70,10 @@ export function InboxListTemplate({
       />
 
       <InboxStatusStrip now={now} status={status} />
+
+      {status.aiConfigured ? (
+        <AnalyzePendingPanel aiConfigured pending={analysisPending} />
+      ) : null}
 
       <nav aria-label="Vistas de la bandeja" className="flex gap-2">
         <TabLink

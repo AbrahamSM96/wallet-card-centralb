@@ -9,6 +9,7 @@ import {
   listConversations,
   listDrafts,
 } from '@/infrastructure/db/inbox'
+import { inboxService } from '@/infrastructure/inbox-service'
 import { z } from 'zod'
 
 type InboxPageProps = {
@@ -43,17 +44,21 @@ export default async function InboxPage({
       : null
   const before = cursor?.success ? new Date(cursor.data) : undefined
 
-  const [drafts, conversations, status, selected] = await Promise.all([
-    listDrafts('pending'),
-    tab === 'conversaciones' ? listConversations(query) : Promise.resolve([]),
-    getIntegrationStatus(),
-    selectedId?.success
-      ? getConversation(selectedId.data, before)
-      : Promise.resolve(null),
-  ])
+  const [drafts, conversations, status, selected, analysis] = await Promise.all(
+    [
+      listDrafts('pending'),
+      tab === 'conversaciones' ? listConversations(query) : Promise.resolve([]),
+      getIntegrationStatus(),
+      selectedId?.success
+        ? getConversation(selectedId.data, before)
+        : Promise.resolve(null),
+      inboxService.countPendingAnalysis(),
+    ]
+  )
 
   return (
     <InboxListTemplate
+      analysisPending={analysis.pending + analysis.queued}
       conversations={conversations}
       drafts={drafts}
       now={new Date()}

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { isDueForAnalysis, selectDueConversations } from './analysis-policy'
+import {
+  isDueForAnalysis,
+  selectDueConversations,
+  selectPendingForQueue,
+} from './analysis-policy'
 import type { AnalysisCandidate } from './repositories'
 
 const NOW = new Date('2026-12-15T18:00:00Z')
@@ -138,5 +142,30 @@ describe('selectDueConversations', () => {
       3
     )
     expect(picked.map((c) => c.id)).toEqual(['asked', 'new', 'old'])
+  })
+})
+
+describe('selectPendingForQueue', () => {
+  it('ignores the calm rule but keeps the age limit and failure stop', () => {
+    const picked = selectPendingForQueue(
+      [
+        candidate({ id: 'active', lastMessageAt: minutesAgo(2) }),
+        candidate({ id: 'old', lastMessageAt: minutesAgo(15 * 24 * 60) }),
+        candidate({
+          analysisFailedAt: minutesAgo(10),
+          analysisFailures: 3,
+          id: 'stuck',
+          lastMessageAt: minutesAgo(20),
+        }),
+        candidate({ analysisRequestedAt: minutesAgo(1), id: 'queued' }),
+        candidate({
+          analyzedThroughAt: minutesAgo(30),
+          id: 'seen',
+          lastMessageAt: minutesAgo(30),
+        }),
+      ],
+      NOW
+    )
+    expect(picked.map((c) => c.id)).toEqual(['active'])
   })
 })

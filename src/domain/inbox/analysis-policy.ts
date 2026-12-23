@@ -18,10 +18,13 @@ const DAY_MS = 86_400_000
  *
  * @param candidate - Conversation analysis state.
  * @param now - Current instant.
+ * @param options - Policy overrides.
+ * @param options.ignoreCalm - Skips the 15-minute calm rule (bulk queueing).
  */
 export function isDueForAnalysis(
   candidate: AnalysisCandidate,
-  now: Date
+  now: Date,
+  { ignoreCalm = false }: { ignoreCalm?: boolean } = {}
 ): boolean {
   if (candidate.analysisRequestedAt) return true
   const last = candidate.lastMessageAt
@@ -32,7 +35,7 @@ export function isDueForAnalysis(
   }
   const age = now.getTime() - last.getTime()
   return (
-    age >= CONVERSATION_CALM_MINUTES * MINUTE_MS &&
+    (ignoreCalm || age >= CONVERSATION_CALM_MINUTES * MINUTE_MS) &&
     age <= ANALYSIS_MAX_AGE_DAYS * DAY_MS
   )
 }
@@ -88,4 +91,23 @@ export function selectDueConversations(
       )
     })
     .slice(0, limit)
+}
+
+/**
+ * Picks every conversation with messages the model has not seen, ignoring
+ * the calm rule, for the inbox-wide "Analizar pendientes" button. Already
+ * requested ones are left out: they are queued.
+ *
+ * @param candidates - Conversations returned by the store.
+ * @param now - Current instant.
+ */
+export function selectPendingForQueue(
+  candidates: readonly AnalysisCandidate[],
+  now: Date
+): AnalysisCandidate[] {
+  return candidates.filter(
+    (candidate) =>
+      !candidate.analysisRequestedAt &&
+      isDueForAnalysis(candidate, now, { ignoreCalm: true })
+  )
 }
