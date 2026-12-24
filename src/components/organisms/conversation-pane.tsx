@@ -9,7 +9,7 @@ import { RequestAnalysisForm } from '@/components/organisms/request-analysis-for
 import type { ConversationDetail } from '@/domain/inbox/views'
 import { ORDER_CHANNEL_LABELS } from '@/domain/orders/types'
 import { describeAnalysisFailure, formatRelativeTime } from '@/lib/inbox-format'
-import { conversationHref } from '@/lib/inbox-url'
+import { conversationHref, draftHref } from '@/lib/inbox-url'
 import { formatMexicoDate } from '@/lib/order-dates'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
@@ -17,6 +17,8 @@ import Link from 'next/link'
 type ConversationPaneProps = {
   aiConfigured: boolean
   detail: ConversationDetail
+  /** Opened from a draft card: the way back leads to that draft. */
+  fromDrafts: boolean
   now: Date
   /** Set when the pane shows messages older than a previous page. */
   olderThan: Date | null
@@ -35,6 +37,7 @@ const linkClass =
  * @param props - Conversation detail, AI availability, and paging context.
  * @param props.aiConfigured - Whether the AI can analyze chats.
  * @param props.detail - Conversation, drafts, and one page of messages.
+ * @param props.fromDrafts - Whether the chat was opened from a draft card.
  * @param props.now - Current instant.
  * @param props.olderThan - Upper bound of an older page, or null for the latest.
  * @param props.query - Conversation search text.
@@ -42,6 +45,7 @@ const linkClass =
 export function ConversationPane({
   aiConfigured,
   detail,
+  fromDrafts,
   now,
   olderThan,
   query,
@@ -56,6 +60,7 @@ export function ConversationPane({
     (draft) => draft.status === 'pending'
   )
   const pastDrafts = detail.drafts.filter((draft) => draft.status !== 'pending')
+  const returnDraft = fromDrafts ? pendingDrafts[0] : undefined
   const analysisLine = detail.analysisRequestedAt
     ? `Análisis pedido ${formatRelativeTime(detail.analysisRequestedAt, now)}, en cola.`
     : conversation.analyzedThroughAt
@@ -69,15 +74,27 @@ export function ConversationPane({
     >
       <header className="flex shrink-0 items-center gap-3 border-b border-cacao/15 bg-white px-3 py-2.5 sm:px-4">
         <Link
-          aria-label="Volver a la lista de conversaciones"
+          aria-label={
+            returnDraft
+              ? 'Volver al borrador'
+              : 'Volver a la lista de conversaciones'
+          }
           className="flex size-11 shrink-0 items-center justify-center rounded-full text-cacao hover:bg-crema focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none lg:hidden"
-          href={`${conversationHref(null, { query })}#conv-${conversation.id}`}
+          href={
+            returnDraft
+              ? draftHref(returnDraft.id)
+              : `${conversationHref(null, { query })}#conv-${conversation.id}`
+          }
         >
           <ArrowLeft aria-hidden="true" className="size-5" />
         </Link>
         <ContactAvatar name={name} size="sm" />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-semibold" id="conversation-heading">
+          <h2
+            className="truncate rounded-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cacao"
+            id="conversation-heading"
+            tabIndex={-1}
+          >
             {name}
           </h2>
           <p className="truncate text-xs text-cacao tabular-nums">
@@ -118,9 +135,17 @@ export function ConversationPane({
               </summary>
               <p className="pb-2 text-sm">{draft.summary}</p>
             </details>
-            <ActionLink href={`/admin/pedidos/nuevo?borrador=${draft.id}`}>
-              Crear pedido
-            </ActionLink>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+              <Link
+                className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-chocolate underline underline-offset-4 hover:bg-crema focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
+                href={draftHref(draft.id)}
+              >
+                {fromDrafts ? 'Volver al borrador' : 'Ver en borradores'}
+              </Link>
+              <ActionLink href={`/admin/pedidos/nuevo?borrador=${draft.id}`}>
+                Crear pedido
+              </ActionLink>
+            </div>
           </div>
         ))}
         {conversation.analysisFailures > 0 ? (
@@ -169,6 +194,7 @@ export function ConversationPane({
                 className="inline-flex min-h-10 items-center rounded-full border border-cacao/30 bg-white px-4 text-sm font-medium text-chocolate hover:bg-crema focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
                 href={conversationHref(conversation.id, {
                   before: detail.nextBefore,
+                  fromDrafts,
                   query,
                 })}
                 scroll={false}
@@ -185,7 +211,7 @@ export function ConversationPane({
               </p>
               <Link
                 className={linkClass}
-                href={conversationHref(conversation.id, { query })}
+                href={conversationHref(conversation.id, { fromDrafts, query })}
                 scroll={false}
               >
                 Ver los mensajes más recientes

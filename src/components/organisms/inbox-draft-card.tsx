@@ -13,10 +13,13 @@ import {
 } from '@/lib/inbox-format'
 import { conversationHref } from '@/lib/inbox-url'
 import { formatDeliveryDate } from '@/lib/order-dates'
+import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
 type InboxDraftCardProps = {
   draft: DraftRow
+  /** Marks the card the admin just came back to from its chat. */
+  highlighted?: boolean
   now: Date
 }
 
@@ -25,10 +28,12 @@ type InboxDraftCardProps = {
  *
  * @param props - Draft row and the current instant.
  * @param props.draft - Pending draft from the inbox list.
+ * @param props.highlighted - Whether to mark the card as just visited.
  * @param props.now - Current instant, used for relative times.
  */
 export function InboxDraftCard({
   draft,
+  highlighted = false,
   now,
 }: InboxDraftCardProps): React.JSX.Element {
   const { conversation, extraction } = draft
@@ -40,7 +45,17 @@ export function InboxDraftCard({
   const confidencePercent = Math.round(draft.confidence * 100)
 
   return (
-    <article className="space-y-4 rounded-[20px] border border-cacao/20 bg-white p-4 sm:p-5">
+    <article
+      aria-current={highlighted ? 'true' : undefined}
+      className={cn(
+        'scroll-mt-6 space-y-4 rounded-[20px] border bg-white p-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cacao sm:p-5',
+        highlighted
+          ? 'border-chocolate ring-2 ring-caramelo'
+          : 'border-cacao/20'
+      )}
+      id={`borrador-${draft.id}`}
+      tabIndex={-1}
+    >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate text-lg font-semibold">{name}</h2>
@@ -49,6 +64,7 @@ export function InboxDraftCard({
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
+          {highlighted ? <Badge tone="amber">Vienes de este chat</Badge> : null}
           <Badge>{ORDER_CHANNEL_LABELS[conversation.channel]}</Badge>
           {isLowConfidence(draft.confidence) ? (
             <Badge tone="amber">Revisar con cuidado</Badge>
@@ -98,7 +114,7 @@ export function InboxDraftCard({
         </ActionLink>
         <Link
           className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-chocolate underline underline-offset-4 hover:bg-crema focus-visible:ring-2 focus-visible:ring-cacao focus-visible:outline-none"
-          href={conversationHref(conversation.id)}
+          href={`${conversationHref(conversation.id, { fromDrafts: true })}#vistas`}
         >
           Ver conversación
         </Link>

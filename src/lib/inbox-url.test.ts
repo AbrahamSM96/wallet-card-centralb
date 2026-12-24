@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { conversationHref } from './inbox-url'
+import { conversationHref, draftHref } from './inbox-url'
 
 const ID = '0b7a8f0e-4a51-4f0c-9b8e-2f1d3c4b5a69'
 
@@ -22,6 +22,23 @@ describe('conversationHref', () => {
     )
     expect(conversationHref(null, { before })).toBe(
       '/admin/bandeja?tab=conversaciones'
+    )
+  })
+
+  it('marks the draft origin only with an id', () => {
+    expect(conversationHref(ID, { fromDrafts: true })).toBe(
+      `/admin/bandeja?tab=conversaciones&c=${ID}&desde=borradores`
+    )
+    expect(conversationHref(null, { fromDrafts: true })).toBe(
+      '/admin/bandeja?tab=conversaciones'
+    )
+  })
+})
+
+describe('draftHref', () => {
+  it('lands on the draft card and marks it', () => {
+    expect(draftHref(ID)).toBe(
+      `/admin/bandeja?tab=borradores&d=${ID}#borrador-${ID}`
     )
   })
 })

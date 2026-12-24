@@ -7,6 +7,7 @@ import { ConversationPane } from '@/components/organisms/conversation-pane'
 import { ConversationSearch } from '@/components/organisms/conversation-search'
 import { InboxConversationRow } from '@/components/organisms/inbox-conversation-row'
 import { InboxDraftCard } from '@/components/organisms/inbox-draft-card'
+import { DraftListFocus, InboxFocus } from '@/components/organisms/inbox-focus'
 import { InboxStatusStrip } from '@/components/organisms/inbox-status-strip'
 import type {
   ConversationDetail,
@@ -14,6 +15,7 @@ import type {
   DraftRow,
   IntegrationStatusView,
 } from '@/domain/inbox/views'
+import { draftHref } from '@/lib/inbox-url'
 import { cn } from '@/lib/utils'
 import { MessagesSquare } from 'lucide-react'
 
@@ -24,6 +26,10 @@ type InboxListTemplateProps = {
   analysisPending: number
   conversations: ConversationRow[]
   drafts: DraftRow[]
+  /** The open chat was reached from a draft card. */
+  fromDrafts: boolean
+  /** Draft card to mark after returning from its chat, or null. */
+  highlightedDraftId: string | null
   now: Date
   /** Upper bound of an older message page in the open chat, or null. */
   olderThan: Date | null
@@ -43,6 +49,8 @@ type InboxListTemplateProps = {
  * @param props.analysisPending - Chats waiting for AI analysis.
  * @param props.conversations - Conversations for the current search.
  * @param props.drafts - Pending drafts, newest first.
+ * @param props.fromDrafts - Whether the open chat came from a draft card.
+ * @param props.highlightedDraftId - Draft card to mark and scroll to.
  * @param props.now - Current instant.
  * @param props.olderThan - Older message page bound of the open chat.
  * @param props.query - Conversation search text.
@@ -54,6 +62,8 @@ export function InboxListTemplate({
   analysisPending,
   conversations,
   drafts,
+  fromDrafts,
+  highlightedDraftId,
   now,
   olderThan,
   query,
@@ -61,8 +71,33 @@ export function InboxListTemplate({
   status,
   tab,
 }: InboxListTemplateProps): React.JSX.Element {
+  // From an open chat, the tab lands on that chat's pending draft card.
+  const returnDraft = selected?.drafts.find(
+    (draft) => draft.status === 'pending'
+  )
+  // A marked draft that is no longer pending was converted or dismissed.
+  const staleDraft =
+    highlightedDraftId !== null &&
+    !drafts.some((draft) => draft.id === highlightedDraftId)
+  const focusId =
+    tab === 'conversaciones'
+      ? selected
+        ? 'conversation-heading'
+        : null
+      : highlightedDraftId
+        ? staleDraft
+          ? 'borrador-aviso'
+          : `borrador-${highlightedDraftId}`
+        : null
+
   return (
     <div className="space-y-6">
+      <InboxFocus
+        clearDraftParam={highlightedDraftId !== null}
+        focusId={focusId}
+        navigationKey={`${tab}:${selected?.conversation.id ?? ''}:${highlightedDraftId ?? ''}`}
+      />
+
       <PageHeader
         description="Pedidos que la IA arma con tus chats de WhatsApp. Tú revisas cada uno: nada se crea sin tu confirmación."
         eyebrow="Ventas"
@@ -75,16 +110,24 @@ export function InboxListTemplate({
         <AnalyzePendingPanel aiConfigured pending={analysisPending} />
       ) : null}
 
-      <nav aria-label="Vistas de la bandeja" className="flex gap-2">
+      <nav
+        aria-label="Vistas de la bandeja"
+        className="flex scroll-mt-6 gap-2"
+        id="vistas"
+      >
         <TabLink
           current={tab === 'borradores'}
-          href="/admin/bandeja?tab=borradores"
+          href={
+            returnDraft
+              ? draftHref(returnDraft.id)
+              : '/admin/bandeja?tab=borradores#vistas'
+          }
         >
           Borradores <span className="tabular-nums">({drafts.length})</span>
         </TabLink>
         <TabLink
           current={tab === 'conversaciones'}
-          href="/admin/bandeja?tab=conversaciones"
+          href="/admin/bandeja?tab=conversaciones#vistas"
         >
           Conversaciones
         </TabLink>
@@ -93,11 +136,11 @@ export function InboxListTemplate({
       {tab === 'conversaciones' ? (
         <section
           aria-label="Conversaciones"
-          className="grid h-[calc(100dvh-7rem)] min-h-[520px] overflow-hidden rounded-[24px] border border-cacao/15 bg-white lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]"
+          className="grid h-[calc(100dvh-7rem)] min-h-[520px] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[24px] border border-cacao/15 bg-white lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]"
         >
           <div
             className={cn(
-              'min-h-0 flex-col border-cacao/15 lg:flex lg:border-r',
+              'min-h-0 min-w-0 flex-col border-cacao/15 lg:flex lg:border-r',
               selected ? 'hidden' : 'flex'
             )}
           >
@@ -131,12 +174,16 @@ export function InboxListTemplate({
             )}
           </div>
           <div
-            className={cn('min-h-0 lg:block', selected ? 'block' : 'hidden')}
+            className={cn(
+              'min-h-0 min-w-0 lg:block',
+              selected ? 'block' : 'hidden'
+            )}
           >
             {selected ? (
               <ConversationPane
                 aiConfigured={status.aiConfigured}
                 detail={selected}
+                fromDrafts={fromDrafts}
                 key={selected.conversation.id}
                 now={now}
                 olderThan={olderThan}
@@ -157,7 +204,25 @@ export function InboxListTemplate({
           </div>
         </section>
       ) : (
-        <section aria-label="Borradores pendientes" className="space-y-4">
+        <section
+          aria-label="Borradores pendientes"
+          className="scroll-mt-6 space-y-4 rounded-[24px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cacao"
+          id="borradores"
+          tabIndex={-1}
+        >
+          <DraftListFocus ids={drafts.map((draft) => draft.id)} />
+          {staleDraft ? (
+            <div
+              className="scroll-mt-6 rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cacao"
+              id="borrador-aviso"
+              tabIndex={-1}
+            >
+              <Notice tone="info">
+                Ese borrador ya no está pendiente: se convirtió en pedido o se
+                descartó.
+              </Notice>
+            </div>
+          ) : null}
           {drafts.length === 0 ? (
             <div className="space-y-3 rounded-[24px] border border-cacao/15 bg-white p-6">
               <p className="font-semibold">No hay borradores pendientes.</p>
@@ -167,7 +232,7 @@ export function InboxListTemplate({
                 chat en Conversaciones.
               </p>
               <ActionLink
-                href="/admin/bandeja?tab=conversaciones"
+                href="/admin/bandeja?tab=conversaciones#vistas"
                 variant="secondary"
               >
                 Ver conversaciones
@@ -177,7 +242,11 @@ export function InboxListTemplate({
             <ul className="grid gap-4">
               {drafts.map((draft) => (
                 <li key={draft.id}>
-                  <InboxDraftCard draft={draft} now={now} />
+                  <InboxDraftCard
+                    draft={draft}
+                    highlighted={draft.id === highlightedDraftId}
+                    now={now}
+                  />
                 </li>
               ))}
             </ul>
