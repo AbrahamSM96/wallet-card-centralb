@@ -4,6 +4,12 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.13.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.12.0...v0.13.0) (2026-12-24)
+
+### Nuevo
+
+* add focus in nuevo pedido when clicks ver la conversacion ([5129a20](https://github.com/AbrahamSM96/wallet-card-centralb/commit/5129a207706fd204eb8fd0e87af1ce1130e7422e))
+
 ## [0.12.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.11.0...v0.12.0) (2026-12-24)
 
 ### Nuevo
