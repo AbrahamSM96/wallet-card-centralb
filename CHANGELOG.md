@@ -4,6 +4,13 @@ Todos los cambios relevantes del proyecto se registran aquí.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.11.0](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.10.1...v0.11.0) (2026-12-23)
+
+### Nuevo
+
+* enhance view bandeja/conversaciones to review faster ([c3056a0](https://github.com/AbrahamSM96/wallet-card-centralb/commit/c3056a0a536334e4bd905eb061e7eb62a2d7af30))
+* review all the chats with a button ([feb20cd](https://github.com/AbrahamSM96/wallet-card-centralb/commit/feb20cdc8f7081fb6448b55b64ebd1038466c87f))
+
 ## [0.10.1](https://github.com/AbrahamSM96/wallet-card-centralb/compare/v0.10.0...v0.10.1) (2026-12-22)
 
 ### Correcciones
